@@ -1,0 +1,104 @@
+body {
+    padding: 0px;
+}
+
+.img_thumbnail {
+    border: solid 0.5px black;
+    margin-right: 5px;
+}
+
+.files_container {
+    width: 300px;
+    overflow-x: auto;
+    white-space: nowrap;
+    overflow-y: hidden;
+}
+
+.dropdown-menu li a {
+    width: 465px;
+    white-space: normal;
+}
+
+.dataTables_filter input {
+    width: 465px;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+
+
+.typeahead {
+    background-color: #fff;
+}
+
+    .typeahead:focus {
+        border: 2px solid #0097cf;
+    }
+
+.tt-query {
+    -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+.tt-hint {
+    color: #999
+}
+
+.tt-menu {
+    text-align: left;
+    width: 485px;
+    margin: 12px 0;
+    padding: 8px 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    -moz-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    word-break:break-word;
+    white-space: pre-line;
+}
+
+.tt-suggestion {
+    padding: 3px 20px;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+    .tt-suggestion:hover {
+        cursor: pointer;
+        color: #fff;
+        background-color: #007bff;
+    }
+
+    .tt-suggestion.tt-cursor {
+        color: #fff;
+        background-color: #007bff;
+    }
+
+    .tt-suggestion p {
+        margin: 0;
+    }
+
+#filesTable thead tr th {
+    background: #343a40;
+    color: #ffffff;
+}
+
+#filesTable_filter {
+    text-align: left;
+}
+
+    #filesTable_filter label span input {
+        width: 465px;
+    }

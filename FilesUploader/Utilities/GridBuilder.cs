@@ -53,22 +53,16 @@ namespace FilesUploader.Utilities
                         // Get reference to the last stored row
                         imageRow = imageRows[imageRows.Count - 1];
 
-                        // and add picture and thumb
-                        imageRow.FilePaths.Add(dbRow[DbConstants.TBL_COL_FILE_NAME]);
-                        imageRow.IconPaths.Add(dbRow[DbConstants.TBL_COL_FILE_ICON]);
-
-                        // and also update the ID field
-                        imageRow.Id = long.Parse(dbRow[DbConstants.TBL_COL_ID]);
+                        // just store dbRow in the Uploaded Item
+                        imageRow.DbRows.Add(dbRow);
                     }
                     else
                     {
                         // Create a a new row with relevant fields
                         imageRow = new UploadedItem()
                         {
-                            Id = long.Parse(dbRow[DbConstants.TBL_COL_ID]),
-                            Name = dbRow[DbConstants.TBL_COL_NAME],
-                            FilePaths = new List<string>() { dbRow[DbConstants.TBL_COL_FILE_NAME] },
-                            IconPaths = new List<string>() { dbRow[DbConstants.TBL_COL_FILE_ICON] },
+                            // just store dbRow in the Uploaded Item
+                            DbRows = new List<string[]>() { dbRow }
                         };
 
                         // Add this row we populated just now to the list of rows
