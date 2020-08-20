@@ -1,0 +1,45 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+
+    @Styles.Render("~/Content/css")
+    <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
+    <script src="~/Scripts/jquery.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="~/Content/jquery.dataTables.min.css" />
+    <!--<link rel="stylesheet" href="~/Content/DataTables/css/dataTables.bootstrap4.min.css" /> -->
+    <script src="~/Scripts/DataTables/jquery.dataTables.min.js"></script>
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.js"></script>
+    <style>
+        body {
+            padding: 0px;
+        }
+        .files_container {
+            width: 300px;
+            overflow-x: auto;
+            white-space: nowrap;
+            overflow-y: hidden;
+        }
+    </style>
+    <script>
+        $(document).ready(function () {
+            $('#filesTable').dataTable();
+        });
+    </script>
+</head>
+<body>
+
+    
+
+    @RenderSection("scripts", required: false)
+
+    @RenderBody()
+
+
+</body>
+</html>
