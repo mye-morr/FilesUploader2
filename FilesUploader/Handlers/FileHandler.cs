@@ -39,35 +39,142 @@ namespace FilesUploader.Handlers
                          HttpPostedFileBase[] files)
         {
             // go over files one by one
-            foreach (HttpPostedFileBase uploadedImage in files)
+            foreach (HttpPostedFileBase uploadedFile in files)
             {
-                // Generate unique name to avoid collision
-                string uniqueImageName = ImageUtilities.CreateUniqueImageFileName(uploadedImage.FileName);
-                string uniqueThumbImgName = ImageUtilities.CreateUniqueThumbnailImageFileName(uniqueImageName);
+                // and based on file type, do the saving
+                switch(GeneralUtilities.GetFileType(uploadedFile.FileName))
+                {
+                    case FileConstants.ContentTypes.IMAGE:
+                        SaveImage(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        break;
 
-                // It is required that files for each upload must be saved
-                // in a single directory which is unique for the description provided
-                // Hence, create unique directories
-                // First one is the absolute path i.e. without dots
-                string uniqueAbsolutePathForFileSystem = GeneralUtilities.
-                                                            CreateUniquePath(uploadDirAbsolutePath, 
-                                                            description);
-                // Second one is a path relative to current directory i.e. with dots
-                string uniqueRelativePathForDatabase    = GeneralUtilities.
-                                                            CreateUniquePath(uploadDirRelativePath, 
-                                                            description);
+                    case FileConstants.ContentTypes.PDF:
+                        SavePDF(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        break;
 
-                // First save to disk
-                SaveFileToDisk(uploadedImage,
-                               uniqueAbsolutePathForFileSystem + uniqueImageName,
-                               uniqueAbsolutePathForFileSystem + uniqueThumbImgName);
-
-                // and then to database
-                SaveFileEntryToDatabase(dao,
-                                        description,
-                                        uniqueRelativePathForDatabase + uniqueImageName,
-                                        uniqueRelativePathForDatabase + uniqueThumbImgName);
+                    case FileConstants.ContentTypes.TEXT:
+                        SaveTXT(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        break;
+                }
             }
+        }
+
+        /// <summary>
+        /// Saves the incoming file of type IMAGE
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
+        /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
+        /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="files">Files uploaded by the user against above name</param>
+        public void SaveImage(string uploadDirAbsolutePath,
+                         string uploadDirRelativePath,
+                         string description,
+                         HttpPostedFileBase uploadedImage)
+        {
+            // Generate unique name to avoid collision
+            string uniqueImageName = GeneralUtilities.CreateUniqueFileName(uploadedImage.FileName);
+            string uniqueThumbImgName = ImageUtilities.CreateUniqueThumbnailImageFileName(uniqueImageName);
+
+            // It is required that files for each upload must be saved
+            // in a single directory which is unique for the description provided
+            // Hence, create unique directories
+            // First one is the absolute path i.e. without dots
+            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirAbsolutePath,
+                                                        description);
+            // Second one is a path relative to current directory i.e. with dots
+            string uniqueRelativePathForDatabase = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirRelativePath,
+                                                        description);
+
+            // First save to disk
+            SaveFileToDisk(uploadedImage,
+                           uniqueAbsolutePathForFileSystem + uniqueImageName,
+                           uniqueAbsolutePathForFileSystem + uniqueThumbImgName);
+
+            // and then to database
+            SaveFileEntryToDatabase(dao,
+                                    description,
+                                    uniqueRelativePathForDatabase + uniqueImageName,
+                                    uniqueRelativePathForDatabase + uniqueThumbImgName);
+        }
+
+        /// <summary>
+        /// Saves the incoming file of type PDF
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
+        /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
+        /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="files">Files uploaded by the user against above name</param>
+        public void SavePDF(string uploadDirAbsolutePath,
+                         string uploadDirRelativePath,
+                         string description,
+                         HttpPostedFileBase uploadedPDF)
+        {
+            // Generate unique name to avoid collision
+            string uniquePdfName = GeneralUtilities.CreateUniqueFileName(uploadedPDF.FileName);
+            
+            // It is required that files for each upload must be saved
+            // in a single directory which is unique for the description provided
+            // Hence, create unique directories
+            // First one is the absolute path i.e. without dots
+            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirAbsolutePath,
+                                                        description);
+            // Second one is a path relative to current directory i.e. with dots
+            string uniqueRelativePathForDatabase = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirRelativePath,
+                                                        description);
+
+            // First save to disk
+            SaveFileToDisk(uploadedPDF,
+                           uniqueAbsolutePathForFileSystem + uniquePdfName,
+                           null /* no thumbnail */);
+
+            // and then to database
+            SaveFileEntryToDatabase(dao,
+                                    description,
+                                    uniqueRelativePathForDatabase + uniquePdfName,
+                                    FileConstants.FileTypePdf.THUMBNAIL);
+        }
+
+        /// <summary>
+        /// Saves the incoming file of type TXT
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
+        /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
+        /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="files">Files uploaded by the user against above name</param>
+        public void SaveTXT(string uploadDirAbsolutePath,
+                         string uploadDirRelativePath,
+                         string description,
+                         HttpPostedFileBase uploadedTXT)
+        {
+            // Generate unique name to avoid collision
+            string uniqueTxtName = GeneralUtilities.CreateUniqueFileName(uploadedTXT.FileName);
+            
+            // It is required that files for each upload must be saved
+            // in a single directory which is unique for the description provided
+            // Hence, create unique directories
+            // First one is the absolute path i.e. without dots
+            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirAbsolutePath,
+                                                        description);
+            // Second one is a path relative to current directory i.e. with dots
+            string uniqueRelativePathForDatabase = GeneralUtilities.
+                                                        CreateUniquePath(uploadDirRelativePath,
+                                                        description);
+
+            // First save to disk
+            SaveFileToDisk(uploadedTXT,
+                           uniqueAbsolutePathForFileSystem + uniqueTxtName,
+                           null /* no thumbnail */);
+
+            // and then to database
+            SaveFileEntryToDatabase(dao,
+                                    description,
+                                    uniqueRelativePathForDatabase + uniqueTxtName,
+                                    FileConstants.FileTypeTxt.THUMBNAIL);
         }
 
         /// <summary>
@@ -100,7 +207,7 @@ namespace FilesUploader.Handlers
                 foreach (string fileName in filesToZip)
                 {
                     // add to archive
-                    zipArchive.CreateEntryFromFile(fileName, ImageUtilities.GetOriginalImageFileName(Path.GetFileName(fileName)));
+                    zipArchive.CreateEntryFromFile(fileName, GeneralUtilities.GetOriginalFileName(Path.GetFileName(fileName)));
                 }
             }
 
@@ -125,11 +232,15 @@ namespace FilesUploader.Handlers
             // Store original image
             uploadedImage.SaveAs(pathOfFile);
 
-            // Create thumbnail image
-            System.Drawing.Image image = System.Drawing.Image.FromFile(pathOfFile);
-            System.Drawing.Image thumb = image.GetThumbnailImage(FileConstants.FileTypeImage.THUMBNAIL_SIZE,
-                                                                 FileConstants.FileTypeImage.THUMBNAIL_SIZE, () => false, IntPtr.Zero);
-            thumb.Save(pathOfThumbnailFile);
+            // If we have a thumbnail path
+            if (pathOfThumbnailFile != null)
+            {
+                // then create thumbnail image
+                System.Drawing.Image image = System.Drawing.Image.FromFile(pathOfFile);
+                System.Drawing.Image thumb = image.GetThumbnailImage(FileConstants.FileTypeImage.THUMBNAIL_SIZE,
+                                                                     FileConstants.FileTypeImage.THUMBNAIL_SIZE, () => false, IntPtr.Zero);
+                thumb.Save(pathOfThumbnailFile);
+            }
 
             return uploadedImage.FileName;
         }

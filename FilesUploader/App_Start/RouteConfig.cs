@@ -27,8 +27,8 @@ namespace FilesUploader
 
             routes.MapRoute(
                 name: "DownloadFile",
-                url: "{controller}/{action}/{iconFilePath}",
-                defaults: new { controller = "Home", action = "DownloadFile", iconFilePath = UrlParameter.Optional }
+                url: "{controller}/{action}/{filePath}",
+                defaults: new { controller = "Home", action = "DownloadFile", filePath = UrlParameter.Optional }
             );
 
             routes.MapRoute(

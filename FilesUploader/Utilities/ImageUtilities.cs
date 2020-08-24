@@ -10,31 +10,6 @@ namespace FilesUploader.Utilities
     public class ImageUtilities
     {
         /// <summary>
-        /// Generates a unique name for the original image file name
-        /// </summary>
-        /// <param name="originalImageFileName">name of original file</param>
-        /// <returns>unqiue name for the file</returns>
-        public static string CreateUniqueImageFileName(string originalImageFileName)
-        {
-            // Have a unique time value as random number
-            TimeSpan t = DateTime.UtcNow - new DateTime(1970, 1, 1);
-            int secondsSinceEpoch = (int)t.TotalSeconds;
-
-            // return a consolidated value
-            return secondsSinceEpoch + GeneralConstants.FILE_UNIQUE_SEP + originalImageFileName;
-        }
-
-        /// <summary>
-        /// Gets the original name for a file from the unique name generated
-        /// </summary>
-        /// <param name="uniqueImageFileName">name of unique file generated</param>
-        /// <returns>name of original file</returns>
-        public static string GetOriginalImageFileName(string uniqueImageFileName)
-        {
-            return uniqueImageFileName.Substring(uniqueImageFileName.IndexOf(GeneralConstants.FILE_UNIQUE_SEP) + 1);
-        }
-
-        /// <summary>
         /// Generates the unique thumbnail image name from the unqiue name generated
         /// </summary>
         /// <param name="uniqueImageFileName">unqiue anem generaetd</param>

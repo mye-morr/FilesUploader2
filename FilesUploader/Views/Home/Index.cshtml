@@ -63,7 +63,7 @@
                             </div>
                             <div class="form-group w-100">
                                 @Html.LabelFor(model => model.UploadForm.files, htmlAttributes: new { @class = "control-label" })
-                                @Html.TextBoxFor(model => model.UploadForm.files, "", htmlAttributes: new { @type = "file", @multiple = "multiple", @class = "form-control-file", aria_describedby = "filesHelp", accept = FileConstants.FileTypeImage.EXTENTIONS })
+                                @Html.TextBoxFor(model => model.UploadForm.files, "", htmlAttributes: new { @type = "file", @multiple = "multiple", @class = "form-control-file", aria_describedby = "filesHelp", accept = FileConstants.EXTENTIONS })
 
                                 <small id="filesHelp" class="form-text text-muted">Files which you would like to upload</small>
                                 @Html.ValidationMessageFor(model => model.UploadForm.files, "", new { @class = "text-danger" })
@@ -102,32 +102,41 @@
             {
                 foreach (var item in Model.UploadedItems)
                 {
-                    <tr>
+                    <tr class="files-table-row">
                         <th scope="row" class="text-center" style="width:80px;">@item.Id</th>
-                        <td>@item.Name</td>
-                        <td class="text-center" style="width: 300px;">
-                            <table style="border: 0px;">
+                        <td>
+                            <table width="100%">
                                 <tr>
-                                    <td style="border: 0px;">
-                                        <div class="files_container">
-                                            @foreach (var iconPath in item.IconPaths)
-                                            {
-                                                <a href='/Home/DownloadFile?iconFilePath=@iconPath'>
-                                                    <img src="@iconPath" title="Click to download" class="img_thumbnail" />
-                                                </a>
-                                            }
-                                        </div>
-                                    </td>
                                     @if (item.IconPaths.Count > 1)
                                     {
-                                        <td style="border: 0px; vertical-align : middle;  ">
-                                            <a href='/Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.IconPaths[0]))'
+                                        <td style="border: 0px; vertical-align : middle; width: 30px; padding: 0px; padding-right: 10px;">
+                                            <a href='/Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.FilePaths[0]))'
                                                class="btn btn-outline-secondary" data-toggle="tooltip"
                                                title="Download @(item.IconPaths.Count) files" onclick="">
                                                 <i class="fa fa-download"></i>
                                             </a>
                                         </td>
                                     }
+                                    <td style="border: 0px; padding: 0px;">
+                                        @item.Name
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                        <td class="text-center" style="width: 400px;">
+                            <table style="border: 0px;">
+                                <tr>
+                                    <td style="border: 0px;">
+                                        <div class="files_container">
+                                            @for (int inx = 0; inx < item.IconPaths.Count; inx++)
+                                            {
+                                                <a data-user-file-number="@inx" data-user-file="@item.FilePaths[inx]">
+                                                    <img src="@item.IconPaths[inx]" title="@GeneralUtilities.GetOriginalFileName(item.FilePaths[inx])" class="img_thumbnail" />
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+
                                 </tr>
                             </table>
                         </td>
@@ -138,15 +147,93 @@
     </table>
 </div>
 
-
-<br />
-
-<div class="container">
-    <div class="row justify-content-center">
-        <p class="text-muted"><small>Files Uploader | Version 1.11 | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+<!-- Files Modal for viewing files on the near full screen with a carousel -->
+<div class="modal fade" id="filesViewModal" tabindex="-1" role="dialog" aria-labelledby="filesViewModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" id="filesViewModalDialog">
+        <div class="modal-content" id="filesViewModalContent">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filesViewModalTitle">Files View Modal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div id="filesCarousel" class="carousel slide carousel-wh" data-ride="carousel" data-interval="false">
+                    <ol class="carousel-indicators">
+                        <li data-target="#filesCarousel" data-slide-to="0" class="active"></li>
+                        <li data-target="#filesCarousel" data-slide-to="1"></li>
+                        <li data-target="#filesCarousel" data-slide-to="2"></li>
+                    </ol>
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <div class="content-center">
+                                <div class="carousel-item-view-area">
+                                    <div class="carousel-item-view-area-inner">
+                                        <div class="carousel-item-file-name-header">
+                                            <div class="carousel-item-file-header-name">File Name 1 Here</div>
+                                            <div class="carousel-item-file-header-download">
+                                                <a href="#" data-toggle="tooltip" title="Download File">
+                                                    <i class="fa fa-download fa-xs"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <div class="carousel-item-file">
+                                            <img class="img-fluid img-contain" src="/Uploads/178156381/1595589421_sample-4%20(1).jpg" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="content-center">
+                                <div class="carousel-item-view-area">
+                                    <div class="carousel-item-view-area-inner">
+                                        <div class="carousel-item-file-name">File Name 2 Will be here</div>
+                                        <div class="carousel-item-file">
+                                            <embed class="pdf-contain" src="~/Uploads/1634892100/pdf_demo.pdf#view=FitH&toolbar=0&navpanes=0&scrollbar=0" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="carousel-item">
+                            <div class="content-center">
+                                <div class="carousel-item-view-area">
+                                    <div class="carousel-item-view-area-inner">
+                                        <div class="carousel-item-file-name">File Name 3 Will be here</div>
+                                        <div class="carousel-item-file">
+                                            <embed class="pdf-contain" src="~/Uploads/1634892100/text_demo.txt#view=FitH" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <a class="carousel-control-prev w-5" href="#filesCarousel" role="button" data-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="sr-only">Previous</span>
+                    </a>
+                    <a class="carousel-control-next w-5" href="#filesCarousel" role="button" data-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="sr-only">Next</span>
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
+
+<br />
+
+<!-- Footer -->
+<div class="container">
+    <div class="row justify-content-center">
+        <p class="text-muted"><small>Files Uploader | Version 1.2 | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+    </div>
+</div>
+
+<!-- Attributions modal displayed on click of 'Attributions' link in footer -->
 <div class="modal fade" id="attributionsModalCenter" tabindex="-1" role="dialog" aria-labelledby="attributionsModalCenterTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">

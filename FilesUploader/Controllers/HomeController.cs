@@ -92,17 +92,17 @@ namespace FilesUploader.Controllers
         /// Action for DownloadFile event
         /// Used for downloading a single file when it is clicked by user
         /// </summary>
-        /// <param name="iconFilePath">Relative Path of the icon file</param>
+        /// <param name="filePath">Relative Path of the file</param>
         /// <returns>File which is requested for download</returns>
-        public FileResult DownloadFile(string iconFilePath)
+        public FileResult DownloadFile(string filePath)
         {
-            if (!string.IsNullOrEmpty(iconFilePath))
+            if (!string.IsNullOrEmpty(filePath))
             {
-                string imageName = ImageUtilities.GetImageNameFromThumbnail(iconFilePath);
-                string folderName = GeneralUtilities.GetUniqueFolderName(iconFilePath);
-                string contentType = FileConstants.ContentTypes.IMAGE;
-                string filePathOnServer = Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER + folderName + "\\" + imageName);
-                return File(filePathOnServer, contentType, ImageUtilities.GetOriginalImageFileName(imageName));
+                string fileName = Path.GetFileName(filePath);
+                string folderName = GeneralUtilities.GetUniqueFolderName(filePath);
+                string contentType = GeneralUtilities.GetFileType(filePath);
+                string filePathOnServer = Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER + folderName + "\\" + fileName);
+                return File(filePathOnServer, contentType, GeneralUtilities.GetOriginalFileName(fileName));
             }
 
             return null;

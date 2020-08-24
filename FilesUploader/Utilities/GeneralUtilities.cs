@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FilesUploader.Constants;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,6 +33,60 @@ namespace FilesUploader.Utilities
             // second one from last
             string[] directories = pathWhereFileIsStored.Split('/');
             return directories[directories.Length - 2];
+        }
+
+        /// <summary>
+        /// Gets the original name for a file from the unique name generated
+        /// It removes the hash prefix at the beginning of the file name
+        /// </summary>
+        /// <param name="uniqueFileName">name of unique file generated</param>
+        /// <returns>name of original file</returns>
+        public static string GetOriginalFileName(string uniqueFileName)
+        {
+            return uniqueFileName.Substring(uniqueFileName.IndexOf(GeneralConstants.FILE_UNIQUE_SEP) + 1);
+        }
+
+        /// <summary>
+        /// Generates a unique name for the original image file name
+        /// </summary>
+        /// <param name="originalImageFileName">name of original file</param>
+        /// <returns>unqiue name for the file</returns>
+        public static string CreateUniqueFileName(string originalImageFileName)
+        {
+            // Have a unique time value as random number
+            TimeSpan t = DateTime.UtcNow - new DateTime(1970, 1, 1);
+            int secondsSinceEpoch = (int)t.TotalSeconds;
+
+            // return a consolidated value
+            return secondsSinceEpoch + GeneralConstants.FILE_UNIQUE_SEP + originalImageFileName;
+        }
+
+        /// <summary>
+        /// Determines the type of file from the file name based on 
+        /// file extension
+        /// </summary>
+        /// <param name="fileName">name of the file whose extension is to be checked</param>
+        /// <returns>file type constant</returns>
+        public static string GetFileType(string fileName)
+        {
+            // assume file type to be undefined
+            string fileType = FileConstants.ContentTypes.UNDEF;
+
+            // then choose a file type based on extension
+            switch(Path.GetExtension(fileName))
+            {
+                case FileConstants.FileTypeImage.EXTENTION_GIF  :
+                case FileConstants.FileTypeImage.EXTENTION_JPG  :
+                case FileConstants.FileTypeImage.EXTENTION_JPEG :
+                case FileConstants.FileTypeImage.EXTENTION_PNG  : fileType = FileConstants.ContentTypes.IMAGE; break;
+                
+                case FileConstants.FileTypePdf.EXTENTION_PDF    : fileType = FileConstants.ContentTypes.PDF; break;
+                
+                case FileConstants.FileTypeTxt.EXTENTION_TXT    : fileType = FileConstants.ContentTypes.TEXT; break;
+            }
+
+            // return what we found out
+            return fileType;
         }
     }
 }

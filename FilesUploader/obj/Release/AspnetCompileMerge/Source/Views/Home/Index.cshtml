@@ -1,0 +1,173 @@
+﻿@using FilesUploader.Utilities;
+@using FilesUploader.Constants
+@model FilesUploader.Models.HomeModel
+@{
+    ViewBag.Title = "Files Uploader";
+}
+
+<nav class="navbar navbar-dark bg-dark justify-content-center">
+    <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+         class="d-inline-block align-top" alt="" style="margin-right: 20px;">
+    <span class="navbar-brand mb-0 h1">Welcome to @ViewBag.Title</span>
+</nav>
+
+
+@if (ViewBag.FilesCount != null)
+{
+    <div class="container justify-content-center w-50" style="margin-top:10px;">
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <strong>@ViewBag.FilesCount @(ViewBag.FilesCount > 1 ? "files" : "file")</strong> uploaded successfully.
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    </div>
+}
+
+<br />
+<div class="container">
+    <div class="row">
+        <div class="col" style="margin-left:15px;">
+            <button type="button" class="btn btn-primary w-25" data-toggle="modal" data-target="#addFilesModalCenter">
+                <i class="fa fa-plus"></i>&nbsp;&nbsp;Add Files
+            </button>
+        </div>
+        <div class="col">
+
+        </div>
+    </div>
+</div>
+
+<!-- Add Files Modal -->
+<div class="modal fade" id="addFilesModalCenter" tabindex="-1" role="dialog" aria-labelledby="addFilesModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("UploadFiles", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addFilesModalLongTitle">Add Files</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row justify-content-center w-100 align-items-center">
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.UploadForm.Name, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.UploadForm.Name, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "nameHelp", placeholder = "Enter name" })
+                                <small id="nameHelp" class="form-text text-muted">Name of this upload which you would like to provide</small>
+                                @Html.ValidationMessageFor(model => model.UploadForm.Name, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.UploadForm.files, htmlAttributes: new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.UploadForm.files, "", htmlAttributes: new { @type = "file", @multiple = "multiple", @class = "form-control-file", aria_describedby = "filesHelp", accept = FileConstants.FileTypeImage.EXTENTIONS })
+
+                                <small id="filesHelp" class="form-text text-muted">Files which you would like to upload</small>
+                                @Html.ValidationMessageFor(model => model.UploadForm.files, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-times-circle"></i>&nbsp; &nbsp;Cancel
+                    </button>
+                    <!-- <input type="submit" value="Upload" class="btn btn-primary" /> -->
+                    <button type="submit" value="Upload" class="btn btn-primary">
+                        <i class="fa fa-upload"></i>&nbsp; &nbsp;Upload
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<br />
+
+<div class="container">
+    <table id="filesTable" class="table table-bordered">
+        <thead>
+            <tr>
+                <th scope="col" class="text-center" style="width:80px;">Id</th>
+                <th scope="col">Name</th>
+                <th scope="col" class="text-center" style="width: 300px;">Files</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.UploadedItems != null)
+            {
+                foreach (var item in Model.UploadedItems)
+                {
+                    <tr>
+                        <th scope="row" class="text-center" style="width:80px;">@item.Id</th>
+                        <td>@item.Name</td>
+                        <td class="text-center" style="width: 300px;">
+                            <table style="border: 0px;">
+                                <tr>
+                                    <td style="border: 0px;">
+                                        <div class="files_container">
+                                            @foreach (var iconPath in item.IconPaths)
+                                            {
+                                                <a href='Home/DownloadFile?iconFilePath=@iconPath'>
+                                                    <img src="@iconPath" title="Click to download" class="img_thumbnail" />
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                    @if (item.IconPaths.Count > 1)
+                                    {
+                                        <td style="border: 0px; vertical-align : middle;  ">
+                                            <a href='Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.IconPaths[0]))'
+                                               class="btn btn-outline-secondary" data-toggle="tooltip"
+                                               title="Download @(item.IconPaths.Count) files" onclick="">
+                                                <i class="fa fa-download"></i>
+                                            </a>
+                                        </td>
+                                    }
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+
+<br />
+
+<div class="container">
+    <div class="row justify-content-center">
+        <p class="text-muted"><small>Files Uploader | Version 1.11 | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+    </div>
+</div>
+
+<div class="modal fade" id="attributionsModalCenter" tabindex="-1" role="dialog" aria-labelledby="attributionsModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="attributionsModalCenterLongTitle">Attributions</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container text-justify">
+                    <p class="text-justify">
+
+                        Website home page icon <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+                                                    class="d-inline-block align-top" alt="" style="margin-right: 2px;"> is made by <a href="https://www.flaticon.com/authors/freepik" title="Freepik">Freepik</a> from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>.
+                        This text needs to be included in all copies or substantial portions of the website for the purpose of attribution.
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
