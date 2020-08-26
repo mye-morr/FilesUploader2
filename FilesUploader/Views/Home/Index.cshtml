@@ -110,7 +110,7 @@
                                     @if (item.IconPaths.Count > 1)
                                     {
                                         <td style="border: 0px; vertical-align : middle; width: 30px; padding: 0px; padding-right: 10px;">
-                                            <a href='/Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.FilePaths[0]))'
+                                            <a href='Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.FilePaths[0]))'
                                                class="btn btn-outline-secondary" data-toggle="tooltip"
                                                title="Download @(item.IconPaths.Count) files" onclick="">
                                                 <i class="fa fa-download"></i>
@@ -257,4 +257,3 @@
         </div>
     </div>
 </div>
-

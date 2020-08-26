@@ -110,8 +110,7 @@ C:\Users\Mike\Downloads\FilesUploader - Version 1.2.zip\App\Source\FilesUploader
 C:\Users\Mike\Downloads\FilesUploader - Version 1.2.zip\App\Source\FilesUploader\FilesUploader\obj\Debug\FilesUploader.csproj.CopyComplete
 C:\Users\Mike\Downloads\FilesUploader - Version 1.2.zip\App\Source\FilesUploader\FilesUploader\obj\Debug\FilesUploader.dll
 C:\Users\Mike\Downloads\FilesUploader - Version 1.2.zip\App\Source\FilesUploader\FilesUploader\obj\Debug\FilesUploader.pdb
-C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.dll
-C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.pdb
+C:\Projects\FilesUploader\FilesUploader\bin\FilesUploader.dll.config
 C:\Projects\FilesUploader\FilesUploader\bin\FilesUploader.dll
 C:\Projects\FilesUploader\FilesUploader\bin\FilesUploader.pdb
 C:\Projects\FilesUploader\FilesUploader\bin\Antlr3.Runtime.dll
@@ -137,4 +136,5 @@ C:\Projects\FilesUploader\FilesUploader\bin\Antlr3.Runtime.pdb
 C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.csprojAssemblyReference.cache
 C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.csproj.CoreCompileInputs.cache
 C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.csproj.CopyComplete
-C:\Projects\FilesUploader\FilesUploader\bin\FilesUploader.dll.config
+C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.dll
+C:\Projects\FilesUploader\FilesUploader\obj\Debug\FilesUploader.pdb

@@ -113,7 +113,7 @@
 
     // Gets the download URL path for the file
     var downloadPath = function (filePath) {
-        return "/Home/DownloadFile?filePath=" + filePath;
+        return "Home/DownloadFile?filePath=" + filePath;
     };
 
     // Gets a name present in Name column for the current 

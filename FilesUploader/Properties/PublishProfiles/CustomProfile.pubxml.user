@@ -6,10 +6,13 @@ by editing this MSBuild file. In order to learn more about this please visit htt
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <TimeStampOfAssociatedLegacyPublishXmlFile />
-    <EncryptedPassword />
+    <EncryptedPassword>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAWTR6RTcECkysW3FbfUO3JQAAAAACAAAAAAAQZgAAAAEAACAAAAAbpVRX5nT0+Q/xOrUfXsa7EYKsaBZdzYhCcOmwDZpXBwAAAAAOgAAAAAIAACAAAADec9y1yh7GH/vxt3sjOW/v4E9CzKfhVJHja8GmZmcGNSAAAADnisHzjPVRAKiIo1FX59mHe21tH+akif3uJRaCIZW3JUAAAACRuIUXDzGO7WvMmh9Hn2Xr/4+aCWX+ob9DretG9MGeAwsAWXPS7Z6I/GoFolRZVylHw9DnZtuSaaW7Y7k+VCWm</EncryptedPassword>
     <_PublishTargetUrl>ftp://ftp.shabbatlit.com/httpdocs/FilesUploader</_PublishTargetUrl>
   </PropertyGroup>
   <ItemGroup>
+    <File Include="App_Start/RouteConfig.cs">
+      <publishTime>08/24/2020 13:51:17</publishTime>
+    </File>
     <File Include="bin/Antlr3.Runtime.dll">
       <publishTime>09/10/2013 03:59:20</publishTime>
     </File>
@@ -17,16 +20,16 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>09/10/2013 03:59:20</publishTime>
     </File>
     <File Include="bin/App_global.asax.compiled">
-      <publishTime>08/20/2020 14:58:56</publishTime>
+      <publishTime>08/25/2020 17:51:17</publishTime>
     </File>
     <File Include="bin/App_global.asax.dll">
-      <publishTime>08/20/2020 14:58:56</publishTime>
+      <publishTime>08/25/2020 17:51:17</publishTime>
     </File>
     <File Include="bin/FilesUploader.dll">
-      <publishTime>08/20/2020 14:58:43</publishTime>
+      <publishTime>08/25/2020 17:51:11</publishTime>
     </File>
     <File Include="bin/FilesUploader.pdb">
-      <publishTime>08/20/2020 14:58:43</publishTime>
+      <publishTime>08/25/2020 17:51:11</publishTime>
     </File>
     <File Include="bin/Microsoft.Web.Infrastructure.dll">
       <publishTime>07/24/2012 23:18:56</publishTime>
@@ -57,6 +60,9 @@ by editing this MSBuild file. In order to learn more about this please visit htt
     </File>
     <File Include="bin/WebGrease.dll">
       <publishTime>01/23/2014 00:27:34</publishTime>
+    </File>
+    <File Include="Constants/GeneralConstants.cs">
+      <publishTime>08/24/2020 09:40:26</publishTime>
     </File>
     <File Include="Content/bootstrap-grid.css">
       <publishTime>07/12/2020 18:53:52</publishTime>
@@ -95,7 +101,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>07/12/2020 18:53:49</publishTime>
     </File>
     <File Include="Content/customizations.css">
-      <publishTime>07/16/2020 03:15:23</publishTime>
+      <publishTime>08/23/2020 20:48:17</publishTime>
     </File>
     <File Include="Content/DataTables/css/autoFill.bootstrap.css">
       <publishTime>07/12/2020 19:11:29</publishTime>
@@ -598,6 +604,12 @@ by editing this MSBuild file. In order to learn more about this please visit htt
     <File Include="Content/Icons/flaticon-freepik-cloud-computing.png">
       <publishTime>07/12/2020 07:57:38</publishTime>
     </File>
+    <File Include="Content/Icons/pdf_icon_64_64.png">
+      <publishTime>08/23/2020 18:14:05</publishTime>
+    </File>
+    <File Include="Content/Icons/txt_icon_64_64.png">
+      <publishTime>08/23/2020 18:14:58</publishTime>
+    </File>
     <File Include="Content/jquery.dataTables.min.css">
       <publishTime>07/16/2020 01:30:38</publishTime>
     </File>
@@ -608,7 +620,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>07/12/2020 18:51:26</publishTime>
     </File>
     <File Include="PrecompiledApp.config">
-      <publishTime>08/20/2020 14:58:54</publishTime>
+      <publishTime>08/25/2020 17:51:14</publishTime>
     </File>
     <File Include="Scripts/bootstrap.bundle.js">
       <publishTime>07/12/2020 18:53:49</publishTime>
@@ -635,7 +647,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>07/12/2020 18:53:48</publishTime>
     </File>
     <File Include="Scripts/custom.js">
-      <publishTime>07/16/2020 02:19:41</publishTime>
+      <publishTime>08/24/2020 14:58:50</publishTime>
     </File>
     <File Include="Scripts/DataTables/autoFill.bootstrap.js">
       <publishTime>07/12/2020 19:11:11</publishTime>
@@ -992,13 +1004,13 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>07/12/2020 18:51:26</publishTime>
     </File>
     <File Include="Views/Home/Index.cshtml">
-      <publishTime>08/20/2020 14:58:30</publishTime>
+      <publishTime>08/24/2020 15:41:37</publishTime>
     </File>
     <File Include="Views/Shared/Error.cshtml">
       <publishTime>07/12/2020 18:51:26</publishTime>
     </File>
     <File Include="Views/Shared/_Layout.cshtml">
-      <publishTime>07/16/2020 07:14:39</publishTime>
+      <publishTime>08/25/2020 17:50:47</publishTime>
     </File>
     <File Include="Views/Web.config">
       <publishTime>07/12/2020 18:51:26</publishTime>
@@ -1007,7 +1019,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
       <publishTime>07/12/2020 18:51:26</publishTime>
     </File>
     <File Include="Web.config">
-      <publishTime>08/20/2020 14:42:42</publishTime>
+      <publishTime>08/24/2020 11:47:15</publishTime>
     </File>
   </ItemGroup>
 </Project>

@@ -18,14 +18,14 @@ namespace FilesUploader.Constants
         {
             public const string EXTENTION_PDF = ".pdf";
             public const string EXTENTIONS = EXTENTION_PDF;
-            public const string THUMBNAIL = "../Content/Icons/pdf_icon_64_64.png";
+            public const string THUMBNAIL = "./Content/Icons/pdf_icon_64_64.png";
         }
 
         public class FileTypeTxt
         {
             public const string EXTENTION_TXT = ".txt";
             public const string EXTENTIONS = EXTENTION_TXT;
-            public const string THUMBNAIL = "../Content/Icons/txt_icon_64_64.png";
+            public const string THUMBNAIL = "./Content/Icons/txt_icon_64_64.png";
         }
 
         public class FileTypeImage
