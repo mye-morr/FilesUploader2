@@ -11,12 +11,21 @@ namespace FilesUploader.Models
     public class HomeModel
     {
         // Form which contains fields which user needs to enter
-        // on the webpage
+        // on the webpage when uploading files
         public UploadForm UploadForm { get; set; }
 
         // Items or Files which are uploaded by the user and are
         // present in database
         public List<UploadedItem> UploadedItems { get; set; }
+
+        // Form which contains fields which user needs to enter
+        // on the webpage when moving a file
+        public MoveFileForm MoveFileForm { get; set; }
+
+
+        // Form which contains fields which user needs to enter
+        // on the webpage when deleting a file
+        public DeleteFileForm DeleteFileForm { get; set; }
 
     }
 }

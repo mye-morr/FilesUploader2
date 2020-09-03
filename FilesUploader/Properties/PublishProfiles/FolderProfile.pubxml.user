@@ -14,10 +14,10 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>09/10/2013 16:29:20</publishTime>
     </File>
     <File Include="bin/FilesUploader.dll">
-      <publishTime>07/31/2020 10:11:54</publishTime>
+      <publishTime>08/27/2020 17:28:33</publishTime>
     </File>
     <File Include="bin/FilesUploader.pdb">
-      <publishTime>07/31/2020 10:11:54</publishTime>
+      <publishTime>08/27/2020 17:28:33</publishTime>
     </File>
     <File Include="bin/Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll">
       <publishTime>09/05/2018 16:10:50</publishTime>
@@ -167,7 +167,7 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>07/13/2020 07:23:49</publishTime>
     </File>
     <File Include="Content/customizations.css">
-      <publishTime>07/16/2020 15:45:23</publishTime>
+      <publishTime>08/27/2020 14:38:46</publishTime>
     </File>
     <File Include="Content/DataTables/css/autoFill.bootstrap.css">
       <publishTime>07/13/2020 07:41:29</publishTime>
@@ -670,6 +670,12 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
     <File Include="Content/Icons/flaticon-freepik-cloud-computing.png">
       <publishTime>07/12/2020 20:27:38</publishTime>
     </File>
+    <File Include="Content/Icons/pdf_icon_64_64.png">
+      <publishTime>08/27/2020 13:12:21</publishTime>
+    </File>
+    <File Include="Content/Icons/txt_icon_64_64.png">
+      <publishTime>08/27/2020 14:06:22</publishTime>
+    </File>
     <File Include="Content/jquery.dataTables.min.css">
       <publishTime>07/16/2020 14:00:38</publishTime>
     </File>
@@ -707,7 +713,7 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>07/13/2020 07:23:48</publishTime>
     </File>
     <File Include="Scripts/custom.js">
-      <publishTime>07/16/2020 14:49:41</publishTime>
+      <publishTime>08/27/2020 15:10:26</publishTime>
     </File>
     <File Include="Scripts/DataTables/autoFill.bootstrap.js">
       <publishTime>07/13/2020 07:41:11</publishTime>
@@ -1064,13 +1070,13 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>07/13/2020 07:21:26</publishTime>
     </File>
     <File Include="Views/Home/Index.cshtml">
-      <publishTime>07/31/2020 10:03:08</publishTime>
+      <publishTime>08/24/2020 09:12:54</publishTime>
     </File>
     <File Include="Views/Shared/Error.cshtml">
       <publishTime>07/13/2020 07:21:26</publishTime>
     </File>
     <File Include="Views/Shared/_Layout.cshtml">
-      <publishTime>07/16/2020 19:44:39</publishTime>
+      <publishTime>08/27/2020 14:24:13</publishTime>
     </File>
     <File Include="Views/Web.config">
       <publishTime>07/13/2020 07:21:26</publishTime>

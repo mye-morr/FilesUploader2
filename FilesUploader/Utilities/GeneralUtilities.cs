@@ -1,6 +1,7 @@
 ﻿using FilesUploader.Constants;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Web;
@@ -27,11 +28,11 @@ namespace FilesUploader.Utilities
         /// </summary>
         /// <param name="pathWhereFileIsStored">absolute or relative path where file is stored</param>
         /// <returns>Unique folder name where file is stored</returns>
-        public static string GetUniqueFolderName(string pathWhereFileIsStored)
+        public static string GetUniqueFolderName(string pathWhereFileIsStored, char sep = '/')
         {
             // Split the path into directories and return the
             // second one from last
-            string[] directories = pathWhereFileIsStored.Split('/');
+            string[] directories = pathWhereFileIsStored.Split(sep);
             return directories[directories.Length - 2];
         }
 
@@ -62,6 +63,32 @@ namespace FilesUploader.Utilities
         }
 
         /// <summary>
+        /// Gets the thumbnail image path for the input path of the file
+        /// </summary>
+        /// <param name="relativePathOfFile"></param>
+        /// <returns>thumbnail image relative path</returns>
+        public static string GetThumbnailImagePath(string relativePathOfFile)
+        {
+            // initially we don't know the path
+            string thumbPath = string.Empty;
+
+            // on the basis of type of file, find a thumbnail path
+            switch(GetFileType(relativePathOfFile))
+            {
+                case FileConstants.ContentTypes.IMAGE: thumbPath = ImageUtilities.CreateUniqueThumbnailImageFileName(relativePathOfFile); break;
+                case FileConstants.ContentTypes.PDF: thumbPath = FileConstants.FileTypePdf.THUMBNAIL;  break;
+                case FileConstants.ContentTypes.TEXT: thumbPath = FileConstants.FileTypeTxt.THUMBNAIL; break;
+
+                case FileConstants.ContentTypes.AUDIO_MP3:
+                case FileConstants.ContentTypes.AUDIO_WAV:
+                case FileConstants.ContentTypes.AUDIO_OGG: thumbPath = FileConstants.FileTypeAudio.THUMBNAIL; break;
+            }
+
+            // return what we found
+            return thumbPath;
+        }
+
+        /// <summary>
         /// Determines the type of file from the file name based on 
         /// file extension
         /// </summary>
@@ -83,10 +110,39 @@ namespace FilesUploader.Utilities
                 case FileConstants.FileTypePdf.EXTENTION_PDF    : fileType = FileConstants.ContentTypes.PDF; break;
                 
                 case FileConstants.FileTypeTxt.EXTENTION_TXT    : fileType = FileConstants.ContentTypes.TEXT; break;
+
+                case FileConstants.FileTypeAudio.EXTENTION_MP3: fileType = FileConstants.ContentTypes.AUDIO_MP3; break;
+                case FileConstants.FileTypeAudio.EXTENTION_WAV: fileType = FileConstants.ContentTypes.AUDIO_WAV; break;
+                case FileConstants.FileTypeAudio.EXTENTION_OGG: fileType = FileConstants.ContentTypes.AUDIO_OGG; break;
             }
 
             // return what we found out
             return fileType;
+        }
+
+        /// <summary>
+        /// Deletes a file from disk
+        /// </summary>
+        /// <param name="path">absolute path where file is present</param>
+        /// <param name="deleteEmptyFolder">whether an folder where file is present is to be deleted if empty after delete file</param>
+        public static void DeleteFile(string path, bool deleteEmptyFolder = true)
+        {
+            // if file exists
+            if(File.Exists(path))
+            {
+                // then delete it
+                File.Delete(path);
+
+                if (deleteEmptyFolder)
+                {
+                    // If the old directory is having no files left
+                    if (!Directory.EnumerateFiles(Path.GetDirectoryName(path)).Any())
+                    {
+                        // then let us delete it
+                        Directory.Delete(Path.GetDirectoryName(path));
+                    }
+                }
+            }
         }
     }
 }

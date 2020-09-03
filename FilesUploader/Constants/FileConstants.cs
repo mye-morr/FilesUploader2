@@ -12,20 +12,21 @@ namespace FilesUploader.Constants
         // All extensions accepted by this application for upload
         public const string EXTENTIONS = FileTypePdf.EXTENTIONS + "," + 
                                          FileTypeTxt.EXTENTIONS + "," + 
-                                         FileTypeImage.EXTENTIONS;
+                                         FileTypeImage.EXTENTIONS + "," + 
+                                         FileTypeAudio.EXTENTIONS;
 
         public class FileTypePdf
         {
             public const string EXTENTION_PDF = ".pdf";
             public const string EXTENTIONS = EXTENTION_PDF;
-            public const string THUMBNAIL = "./Content/Icons/pdf_icon_64_64.png";
+            public const string THUMBNAIL = "../Content/Icons/pdf_icon_64_64.png";
         }
 
         public class FileTypeTxt
         {
             public const string EXTENTION_TXT = ".txt";
             public const string EXTENTIONS = EXTENTION_TXT;
-            public const string THUMBNAIL = "./Content/Icons/txt_icon_64_64.png";
+            public const string THUMBNAIL = "../Content/Icons/txt_icon_64_64.png";
         }
 
         public class FileTypeImage
@@ -39,13 +40,25 @@ namespace FilesUploader.Constants
             public const int    THUMBNAIL_SIZE      = 64;
         }
 
+        public class FileTypeAudio
+        {
+            public const string EXTENTION_MP3 = ".mp3";
+            public const string EXTENTION_WAV = ".wav";
+            public const string EXTENTION_OGG = ".ogg";
+            public const string EXTENTIONS = EXTENTION_MP3 + ", " + EXTENTION_WAV + "," + EXTENTION_OGG;
+            public const string THUMBNAIL = ""; /* No Thumbnail for Audio */
+        }
+
         public class ContentTypes
         {
-            public const string IMAGE   = "image/JPEG";
-            public const string PDF     = "application/pdf";
-            public const string TEXT    = "text/plain";
-            public const string ZIP     = "application/zip";
-            public const string UNDEF   = "UNDEFINED";
+            public const string IMAGE       = "image/JPEG";
+            public const string PDF         = "application/pdf";
+            public const string TEXT        = "text/plain";
+            public const string ZIP         = "application/zip";
+            public const string AUDIO_MP3   = "audio/mpeg";
+            public const string AUDIO_OGG   = "audio/ogg";
+            public const string AUDIO_WAV   = "audio/wav";
+            public const string UNDEF       = "UNDEFINED";
         }
     }
 }

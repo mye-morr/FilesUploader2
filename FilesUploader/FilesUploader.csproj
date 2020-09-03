@@ -126,7 +126,9 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Handlers\FileHandler.cs" />
+    <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Models\HomeModel.cs" />
+    <Compile Include="Models\MoveFileForm.cs" />
     <Compile Include="Models\UploadedItem.cs" />
     <Compile Include="Models\UploadForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

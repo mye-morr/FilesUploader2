@@ -3,6 +3,7 @@ using FilesUploader.Utilities;
 using Microsoft.SqlServer.Server;
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -55,7 +56,16 @@ namespace FilesUploader.Handlers
                     case FileConstants.ContentTypes.TEXT:
                         SaveTXT(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
                         break;
+
+                    case FileConstants.ContentTypes.AUDIO_MP3:
+                    case FileConstants.ContentTypes.AUDIO_OGG:
+                    case FileConstants.ContentTypes.AUDIO_WAV:
+                        SaveAudio(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        break;
                 }
+
+                // Dispose the stream
+                uploadedFile.InputStream.Dispose(); 
             }
         }
 
@@ -105,37 +115,18 @@ namespace FilesUploader.Handlers
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
-        /// <param name="files">Files uploaded by the user against above name</param>
+        /// <param name="uploadedPDF">Files uploaded by the user against above name</param>
         public void SavePDF(string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
                          HttpPostedFileBase uploadedPDF)
         {
-            // Generate unique name to avoid collision
-            string uniquePdfName = GeneralUtilities.CreateUniqueFileName(uploadedPDF.FileName);
-            
-            // It is required that files for each upload must be saved
-            // in a single directory which is unique for the description provided
-            // Hence, create unique directories
-            // First one is the absolute path i.e. without dots
-            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
-                                                        CreateUniquePath(uploadDirAbsolutePath,
-                                                        description);
-            // Second one is a path relative to current directory i.e. with dots
-            string uniqueRelativePathForDatabase = GeneralUtilities.
-                                                        CreateUniquePath(uploadDirRelativePath,
-                                                        description);
-
-            // First save to disk
-            SaveFileToDisk(uploadedPDF,
-                           uniqueAbsolutePathForFileSystem + uniquePdfName,
-                           null /* no thumbnail */);
-
-            // and then to database
-            SaveFileEntryToDatabase(dao,
-                                    description,
-                                    uniqueRelativePathForDatabase + uniquePdfName,
-                                    FileConstants.FileTypePdf.THUMBNAIL);
+            // Invoke underlying function to do the job
+            SaveWithThumbnail(uploadDirAbsolutePath,
+                              uploadDirRelativePath,
+                              description,
+                              uploadedPDF,
+                              FileConstants.FileTypePdf.THUMBNAIL);
         }
 
         /// <summary>
@@ -144,15 +135,59 @@ namespace FilesUploader.Handlers
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
-        /// <param name="files">Files uploaded by the user against above name</param>
+        /// <param name="uploadedTXT">Files uploaded by the user against above name</param>
         public void SaveTXT(string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
                          HttpPostedFileBase uploadedTXT)
         {
+            // Invoke underlying function to do the job
+            SaveWithThumbnail(uploadDirAbsolutePath,
+                              uploadDirRelativePath,
+                              description,
+                              uploadedTXT,
+                              FileConstants.FileTypeTxt.THUMBNAIL);
+        }
+
+
+        /// <summary>
+        /// Saves the incoming file of type PDF
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
+        /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
+        /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="uploadedAudio">Audio File uploaded by the user against above name</param>
+        public void SaveAudio(string uploadDirAbsolutePath,
+                              string uploadDirRelativePath,
+                              string description,
+                              HttpPostedFileBase uploadedAudio)
+        {
+            // Invoke underlying function to do the job
+            SaveWithThumbnail(uploadDirAbsolutePath,
+                              uploadDirRelativePath,
+                              description,
+                              uploadedAudio,
+                              FileConstants.FileTypeAudio.THUMBNAIL);
+        }
+
+        /// <summary>
+        /// Saves the incoming file for which thumbnail is provided by user
+        /// Used for file types like PDF, TXT, AUDIO
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
+        /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
+        /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="uploadedFile">Files uploaded by the user against above name</param>
+        /// <param name="relativeThumbnailPath">Relative path of the thumbnail for this file</param>
+        private void SaveWithThumbnail(string uploadDirAbsolutePath,
+                                      string uploadDirRelativePath,
+                                      string description,
+                                      HttpPostedFileBase uploadedFile,
+                                      string relativeThumbnailPath)
+        {
             // Generate unique name to avoid collision
-            string uniqueTxtName = GeneralUtilities.CreateUniqueFileName(uploadedTXT.FileName);
-            
+            string uniqueFileName = GeneralUtilities.CreateUniqueFileName(uploadedFile.FileName);
+
             // It is required that files for each upload must be saved
             // in a single directory which is unique for the description provided
             // Hence, create unique directories
@@ -166,15 +201,15 @@ namespace FilesUploader.Handlers
                                                         description);
 
             // First save to disk
-            SaveFileToDisk(uploadedTXT,
-                           uniqueAbsolutePathForFileSystem + uniqueTxtName,
-                           null /* no thumbnail */);
+            SaveFileToDisk(uploadedFile,
+                           uniqueAbsolutePathForFileSystem + uniqueFileName,
+                           null /* no physical file for thumbnail to save */);
 
             // and then to database
             SaveFileEntryToDatabase(dao,
                                     description,
-                                    uniqueRelativePathForDatabase + uniqueTxtName,
-                                    FileConstants.FileTypeTxt.THUMBNAIL);
+                                    uniqueRelativePathForDatabase + uniqueFileName,
+                                    relativeThumbnailPath);
         }
 
         /// <summary>
@@ -219,6 +254,151 @@ namespace FilesUploader.Handlers
         }
 
         /// <summary>
+        /// Moves the file entry in disk and in database
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">absolute path of the Upload directory</param>
+        /// <param name="relativeFilePath">relative path of the file</param>
+        /// <param name="newName">name against which file is to be moved</param>
+        /// <param name="existingName">out parameter - gives existing name against which file is in database</param>
+        /// <param name="newRelativePath">out parameter - gives the new relative path where file is moved</param>
+        public void Move(string uploadDirAbsolutePath, 
+                         string relativeFilePath, 
+                         string newName,
+                     out string newRelativePath,
+                     out string existingName) 
+        {
+            // --------------------------------------------------------------------
+            // PART -1 : Physically Move the file in different folder (newDirName)
+            // --------------------------------------------------------------------
+
+            // Get the current folder name after upload where this file is stored
+            string oldDirName = GeneralUtilities.GetUniqueFolderName(relativeFilePath);
+
+            // Get the new directory name after upload whiere the file is to be stored
+            string newDirName = GeneralUtilities.GetUniqueFolderName(GeneralUtilities.
+                                                            CreateUniquePath(uploadDirAbsolutePath,
+                                                                newName), '\\');
+
+            // Get the name of this file
+            string fileName = Path.GetFileName(relativeFilePath);
+
+            // Form the path where file is currently stored on server
+            string fileOldAbsolutePath = Path.Combine(uploadDirAbsolutePath, oldDirName, fileName);
+
+            // Form a new path where file is to be stored
+            string fileNewAbsolutePath = Path.Combine(uploadDirAbsolutePath, newDirName, fileName);
+
+            // and move the file to the new path
+            File.Move(fileOldAbsolutePath, fileNewAbsolutePath);
+
+            // On the basis of file type, we have to move the thumbnail for the file as well
+            // Thumbnail isn't generated for all files like PDF, TXT don't have it generated
+            // as thumbnails are static files (present in web app) in those cases
+            switch (GeneralUtilities.GetFileType(relativeFilePath))
+            {
+                // Only images have thumbnails to move
+                case FileConstants.ContentTypes.IMAGE: {
+                        // Get the name of corresponding thumbnail image generated for this file
+                        string thumbnailImageName = ImageUtilities.CreateUniqueThumbnailImageFileName(Path.GetFileName(relativeFilePath));
+
+                        // If we get the thumbnail image name, then we will 
+                        // move that as well
+                        if (thumbnailImageName != null)
+                        {
+                            // Form the path where thumbnail file is currently stored on server
+                            string thumbFileOldAbsolutePath = Path.Combine(uploadDirAbsolutePath, oldDirName, thumbnailImageName);
+
+                            // Form a new path where thumbnail file is to be stored
+                            string thumbFileNewAbsolutePath = Path.Combine(uploadDirAbsolutePath, newDirName, thumbnailImageName);
+
+                            // and move the thumbnail file to the new path
+                            File.Move(thumbFileOldAbsolutePath, thumbFileNewAbsolutePath);
+                        }
+                        break; 
+                    }
+            }
+
+            // If the old directory is having no files left
+            if (!Directory.EnumerateFiles(Path.GetDirectoryName(fileOldAbsolutePath)).Any())
+            {
+                // then let us delete it
+                Directory.Delete(Path.GetDirectoryName(fileOldAbsolutePath));
+            }
+
+            // -------------------------------------------------------------
+            // PART - 2: Update Database with new path mapped to a new name
+            // -------------------------------------------------------------
+
+            // Form a new relative path to be updated in database
+            newRelativePath = GeneralConstants.UPLOAD_DIR_RELATIVE_WEB + newDirName + "/" + fileName;
+
+            // Update the database
+            MoveFileEntryInDatabase(dao, relativeFilePath, newName, newRelativePath, 
+                                    GeneralUtilities.GetThumbnailImagePath(newRelativePath),
+                                    out existingName);
+
+        }
+
+
+        /// <summary>
+        /// Deletes the file entry in disk and in database
+        /// </summary>
+        /// <param name="uploadDirAbsolutePath">absolute path of the Upload directory</param>
+        /// <param name="relativeFilePath">relative path of the file</param>
+        public void Delete(string uploadDirAbsolutePath,
+                         string relativeFilePath)
+        {
+            // -----------------------------------------
+            // STEP - 1 : Delete Physical file
+            // -----------------------------------------
+
+            // Get the folder name where this file is stored
+            string dirName = GeneralUtilities.GetUniqueFolderName(relativeFilePath);
+
+            // Get the name of this file
+            string fileName = Path.GetFileName(relativeFilePath);
+
+            // Form the path where file is currently stored on server
+            string fileAbsolutePath = Path.Combine(uploadDirAbsolutePath, dirName, fileName);
+
+            // Delete the file
+            GeneralUtilities.DeleteFile(fileAbsolutePath);
+
+            // On the basis of file type, we have to delete the thumbnail for the file as well
+            // Thumbnail isn't generated for all files like PDF, TXT don't have it generated
+            // as thumbnails are static files (present in web app) in those cases
+            switch (GeneralUtilities.GetFileType(relativeFilePath))
+            {
+                // Only images have thumbnails to delete
+                case FileConstants.ContentTypes.IMAGE:
+                    {
+                        // Get the name of corresponding thumbnail image generated for this file
+                        string thumbnailImageName = ImageUtilities.CreateUniqueThumbnailImageFileName(Path.GetFileName(relativeFilePath));
+
+                        // If we get the thumbnail image name, then we will 
+                        // delete that as well
+                        if (thumbnailImageName != null)
+                        {
+                            // Form the path where thumbnail file is stored on server
+                            string thumbFileAbsolutePath = Path.Combine(uploadDirAbsolutePath, dirName, thumbnailImageName);
+
+                            // and delete the thumbnail file
+                            GeneralUtilities.DeleteFile(thumbFileAbsolutePath);
+                        }
+                        break;
+                    }
+            }
+
+
+            // -----------------------------------------
+            // STEP - 2: Delete entry in database
+            // -----------------------------------------
+
+            DeleteFileEntryInDatabase(dao, relativeFilePath);
+        }
+
+
+        /// <summary>
         /// Saves file on the server disk
         /// </summary>
         /// <param name="uploadedImage">Reference to uploaded image</param>
@@ -233,13 +413,15 @@ namespace FilesUploader.Handlers
             uploadedImage.SaveAs(pathOfFile);
 
             // If we have a thumbnail path
-            if (pathOfThumbnailFile != null)
+            if (!string.IsNullOrEmpty(pathOfThumbnailFile))
             {
                 // then create thumbnail image
-                System.Drawing.Image image = System.Drawing.Image.FromFile(pathOfFile);
-                System.Drawing.Image thumb = image.GetThumbnailImage(FileConstants.FileTypeImage.THUMBNAIL_SIZE,
-                                                                     FileConstants.FileTypeImage.THUMBNAIL_SIZE, () => false, IntPtr.Zero);
-                thumb.Save(pathOfThumbnailFile);
+                using (Image image = System.Drawing.Image.FromFile(pathOfFile))
+                {
+                    Image thumb = image.GetThumbnailImage(FileConstants.FileTypeImage.THUMBNAIL_SIZE,
+                                                          FileConstants.FileTypeImage.THUMBNAIL_SIZE, () => false, IntPtr.Zero);
+                    thumb.Save(pathOfThumbnailFile);
+                }
             }
 
             return uploadedImage.FileName;
@@ -260,6 +442,40 @@ namespace FilesUploader.Handlers
             dao.InsertRow(pictureName,
                           imgLocation,
                           imgThumbLocation);
+        }
+
+
+        /// <summary>
+        /// Moves file entry in database
+        /// </summary>
+        /// <param name="oldFileLocation">old location of the file</param>
+        /// <param name="newName">name to be associated with image</param>
+        /// <param name="newFileLocation">new path for file</param>
+        /// <param name="newThumbLocation">new path for thumbnail image</param>
+        private void MoveFileEntryInDatabase(DAO dao,
+                                             string oldFileLocation,
+                                             string newName, // name as enterered on Name field
+                                             string newFileLocation,
+                                             string newThumbLocation,
+                                         out string existingName)
+        {
+            // Updates row in database
+            dao.UpdateRow(oldFileLocation,
+                          newName,
+                          newFileLocation,
+                          newThumbLocation,
+                      out existingName);
+        }
+
+        /// <summary>
+        /// Deletes file entry in database
+        /// </summary>
+        /// <param name="fileLocation">old location of the file</param>
+        private void DeleteFileEntryInDatabase(DAO dao,
+                                             string fileLocation)
+        {
+            // Updates row in database
+            dao.DeleteRow(fileLocation);
         }
     }
 }

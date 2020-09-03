@@ -54,7 +54,10 @@ namespace FilesUploader.Controllers
             model.UploadedItems = gridBuilder.RetrieveData();
             
             // Set items from TempData to ViewBag for display
-            ViewBag.FilesCount = TempData["FilesCount"];
+            ViewBag.FilesCount = TempData["FilesCount"];            // UploadFiles
+            ViewBag.NewRelativePath = TempData["NewRelativePath"];  // MoveFile
+            ViewBag.ExistingName = TempData["ExistingName"];        // MoveFile
+            ViewBag.Action =  TempData["Action"];                   // Last Action Triggered
 
             //  and pass to model view
             return View(model);
@@ -79,7 +82,8 @@ namespace FilesUploader.Controllers
 
                 // Set the state in TempData for information to user
                 TempData["FilesCount"] = model.UploadForm.files.Length;
-                
+                TempData["Action"] = "UploadFiles";
+
                 // and redirect to home page 
                 return RedirectToAction("Index");
             }
@@ -131,6 +135,63 @@ namespace FilesUploader.Controllers
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Action for event MoveFile
+        /// </summary>
+        /// <param name="model">model associated with view</param>
+        /// <returns>redirects to a success page</returns>
+        [HttpPost]
+        public ActionResult MoveFile(HomeModel model)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // Submit request to our file handler to move the file
+                fileHandler.Move(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER), 
+                                 model.MoveFileForm.ExistingFilePath, 
+                                 model.MoveFileForm.Name,
+                                 out string newRelativePath,
+                                 out string existingName);
+
+                // Set the state in TempData for information to user
+                TempData["NewRelativePath"] = newRelativePath;
+                TempData["ExistingName"] = existingName;
+                TempData["Action"] = "MoveFile";
+
+                // and redirect to home page 
+                return RedirectToAction("Index");
+            }
+
+            // else our model has error, so return is back
+            return View("Index", model);
+        }
+
+        /// <summary>
+        /// Action for event MoveFile
+        /// </summary>
+        /// <param name="model">model associated with view</param>
+        /// <returns>redirects to a success page</returns>
+        [HttpPost]
+        public ActionResult DeleteFile(HomeModel model)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // Submit request to our file handler to move the file
+                fileHandler.Delete(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                 model.DeleteFileForm.ExistingFilePath);
+
+                // Set action
+                TempData["Action"] = "DeleteFile";
+
+                // and redirect to home page 
+                return RedirectToAction("Index");
+            }
+
+            // else our model has error, so return is back
+            return View("Index", model);
         }
     }
 }

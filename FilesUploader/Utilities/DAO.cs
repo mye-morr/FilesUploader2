@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Configuration;
 using System.Data.SqlClient;
-using System.Linq;
-using System.Web;
 using FilesUploader.Constants;
 
 namespace FilesUploader.Utilities
@@ -77,11 +74,11 @@ namespace FilesUploader.Utilities
 
             // and open the connection
             conn.Open();
-
+            
             // and finally execute the query
             cmd.Connection = conn;
             SqlDataReader reader = cmd.ExecuteReader();
-
+            
             // If we got any rows
             if (reader.HasRows)
             {
@@ -108,8 +105,123 @@ namespace FilesUploader.Utilities
             // finally close the reader
             reader.Close();
 
+            // and close the connection
+            conn.Close();
+
             // and return what we populated
             return rows;
+        }
+
+
+        /// <summary>
+        /// Updates a row in database
+        /// </summary>
+        /// <param name="oldFilePath">relative file old path acting as a key for update</param>
+        /// <param name="newDescription">new description which is to be updated</param>
+        /// <param name="newFilePath">relative file path which is to be updated</param>
+        /// <param name="newIconPath">relative icon path which is to be updated</param>
+        public int UpdateRow(string oldFilePath, string newDescription, string newFilePath, string newIconPath,
+                             out string existingDescription)
+        {
+            // Find and set the existing description for the file path (old)
+            existingDescription = GetCurrentRow(oldFilePath)[DbConstants.TBL_COL_NAME];
+
+            // Create the query to fire
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandText = "UPDATE TblFiles " +
+                              "SET Name = @Name, " +
+                                  "FilePath = @Path, " +
+                                  "IconPath = @Icon " +
+                              "WHERE FilePath = @oldPath";
+
+            // and open the connection
+            conn.Open();
+
+            // Create parameters for the query
+            SqlParameter paramName = new SqlParameter();
+            paramName.ParameterName = "@Name";
+            paramName.Value = newDescription;
+
+            SqlParameter paramPath = new SqlParameter();
+            paramPath.ParameterName = "@Path";
+            paramPath.Value = newFilePath;
+
+            SqlParameter paramIcon = new SqlParameter();
+            paramIcon.ParameterName = "@Icon";
+            paramIcon.Value = newIconPath;
+
+            SqlParameter paramOldPath = new SqlParameter();
+            paramOldPath.ParameterName = "@oldPath";
+            paramOldPath.Value = oldFilePath;
+
+            cmd.Parameters.Add(paramName);
+            cmd.Parameters.Add(paramPath);
+            cmd.Parameters.Add(paramIcon);
+            cmd.Parameters.Add(paramOldPath);
+
+            // and finally execute the query
+            cmd.Connection = conn;
+            int rowsUpdated =  cmd.ExecuteNonQuery();
+
+            // and close the connection
+            conn.Close();
+
+            //and return the number of rows updated
+            return rowsUpdated;
+        }
+
+
+        /// <summary>
+        /// Updates a row in database
+        /// </summary>
+        /// <param name="filePath">relative file old path acting as a key for update</param>
+        public int DeleteRow(string filePath)
+        {
+            // Create the query to fire
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandText = "DELETE FROM TblFiles " +
+                              "WHERE FilePath = @Path;";
+
+            // and open the connection
+            conn.Open();
+
+            // Create parameters for the query
+            SqlParameter paramPath = new SqlParameter();
+            paramPath.ParameterName = "@Path";
+            paramPath.Value = filePath;
+
+            cmd.Parameters.Add(paramPath);
+
+            // and finally execute the query
+            cmd.Connection = conn;
+            int rowsDeleted = cmd.ExecuteNonQuery();
+
+            // and close the connection
+            conn.Close();
+
+            //and return the number of rows deleted
+            return rowsDeleted;
+        }
+
+
+        /// <summary>
+        /// Gets current row for input file path
+        /// </summary>
+        /// <param name="filePath">relative file path</param>
+        /// <returns>Single row even if there are multiple rows</returns>
+        public string[] GetCurrentRow(string filePath)
+        {
+            return GetCurrentRows(filePath)[0];
+        }
+
+        /// <summary>
+        /// Gets current rows for input file path
+        /// </summary>
+        /// <param name="filePath">relative file path</param>
+        /// <returns>rows present in database</returns>
+        public List<string[]> GetCurrentRows(string filePath)
+        {
+            return Select("SELECT * FROM TblFiles WHERE FilePath = '" + filePath + "'");
         }
     }
 }
