@@ -1,0 +1,60 @@
+﻿@model FilesUploader.Models.CreateModel
+@{
+    ViewBag.Title = "Create";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/account_create.css?version=1" />
+
+<nav class="navbar navbar-dark bg-dark justify-content-center height-3p5rem">
+    <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+         class="d-inline-block align-top" alt="" style="margin-right: 20px;">
+    <span class="navbar-brand mb-0 h1">Welcome to Files Uploader</span>
+</nav>
+
+<div class="create-container">
+    <div class="window shadow">
+        <div class="row text-center justify-content-center mb-1 mt-1">
+            <h2>Create Account</h2>
+        </div>
+        @using (Html.BeginForm("Create", "Account", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="mb-1 text-center c-red">
+                <strong>@ViewBag.Error</strong>&nbsp;
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.Username, new { @class = "control-label" })
+                @Html.TextBoxFor(model => model.Username, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter username" })
+                <small class="form-text text-muted">This would be used for subsequent logins to this application.</small>
+                @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.Password, new { @class = "control-label" })
+                @Html.PasswordFor(model => model.Password, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Enter password" })
+                <small class="form-text text-muted">Password which you would like to associate with this account.</small>
+                @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.PasswordRepeat, new { @class = "control-label" })
+                @Html.PasswordFor(model => model.PasswordRepeat, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Re-enter password" })
+                <small class="form-text text-muted">Provide the password again to ensure that you remember it.</small>
+                @Html.ValidationMessageFor(model => model.PasswordRepeat, "", new { @class = "text-danger" })
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-2">Create Account</button>
+        }
+        <div class="mt-2 justify-content-center text-center">
+            <small>
+                Already have an account ?
+                <a>
+                    <span style="font-weight: bold;">
+                        @Html.ActionLink("Log In", "Login")
+                    </span>
+                </a>
+            </small>
+        </div>
+    </div>
+</div>

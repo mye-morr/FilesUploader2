@@ -1,0 +1,167 @@
+﻿@using FilesUploader.Utilities;
+@using FilesUploader.Constants;
+@using FilesUploader.Models
+@using FilesUploader.DAO
+@model FilesUploader.Models.UserManagementModel
+@{
+    ViewBag.Title = "Users Management";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/users_management.css?version=1" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/users_management.js?version=1"></script>
+
+
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-dark bg-dark justify-content-center text-light height-3p5rem">
+
+    <!-- Hamburger Menu-->
+    <div class="col-2 col-sm-4 pl-0">
+        <!-- No Hamburger -->
+    </div>
+
+    <!-- Topic Name -->
+    <div class="col-9 col-sm-4 text-center">
+        <span id="current-topic" class="navbar-brand mb-0 h1">@ViewBag.Title</span>
+    </div>
+
+    <!-- User Info / Menu -->
+    <div class="col-1 col-sm-4 text-right pr-0">
+        <div class="user-name link-simple ">
+            <i class="fa fa-user-circle mr-1 ml-1"></i>
+            <span class="mr-2">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    @User.Identity.Name;
+                }
+                else
+                {
+                    throw new UnauthorizedAccessException("User is not authorized to access this page");
+                }
+            </span>
+        </div>
+    </div>
+</nav>
+
+<!-- User Name Menu Items -->
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="user-menu">
+    <div class="user-name">
+        <small>Signed in as</small><br />
+        <strong>@User.Identity.Name</strong>
+    </div>
+    <a class="dropdown-item link-simple pl-3" id="user-menu-settings"><i class="fa fa-gear margin-right-10 c-green"></i>Settings</a>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+        <i class="fa fa-sign-out margin-right-10 c-red"></i>
+        @Html.ActionLink("Log out", "Logout", "Account")
+    </div>
+</div>
+
+<!-- Users Information Table -->
+<div class="container" id="usersInfoTableContainer">
+    <div class="row w-100 mt-4 pl-3">
+        <table class="table table-bordered w-100" id="usersInfoTable">
+            <thead>
+                <tr>
+                    <td class="text-center">Id</td>
+                    <td>Username</td>
+                    <td>Roles</td>
+                    <td class="m-hide">Oversees Users</td>
+                    <td class="m-hide">Oversees Topics</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (UserInfo userInfo in Model.UserInfo)
+                {
+                    <tr>
+                        <td class="text-center">@userInfo.Id</td>
+                        <td>
+                            <a href="Users/Detail?username=@userInfo.Username">
+                                @userInfo.Username
+                            </a>
+                        </td>
+                        <td>
+                            <ul class="user-roles">
+                                @foreach (string role in userInfo.Roles)
+                                {
+                                    <li class="user-role @GeneralUtilities.GetRoleBkColorClass(role) @GeneralUtilities.GetRoleColorClass(role)">
+                                        <i class="fa fa-user-circle mr-1"></i>
+                                        @role
+                                    </li>
+                                }
+                            </ul>
+                        </td>
+                        <td style="font-size: 0.8rem; @(userInfo.OverseesUsers.Count > 1 ? "padding:0;" : "") " class="m-hide">
+                            @if (userInfo.OverseesUsers.Count == 1)
+                            {
+                                <span style="padding: 0.2rem 0">@userInfo.OverseesUsers[0]</span>
+                            }
+                            else
+                            {
+                                <ul class="users-overseen">
+                                    @foreach (string userOverseen in userInfo.OverseesUsers)
+                                    {
+                                        <li class="user-overseen">
+                                            @userOverseen
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                        <td style="font-size: 0.8rem; @(userInfo.OverseesTopics.Count > 1 ? "padding:0;" : "") " class="m-hide">
+                            @if (userInfo.OverseesTopics.Count == 1)
+                            {
+                                <span style="padding: 0.2rem 0">@userInfo.OverseesTopics[0]</span>
+                            }
+                            else
+                            {
+                                <ul class="topics-overseen">
+                                    @foreach (string topicOverseen in userInfo.OverseesTopics)
+                                    {
+                                        <li class="topic-overseen">
+                                            @topicOverseen
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Footer -->
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <p class="text-muted text-center"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+    </div>
+</div>
+
+<!-- Attributions modal displayed on click of 'Attributions' link in footer -->
+<div class="modal fade" id="attributionsModalCenter" tabindex="-1" role="dialog" aria-labelledby="attributionsModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="attributionsModalCenterLongTitle">Attributions</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container text-justify">
+                    <p class="text-justify">
+
+                        Website login page icon <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+                                                     class="d-inline-block align-top" alt="" style="margin-right: 2px;"> is made by <a href="https://www.flaticon.com/authors/freepik" title="Freepik">Freepik</a> from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>.
+                        This text needs to be included in all copies or substantial portions of the website for the purpose of attribution.
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

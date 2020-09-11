@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using FilesUploader.Constants;
+using FilesUploader.DAO;
 
 namespace FilesUploader.Models
 {
@@ -22,7 +23,7 @@ namespace FilesUploader.Models
                 if (DbRows != null && DbRows.Count > 0)
                 {
                     // and get that.We are picking the last one
-                    id = long.Parse(DbRows[DbRows.Count - 1][DbConstants.TBL_COL_ID]);
+                    id = long.Parse(DbRows[DbRows.Count - 1][TableFilesDAO.TBL_COL_ID]);
                 }
 
                 // return what we have
@@ -40,7 +41,7 @@ namespace FilesUploader.Models
                 {
                     // and get that. Since all names in DbRow would be same,
                     // we are picking the last one
-                    name  = DbRows[DbRows.Count - 1][DbConstants.TBL_COL_NAME];
+                    name  = DbRows[DbRows.Count - 1][TableFilesDAO.TBL_COL_NAME];
                 }
 
                 // return what we have
@@ -51,13 +52,13 @@ namespace FilesUploader.Models
         {
             get 
             {
-                return DbRows.Select(item => item[DbConstants.TBL_COL_FILE_NAME]).ToList();
+                return DbRows.Select(item => item[TableFilesDAO.TBL_COL_FILE_NAME]).ToList();
             } 
         }
         public List<string> IconPaths {
             get
             {
-                return DbRows.Select(item => item[DbConstants.TBL_COL_FILE_ICON]).ToList();
+                return DbRows.Select(item => item[TableFilesDAO.TBL_COL_FILE_ICON]).ToList();
             }
         }
         public List<string[]> DbRows { get; set; }

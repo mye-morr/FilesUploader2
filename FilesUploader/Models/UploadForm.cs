@@ -15,5 +15,9 @@ namespace FilesUploader.Models
         [Required(ErrorMessage = "Please select file(s).")]
         [Display(Name = "Files")]
         public HttpPostedFileBase[] files { get; set; }
+
+        [Display(Name = "Topic")]
+        [Required(ErrorMessage = "Please provide topic name.")]
+        public string Topic { get; set; }
     }
 }

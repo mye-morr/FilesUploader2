@@ -1,0 +1,229 @@
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Handlers;
+using FilesUploader.Models;
+using FilesUploader.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using System.Web.Security;
+
+namespace FilesUploader.Controllers
+{
+    /// <summary>
+    /// Handles the request for the ~/Account actions
+    /// </summary>
+
+    [AllowAnonymous]
+    public class AccountController : Controller
+    {
+        // names for action for use in query param
+        private string ACTION_LOGOUT = "logout";
+        private string ACTION_AUTH = "auth";
+        private string QUERY_KEY_R = "r";       // means who referred to this page
+
+        // handler for catering to various actions
+        private UserHandler userHandler = null;
+
+        // handler for finding out roles for a specific user
+        private RoleHandler roleHandler = null;
+
+        // Reference to the DAOs
+        private TableLoginInfoDAO tableLoginInfoDAO;
+        private TableRoleInfoDAO roleInfoDAO;
+
+        /// <summary>
+        /// Just a constructor
+        /// </summary>
+        public AccountController()
+        {
+            // instantiate the DAOs
+            tableLoginInfoDAO = new TableLoginInfoDAO();
+            roleInfoDAO = new TableRoleInfoDAO();
+            // and the handlers
+            userHandler = new UserHandler(tableLoginInfoDAO, roleInfoDAO);
+            roleHandler = new RoleHandler(tableLoginInfoDAO, roleInfoDAO);
+        }
+
+        /// <summary>
+        /// Returns view for login screen
+        /// </summary>
+        public ActionResult Login()
+        {
+            // Set items from TempData to ViewBag for display
+            ViewBag.Error = TempData["Error"];                // Message inside center box
+
+            // set appropriate message in view bag
+            ViewBag.Message = GetViewBagMessage();
+
+            // and render a view
+            return View();
+        }
+
+        /// <summary>
+        /// Logs in a user so that he/she can access various 
+        /// functionalities of application
+        /// </summary>
+        /// <param name="loginModel"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        //[OutputCache(NoStore = true, Duration = 0, VaryByParam = "None")]
+        public ActionResult Login(LoginModel loginModel)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If we got some data in fields
+                if (!string.IsNullOrWhiteSpace(loginModel.Username) &&
+                    !string.IsNullOrWhiteSpace(loginModel.Password))
+                {
+                    // placeholder for userId
+                    long userId = -1;
+
+                    // Check if this user is a valid user
+                    if (userHandler.IsValid(loginModel.Username, loginModel.Password, out userId))
+                    {
+                        // and then set a authentication cookie
+                        FormsAuthentication.SetAuthCookie(loginModel.Username, false);
+
+                        // and set username and userId in session
+                        Session.Add(GeneralConstants.SESSION_VAR_USERNAME, loginModel.Username);
+                        Session.Add(GeneralConstants.SESSION_VAR_USERID, userId);
+                        // and also add roles to the session 
+                        Session.Add(GeneralConstants.SESSION_VAR_USERROLES, roleHandler.GetRolesForUser(userId));
+                        
+                        // redirect based on user role
+                        switch(GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]))
+                        {
+                            case TableRoleInfoDAO.ROLE_ADMIN    : // redirect to admin management page
+                                                                  return RedirectToAction("Management", "Users");
+                            case TableRoleInfoDAO.ROLE_SUPERUSER: 
+                            case TableRoleInfoDAO.ROLE_USER     : // redirect to the application page
+                                                                   return RedirectToAction("Index", "Home");
+                        }
+                    }
+                }
+
+                // If we reach here then this user isn't valid one
+                ViewBag.Error = "Invalid Username or password";
+                ModelState.AddModelError("", ViewBag.Error);
+            }
+
+            // return the same view as we can't login the user
+            return View();
+        }
+
+        /// <summary>
+        /// Logs out a user from session
+        /// </summary>
+        /// <returns></returns>
+        [Authorize]
+        public ActionResult Logout()
+        {
+            // Sign out the user
+            FormsAuthentication.SignOut();
+
+            // Abandon the session
+            Session.Abandon();
+
+            // and redirect user to the login screen
+            return RedirectToAction("Login", new { r = ACTION_LOGOUT });
+        }
+
+        /// <summary>
+        /// Returns view for create account screen
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult Create()
+        {
+            // Set items from TempData to ViewBag for display
+            ViewBag.Error = TempData["Error"];                // Message inside center box
+
+            return View();
+        }
+
+        /// <summary>
+        /// Creates a user account in database
+        /// </summary>
+        /// <param name="createModel"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(CreateModel createModel)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If we got some data in fields
+                if (!string.IsNullOrWhiteSpace(createModel.Username) &&
+                    !string.IsNullOrWhiteSpace(createModel.Password) &&
+                    !string.IsNullOrWhiteSpace(createModel.PasswordRepeat))
+                {
+                    // Check if the two passwords match
+                    if (createModel.Password.Equals(createModel.PasswordRepeat))
+                    {
+                        // Check if user already exists
+                        if(!userHandler.UserExists(createModel.Username))
+                        {
+                            // since they do, so create user account
+                            userHandler.CreateAccount(createModel.Username, createModel.Password);
+
+                            // Since account is created send user to login screen
+                            return View("Login");
+                        }
+                        else
+                        {
+                            // since they don't, throw error
+                            ViewBag.Error = "Username already exists";
+                        }
+                    }
+                    else
+                    {
+                        // since they don't, throw error
+                        ViewBag.Error = "Passwords don't match";
+                    }
+                }
+            }
+
+            ModelState.AddModelError("", ViewBag.Error);
+            // redirect to same view as there is an error
+            return View();
+        }
+
+        /// <summary>
+        /// Checks if any query paramter action is provided, 
+        /// if yes, then appropriate message is set
+        /// </summary>
+        /// <returns></returns>
+        private string GetViewBagMessage()
+        {
+            // no message initially
+            string viewBagMsg = null;
+
+            // We have some valid request with query string
+            if (Request != null && Request.QueryString[QUERY_KEY_R] != null)
+            {
+                // Check if there is any message to be displayed as per query 
+                // string 'action'
+                if (Request.QueryString[QUERY_KEY_R].Equals(ACTION_LOGOUT))
+                {
+                    // If so, set appropriate message
+                    viewBagMsg = "Logged out successfully. Have a nice day.";
+                }
+                else
+                if (Request.QueryString[QUERY_KEY_R].Equals(ACTION_AUTH))
+                {
+                    // If so, set appropriate message
+                    viewBagMsg = "Insufficient Permissions to view this page. Please login to continue.";
+                }
+            }
+            
+
+            // and return message we built
+            return viewBagMsg;
+        }
+    }
+}

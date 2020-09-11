@@ -1,4 +1,5 @@
 ﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using FilesUploader.Models;
 using System;
 using System.Collections.Generic;
@@ -11,30 +12,30 @@ namespace FilesUploader.Utilities
     /// This is where the logic to retrieve data from DB 
     /// and building the Grid happens
     /// </summary>
-    public class GridBuilder
+    public class FilesGridBuilder
     {
         // reference to database operations
-        private DAO dao = null;
+        private TableFilesDAO tableFilesDAO = null;
 
         // Constructor
-        public GridBuilder(DAO dao)
+        public FilesGridBuilder(TableFilesDAO dao)
         {
-            this.dao = dao;
+            this.tableFilesDAO = dao;
         }
 
-        public List<UploadedItem> RetrieveData()
+        public List<UploadedItem> RetrieveData(long userId, string topic)
         {
             // Grid is simply a collection of rows
-            List<UploadedItem> imageRows = null;
+            List<UploadedItem> filesRows = null;
 
             // read from database
-            List<string[]> dbRows = dao.Select("SELECT * FROM TblFiles ORDER BY Name, Id;");
+            List<string[]> dbRows = tableFilesDAO.SelectAll(userId ,topic);
 
             // if we got nay rows
             if (dbRows != null)
             {
-                // Create a list of image rows which we will populate
-                imageRows = new List<UploadedItem>();
+                // Create a list of file rows which we will populate
+                filesRows = new List<UploadedItem>();
 
                 // and go over each row returned
                 for (int rowInx = 0; rowInx < dbRows.Count; rowInx++)
@@ -43,36 +44,36 @@ namespace FilesUploader.Utilities
                     string[] dbRow = dbRows[rowInx];
 
                     // and this is where this retrieved row would be populated
-                    UploadedItem imageRow = null;
+                    UploadedItem fileRow = null;
 
-                    // If the Name of picture we got in a row now, 
+                    // If the Name against file we got in a row now, 
                     // is same has the one in the previous row
                     if (rowInx > 0 &&
-                       (dbRows[rowInx][DbConstants.TBL_COL_NAME].Equals(dbRows[rowInx - 1][DbConstants.TBL_COL_NAME])))
+                       (dbRows[rowInx][TableFilesDAO.TBL_COL_NAME].Equals(dbRows[rowInx - 1][TableFilesDAO.TBL_COL_NAME])))
                     {
                         // Get reference to the last stored row
-                        imageRow = imageRows[imageRows.Count - 1];
+                        fileRow = filesRows[filesRows.Count - 1];
 
                         // just store dbRow in the Uploaded Item
-                        imageRow.DbRows.Add(dbRow);
+                        fileRow.DbRows.Add(dbRow);
                     }
                     else
                     {
                         // Create a a new row with relevant fields
-                        imageRow = new UploadedItem()
+                        fileRow = new UploadedItem()
                         {
                             // just store dbRow in the Uploaded Item
                             DbRows = new List<string[]>() { dbRow }
                         };
 
                         // Add this row we populated just now to the list of rows
-                        imageRows.Add(imageRow);
+                        filesRows.Add(fileRow);
                     }
                 }
             }
 
             // and finally return what we built
-            return imageRows;
+            return filesRows;
         }
     }
 }

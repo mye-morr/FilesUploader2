@@ -1,4 +1,5 @@
 ﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using FilesUploader.Utilities;
 using Microsoft.SqlServer.Server;
 using System;
@@ -19,48 +20,52 @@ namespace FilesUploader.Handlers
     public class FileHandler
     {
         // Reference to Database
-        private DAO dao = null;
+        private TableFilesDAO tableFilesDAO = null;
 
         // Constructor
-        public FileHandler(DAO dao)
+        public FileHandler(TableFilesDAO dao)
         {
-            this.dao = dao;
+            this.tableFilesDAO = dao;
         }
 
         /// <summary>
         /// Saves the incoming files
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="files">Files uploaded by the user against above name</param>
-        public void Save(string uploadDirAbsolutePath,
+        public void Save(long userId,
+                         string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
+                         string topic,
                          HttpPostedFileBase[] files)
         {
             // go over files one by one
             foreach (HttpPostedFileBase uploadedFile in files)
             {
                 // and based on file type, do the saving
-                switch(GeneralUtilities.GetFileType(uploadedFile.FileName))
+                switch(FileUtilities.GetFileType(uploadedFile.FileName))
                 {
                     case FileConstants.ContentTypes.IMAGE:
-                        SaveImage(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        SaveImage(userId, uploadDirAbsolutePath, uploadDirRelativePath, description, topic, uploadedFile);
                         break;
 
                     case FileConstants.ContentTypes.PDF:
-                        SavePDF(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        SavePDF(userId, uploadDirAbsolutePath, uploadDirRelativePath, description, topic, uploadedFile);
                         break;
 
                     case FileConstants.ContentTypes.TEXT:
-                        SaveTXT(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        SaveTXT(userId, uploadDirAbsolutePath, uploadDirRelativePath, description, topic, uploadedFile);
                         break;
 
                     case FileConstants.ContentTypes.AUDIO_MP3:
                     case FileConstants.ContentTypes.AUDIO_OGG:
                     case FileConstants.ContentTypes.AUDIO_WAV:
-                        SaveAudio(uploadDirAbsolutePath, uploadDirRelativePath, description, uploadedFile);
+                        SaveAudio(userId, uploadDirAbsolutePath, uploadDirRelativePath, description, topic, uploadedFile);
                         break;
                 }
 
@@ -72,28 +77,32 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Saves the incoming file of type IMAGE
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="files">Files uploaded by the user against above name</param>
-        public void SaveImage(string uploadDirAbsolutePath,
+        public void SaveImage(long userId,
+                         string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
+                         string topic,
                          HttpPostedFileBase uploadedImage)
         {
             // Generate unique name to avoid collision
-            string uniqueImageName = GeneralUtilities.CreateUniqueFileName(uploadedImage.FileName);
+            string uniqueImageName = FileUtilities.CreateUniqueFileName(uploadedImage.FileName);
             string uniqueThumbImgName = ImageUtilities.CreateUniqueThumbnailImageFileName(uniqueImageName);
 
             // It is required that files for each upload must be saved
             // in a single directory which is unique for the description provided
             // Hence, create unique directories
             // First one is the absolute path i.e. without dots
-            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
+            string uniqueAbsolutePathForFileSystem = FileUtilities.
                                                         CreateUniquePath(uploadDirAbsolutePath,
                                                         description);
             // Second one is a path relative to current directory i.e. with dots
-            string uniqueRelativePathForDatabase = GeneralUtilities.
+            string uniqueRelativePathForDatabase = FileUtilities.
                                                         CreateUniquePath(uploadDirRelativePath,
                                                         description);
 
@@ -103,28 +112,36 @@ namespace FilesUploader.Handlers
                            uniqueAbsolutePathForFileSystem + uniqueThumbImgName);
 
             // and then to database
-            SaveFileEntryToDatabase(dao,
+            SaveFileEntryToDatabase(tableFilesDAO,
+                                    userId,
                                     description,
                                     uniqueRelativePathForDatabase + uniqueImageName,
-                                    uniqueRelativePathForDatabase + uniqueThumbImgName);
+                                    uniqueRelativePathForDatabase + uniqueThumbImgName,
+                                    topic);
         }
 
         /// <summary>
         /// Saves the incoming file of type PDF
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="uploadedPDF">Files uploaded by the user against above name</param>
-        public void SavePDF(string uploadDirAbsolutePath,
+        public void SavePDF(long userId,
+                         string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
+                         string topic,
                          HttpPostedFileBase uploadedPDF)
         {
             // Invoke underlying function to do the job
-            SaveWithThumbnail(uploadDirAbsolutePath,
+            SaveWithThumbnail(userId,
+                              uploadDirAbsolutePath,
                               uploadDirRelativePath,
                               description,
+                              topic,
                               uploadedPDF,
                               FileConstants.FileTypePdf.THUMBNAIL);
         }
@@ -132,19 +149,25 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Saves the incoming file of type TXT
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="uploadedTXT">Files uploaded by the user against above name</param>
-        public void SaveTXT(string uploadDirAbsolutePath,
+        public void SaveTXT(long userId,
+                         string uploadDirAbsolutePath,
                          string uploadDirRelativePath,
                          string description,
+                         string topic,
                          HttpPostedFileBase uploadedTXT)
         {
             // Invoke underlying function to do the job
-            SaveWithThumbnail(uploadDirAbsolutePath,
+            SaveWithThumbnail(userId,
+                              uploadDirAbsolutePath,
                               uploadDirRelativePath,
                               description,
+                              topic,
                               uploadedTXT,
                               FileConstants.FileTypeTxt.THUMBNAIL);
         }
@@ -153,19 +176,25 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Saves the incoming file of type PDF
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="uploadedAudio">Audio File uploaded by the user against above name</param>
-        public void SaveAudio(string uploadDirAbsolutePath,
+        public void SaveAudio(long userId,
+                              string uploadDirAbsolutePath,
                               string uploadDirRelativePath,
                               string description,
+                              string topic,
                               HttpPostedFileBase uploadedAudio)
         {
             // Invoke underlying function to do the job
-            SaveWithThumbnail(uploadDirAbsolutePath,
+            SaveWithThumbnail(userId, 
+                              uploadDirAbsolutePath,
                               uploadDirRelativePath,
                               description,
+                              topic,
                               uploadedAudio,
                               FileConstants.FileTypeAudio.THUMBNAIL);
         }
@@ -174,29 +203,33 @@ namespace FilesUploader.Handlers
         /// Saves the incoming file for which thumbnail is provided by user
         /// Used for file types like PDF, TXT, AUDIO
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">Absolute path of the directory here upload of files is to be performed</param>
         /// <param name="uploadDirRelativePath">Relative path of the directory where upload is to be performed</param>
         /// <param name="description">name for the upload given by user on Input 'Name'</param>
+        /// <param name="topic">Just a name which is associated with this files table</param>
         /// <param name="uploadedFile">Files uploaded by the user against above name</param>
         /// <param name="relativeThumbnailPath">Relative path of the thumbnail for this file</param>
-        private void SaveWithThumbnail(string uploadDirAbsolutePath,
+        private void SaveWithThumbnail(long userId, 
+                                      string uploadDirAbsolutePath,
                                       string uploadDirRelativePath,
                                       string description,
+                                      string topic,
                                       HttpPostedFileBase uploadedFile,
                                       string relativeThumbnailPath)
         {
             // Generate unique name to avoid collision
-            string uniqueFileName = GeneralUtilities.CreateUniqueFileName(uploadedFile.FileName);
+            string uniqueFileName = FileUtilities.CreateUniqueFileName(uploadedFile.FileName);
 
             // It is required that files for each upload must be saved
             // in a single directory which is unique for the description provided
             // Hence, create unique directories
             // First one is the absolute path i.e. without dots
-            string uniqueAbsolutePathForFileSystem = GeneralUtilities.
+            string uniqueAbsolutePathForFileSystem = FileUtilities.
                                                         CreateUniquePath(uploadDirAbsolutePath,
                                                         description);
             // Second one is a path relative to current directory i.e. with dots
-            string uniqueRelativePathForDatabase = GeneralUtilities.
+            string uniqueRelativePathForDatabase = FileUtilities.
                                                         CreateUniquePath(uploadDirRelativePath,
                                                         description);
 
@@ -206,23 +239,31 @@ namespace FilesUploader.Handlers
                            null /* no physical file for thumbnail to save */);
 
             // and then to database
-            SaveFileEntryToDatabase(dao,
+            SaveFileEntryToDatabase(tableFilesDAO,
+                                    userId,
                                     description,
                                     uniqueRelativePathForDatabase + uniqueFileName,
-                                    relativeThumbnailPath);
+                                    relativeThumbnailPath,
+                                    topic);
         }
 
         /// <summary>
         /// Creates zip file
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">server absolute path where uploads are placed</param>
         /// <param name="id">Recent id of the upload</param>
         /// <param name="uniqueFolderName">folder name associated with upload</param>
         /// <returns>path where zip file is created</returns>
-        public string Zip(string uploadDirAbsolutePath,
+        public string Zip(long userId,
+                        string uploadDirAbsolutePath,
                         long id,
                         string uniqueFolderName)
         {
+            // If there is not a valid user Id
+            if (userId <= 0)
+                return null;
+
             // Create absolute path for folder whose zip is to be created
             string absolutePathOfUniqueFolder = uploadDirAbsolutePath + uniqueFolderName;
             string zipFileNameWithPath = absolutePathOfUniqueFolder + "\\" + id + FileConstants.ZIP_FILE_EXTENTION;
@@ -242,12 +283,9 @@ namespace FilesUploader.Handlers
                 foreach (string fileName in filesToZip)
                 {
                     // add to archive
-                    zipArchive.CreateEntryFromFile(fileName, GeneralUtilities.GetOriginalFileName(Path.GetFileName(fileName)));
+                    zipArchive.CreateEntryFromFile(fileName, FileUtilities.GetOriginalFileName(Path.GetFileName(fileName)));
                 }
             }
-
-            // Create Zip file in this directory
-            //ZipFile.CreateFromDirectory(absolutePathOfUniqueFolder, zipFileNameWithPath);
 
             // finally return the path where zip file is created
             return zipFileNameWithPath;
@@ -256,12 +294,14 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Moves the file entry in disk and in database
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">absolute path of the Upload directory</param>
         /// <param name="relativeFilePath">relative path of the file</param>
         /// <param name="newName">name against which file is to be moved</param>
         /// <param name="existingName">out parameter - gives existing name against which file is in database</param>
         /// <param name="newRelativePath">out parameter - gives the new relative path where file is moved</param>
-        public void Move(string uploadDirAbsolutePath, 
+        public void Move(long userId,
+                         string uploadDirAbsolutePath, 
                          string relativeFilePath, 
                          string newName,
                      out string newRelativePath,
@@ -272,10 +312,10 @@ namespace FilesUploader.Handlers
             // --------------------------------------------------------------------
 
             // Get the current folder name after upload where this file is stored
-            string oldDirName = GeneralUtilities.GetUniqueFolderName(relativeFilePath);
+            string oldDirName = FileUtilities.GetUniqueFolderName(relativeFilePath);
 
             // Get the new directory name after upload whiere the file is to be stored
-            string newDirName = GeneralUtilities.GetUniqueFolderName(GeneralUtilities.
+            string newDirName = FileUtilities.GetUniqueFolderName(FileUtilities.
                                                             CreateUniquePath(uploadDirAbsolutePath,
                                                                 newName), '\\');
 
@@ -294,7 +334,7 @@ namespace FilesUploader.Handlers
             // On the basis of file type, we have to move the thumbnail for the file as well
             // Thumbnail isn't generated for all files like PDF, TXT don't have it generated
             // as thumbnails are static files (present in web app) in those cases
-            switch (GeneralUtilities.GetFileType(relativeFilePath))
+            switch (FileUtilities.GetFileType(relativeFilePath))
             {
                 // Only images have thumbnails to move
                 case FileConstants.ContentTypes.IMAGE: {
@@ -333,8 +373,8 @@ namespace FilesUploader.Handlers
             newRelativePath = GeneralConstants.UPLOAD_DIR_RELATIVE_WEB + newDirName + "/" + fileName;
 
             // Update the database
-            MoveFileEntryInDatabase(dao, relativeFilePath, newName, newRelativePath, 
-                                    GeneralUtilities.GetThumbnailImagePath(newRelativePath),
+            MoveFileEntryInDatabase(tableFilesDAO, userId, relativeFilePath, newName, newRelativePath, 
+                                    FileUtilities.GetThumbnailImagePath(newRelativePath),
                                     out existingName);
 
         }
@@ -343,9 +383,10 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Deletes the file entry in disk and in database
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="uploadDirAbsolutePath">absolute path of the Upload directory</param>
         /// <param name="relativeFilePath">relative path of the file</param>
-        public void Delete(string uploadDirAbsolutePath,
+        public void Delete(long userId, string uploadDirAbsolutePath,
                          string relativeFilePath)
         {
             // -----------------------------------------
@@ -353,7 +394,7 @@ namespace FilesUploader.Handlers
             // -----------------------------------------
 
             // Get the folder name where this file is stored
-            string dirName = GeneralUtilities.GetUniqueFolderName(relativeFilePath);
+            string dirName = FileUtilities.GetUniqueFolderName(relativeFilePath);
 
             // Get the name of this file
             string fileName = Path.GetFileName(relativeFilePath);
@@ -362,12 +403,12 @@ namespace FilesUploader.Handlers
             string fileAbsolutePath = Path.Combine(uploadDirAbsolutePath, dirName, fileName);
 
             // Delete the file
-            GeneralUtilities.DeleteFile(fileAbsolutePath);
+            FileUtilities.DeleteFile(fileAbsolutePath);
 
             // On the basis of file type, we have to delete the thumbnail for the file as well
             // Thumbnail isn't generated for all files like PDF, TXT don't have it generated
             // as thumbnails are static files (present in web app) in those cases
-            switch (GeneralUtilities.GetFileType(relativeFilePath))
+            switch (FileUtilities.GetFileType(relativeFilePath))
             {
                 // Only images have thumbnails to delete
                 case FileConstants.ContentTypes.IMAGE:
@@ -383,7 +424,7 @@ namespace FilesUploader.Handlers
                             string thumbFileAbsolutePath = Path.Combine(uploadDirAbsolutePath, dirName, thumbnailImageName);
 
                             // and delete the thumbnail file
-                            GeneralUtilities.DeleteFile(thumbFileAbsolutePath);
+                            FileUtilities.DeleteFile(thumbFileAbsolutePath);
                         }
                         break;
                     }
@@ -394,7 +435,7 @@ namespace FilesUploader.Handlers
             // STEP - 2: Delete entry in database
             // -----------------------------------------
 
-            DeleteFileEntryInDatabase(dao, relativeFilePath);
+            DeleteFileEntryInDatabase(tableFilesDAO, userId, relativeFilePath);
         }
 
 
@@ -430,29 +471,37 @@ namespace FilesUploader.Handlers
         /// <summary>
         /// Saves file entries in database
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="pictureName">name to be associated with image</param>
         /// <param name="imgLocation">path for original image</param>
         /// <param name="imgThumbLocation">path for thumbnail image</param>
-        private void SaveFileEntryToDatabase(DAO dao,
+        /// <param name="topic">a name which associates this file table</param>
+        private void SaveFileEntryToDatabase(TableFilesDAO dao,
+                                             long userId,
                                              string pictureName,
                                              string imgLocation,
-                                             string imgThumbLocation)
+                                             string imgThumbLocation, 
+                                             string topic)
         {
             // Insert new row in database
-            dao.InsertRow(pictureName,
+            dao.InsertRow(userId,
+                          pictureName,
                           imgLocation,
-                          imgThumbLocation);
+                          imgThumbLocation,
+                          topic);
         }
 
 
         /// <summary>
         /// Moves file entry in database
         /// </summary>
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
         /// <param name="oldFileLocation">old location of the file</param>
         /// <param name="newName">name to be associated with image</param>
         /// <param name="newFileLocation">new path for file</param>
         /// <param name="newThumbLocation">new path for thumbnail image</param>
-        private void MoveFileEntryInDatabase(DAO dao,
+        private void MoveFileEntryInDatabase(TableFilesDAO dao,
+                                             long userId,
                                              string oldFileLocation,
                                              string newName, // name as enterered on Name field
                                              string newFileLocation,
@@ -460,7 +509,8 @@ namespace FilesUploader.Handlers
                                          out string existingName)
         {
             // Updates row in database
-            dao.UpdateRow(oldFileLocation,
+            dao.UpdateRow(userId, 
+                          oldFileLocation,
                           newName,
                           newFileLocation,
                           newThumbLocation,
@@ -471,11 +521,38 @@ namespace FilesUploader.Handlers
         /// Deletes file entry in database
         /// </summary>
         /// <param name="fileLocation">old location of the file</param>
-        private void DeleteFileEntryInDatabase(DAO dao,
-                                             string fileLocation)
+        /// <param name="userId">Id of the user against whom operation is to be performed</param>
+        private void DeleteFileEntryInDatabase(TableFilesDAO dao, long userId,
+                                               string fileLocation)
         {
             // Updates row in database
-            dao.DeleteRow(fileLocation);
+            dao.DeleteRow(userId, fileLocation);
+        }
+
+        /// <summary>
+        /// Checks if the given file belongs to the given userId
+        /// </summary>
+        /// <param name="userId">Id of the user</param>
+        /// <param name="filePath">relative path of file</param>
+        /// <returns>true, if it belongs to user</returns>
+        public bool IsUsersFile(long userId, string filePath)
+        {
+            // Try to fetch this row by quering with userId. If we succeed, then this 
+            // file belongs to current user
+            return tableFilesDAO.GetCurrentRow(userId, filePath) != null ? true : false ;
+        }
+
+        /// <summary>
+        /// Checks if the given file id belongs to the given userId
+        /// </summary>
+        /// <param name="userId">Id of the user</param>
+        /// <param name="id">ID of the file</param>
+        /// <returns>true, if it belongs to user</returns>
+        public bool IsUsersFile(long userId, long id)
+        {
+            // Try to fetch this row by quering with userId. If we succeed, then this 
+            // file belongs to current user
+            return tableFilesDAO.GetCurrentRow(userId, id) != null ? true : false;
         }
     }
 }

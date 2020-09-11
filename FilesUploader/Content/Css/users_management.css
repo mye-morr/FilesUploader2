@@ -1,0 +1,281 @@
+﻿/*************************************************************************************
+*
+*                                   S T Y L E S H E E T
+*
+*                                          F O R
+*
+*                                     USERS/MANAGMENT
+*
+**************************************************************************************/
+
+body {
+    padding:0;
+    margin:0;
+}
+
+/* --------------------------------------------------------------------- */
+/* -------------------------- Placeholders ----------------------------- */
+/* --------------------------------------------------------------------- */
+
+.btn-user-info-edit-modal {
+    cursor: pointer;
+}
+
+.btn-user-info-edit-modal:hover {
+    text-decoration: underline !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* ----------------- Functionality: Navigation Bar --------------------- */
+/* --------------------------------------------------------------------- */
+.navbar .user-name:hover,
+.navbar .user-name:focus {
+    box-shadow: 0 0 0 1px #FFF0F5;
+    opacity: 0.8;
+    background-color: #F0FFFF !important;
+    color: #343a40;
+    border: 1px solid #F0FFFF;
+}
+
+.navbar .user-name {
+    border: 1px solid white;
+    border-radius: 5px;
+    padding: 0.25rem;
+    float: right;
+    opacity: 0.6;
+}
+
+.navbar .user-name span {
+    font-style: italic;
+}
+
+#user-menu .dropdown-item:hover {
+    background-color: ivory;
+}
+
+#user-menu .user-name {
+    display: none;
+    visibility: hidden;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------ Functionality: Users Table ----------------------- */
+/* --------------------------------------------------------------------- */
+
+#usersInfoTableContainer {
+    margin-top: 4rem;
+    margin-bottom: 4rem;
+}
+
+#usersInfoTable {
+
+}
+
+#usersInfoTable thead tr {
+    background: #343a40;
+    color: #ffffff;
+}
+
+li.user-role {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid black;
+    margin-bottom: 0.2rem;
+}
+
+li.topic-overseen,
+li.user-overseen {
+    padding: 0.2rem 0.2rem 0.2rem 0.75rem;
+    border-bottom: 1px solid gainsboro;
+}
+
+li.user-overseen:last-child, 
+li.topic-overseen:last-child {
+    border-bottom: 0;
+}
+
+
+ul.user-roles,
+ul.users-overseen,
+ul.topics-overseen {
+    list-style: none;
+    padding: 0;
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+
+.typeahead {
+    background-color: #fff;
+}
+
+.typeahead:focus {
+    border: 2px solid #0097cf;
+}
+
+.tt-query {
+    -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+.tt-hint {
+    color: #999
+}
+
+.tt-menu {
+    text-align: left;
+    /*width: 485px;*/
+    width: 105%;
+    margin: 12px 0;
+    padding: 8px 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    -moz-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    word-break: break-word;
+    white-space: pre-line;
+}
+
+.tt-suggestion {
+    padding: 3px 20px;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.tt-suggestion:hover {
+    cursor: pointer;
+    color: #fff;
+    background-color: #007bff;
+}
+
+.tt-suggestion.tt-cursor {
+    color: #fff;
+    background-color: #007bff;
+}
+
+.tt-suggestion p {
+    margin: 0;
+}
+
+
+#usersInfoTable_filter {
+    text-align: left;
+}
+
+#usersInfoTable_filter label {
+    width: 100%;
+}
+
+#usersInfoTable_filter label span {
+    width: calc(100% - 3.7em);
+}
+
+#usersInfoTable_filter label span input {
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------ Functionality: User Info Update ------------------ */
+/* --------------------------------------------------------------------- */
+
+div.user-roles {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1rem;
+}
+
+div.user-role {
+    padding: 0.2rem 0.5rem;
+    font-size: 0.8rem;
+    margin-bottom: 0.2rem;
+}
+
+div.user-role:hover {
+    opacity: 1;
+}
+
+div.user-role table {
+    width: 100%;
+}
+
+div.user-role table td:nth-child(1) {
+    width: 1.4rem;
+    font-size: 1rem;
+}
+
+div.user-role table td:nth-child(3) {
+    text-align: right;
+    font-size: 1rem;
+    width: 1.4rem;
+}
+
+div.user-role table td:nth-child(3):hover {
+    opacity: 1.0;
+}
+
+#UserEditForm_Id,
+#UserEditForm_Username,
+#UserEditForm_OverseesUsers,
+#UserEditForm_OverseesTopics,
+#UserEditForm_Roles {
+    display: none;
+    visibility: hidden;
+}
+
+
+/*****************************************************
+
+               S T Y L E    S H E E T 
+
+         F O R   M O B I L E   D E V I C E S
+
+******************************************************/
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+    body {
+        background-color: white !important;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* ----------------- Functionality: Navigation Bar --------------------- */
+    /* --------------------------------------------------------------------- */
+
+    .navbar .user-name {
+        border: 0px;
+        width: 9rem;
+        float: right;
+        font-size: 1.5rem;
+        padding: 0;
+    }
+
+        .navbar .user-name i {
+            margin-right: 0 !important;
+        }
+
+        .navbar .user-name span {
+            display: none;
+            visibility: hidden;
+        }
+
+        .navbar .user-name:hover,
+        .navbar .user-name:focus {
+            opacity: 0.8;
+            border: 0;
+            color: white;
+            background-color: transparent !important;
+            box-shadow: 0 0 0 1px transparent;
+        }
+
+    #user-menu .user-name {
+        background-color: white;
+        font-size: 0.9rem;
+        padding: 5px 20px;
+        text-align: right;
+        display: block;
+        visibility: visible;
+    }
+}

@@ -5,6 +5,10 @@ using System.Web;
 
 namespace FilesUploader.Constants
 {
+    /// <summary>
+    /// Defines all kinds of files which an application
+    /// supports
+    /// </summary>
     public class FileConstants
     {
         public const string ZIP_FILE_EXTENTION = ".zip";

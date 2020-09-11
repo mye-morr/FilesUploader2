@@ -49,6 +49,30 @@ namespace FilesUploader
                 defaults: new { controller = "Home", action = "DeleteFile" }
             );
 
+            routes.MapRoute(
+                name: "Login",
+                url: "{controller}/{action}/{r}",
+                defaults: new { controller = "Account", action = "Login", r = UrlParameter.Optional}
+            );
+
+            routes.MapRoute(
+                name: "Create",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Account", action = "Create"}
+            );
+
+            routes.MapRoute(
+                name: "UsersManagement",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Users", action = "Management" }
+            );
+
+            routes.MapRoute(
+                name: "UserDetails",
+                url: "{controller}/{action}/{username}",
+                defaults: new { controller = "Users", action = "Detail", username = UrlParameter.Optional}
+            );
+
             /*
             routes.MapRoute(
                 name: "Default",

@@ -1,0 +1,228 @@
+﻿/************************************************************************
+
+                           S T Y L E    S H E E T 
+
+                                 F O R   
+                
+                A P P L I C A T I O N    W I D E    U S A G E
+
+*************************************************************************/
+
+body {
+    padding: 0px;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------------------ Visibility --------------------------- */
+/* --------------------------------------------------------------------- */
+
+.hide {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+.show {
+    display: block;
+    visibility: visible !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------------- Colors / Opacity -------------------------- */
+/* --------------------------------------------------------------------- */
+
+.opacity-p5 {
+    opacity: 0.5;
+}
+
+.opacity-1 {
+    opacity: 1;
+}
+
+.c-blue {
+    color: blue;
+}
+
+.c-red {
+    color: red;
+}
+
+.c-yellow {
+    color: yellow;
+}
+
+.c-green {
+    color: darkgreen;
+}
+
+.c-white {
+    color: white;
+}
+
+.c-black {
+    color: black;
+}
+
+.c-green {
+    color: green;
+}
+
+.c-light-gray {
+    color: gray;
+}
+
+.b-lavender {
+    background-color: #FFF0F5 !important;
+}
+
+.b-darkred {
+    background-color: darkred !important;
+}
+
+.b-darkmagenta {
+    background-color: darkmagenta !important;
+}
+
+.b-light-gray {
+    background: #f0f4f5;
+}
+
+.border-black {
+    border: 1px solid black;
+}
+
+.border-light-gray {
+    border: 1px solid #f0f4f5;
+}
+
+/* --------------------------------------------------------------------- */
+/* --------------------- Height / Margin / Padding --------------------- */
+/* --------------------------------------------------------------------- */
+
+.height-3p5rem {
+    height: 3.5rem;
+}
+
+.margin-right-10 {
+    margin-right: 10px;
+}
+
+.w-5 {
+    width: 5% !important;
+}
+
+.w-10 {
+    width: 10% !important;
+}
+
+.w-30 {
+    width: 30% !important;
+}
+
+.w-40 {
+    width: 40% !important;
+}
+
+/* --------------------------------------------------------------------- */
+/* ----------------------------- Alignment ----------------------------- */
+/* --------------------------------------------------------------------- */
+
+.content-center {
+    display: flex;
+    align-content: center;
+    justify-content: center;
+}
+
+.img-contain {
+    object-fit: contain;
+}
+
+.pdf-contain {
+    width: 100% !important;
+    height: auto;
+}
+
+/* --------------------------------------------------------------------- */
+/* ----------------------------- Link / Button ------------------------- */
+/* --------------------------------------------------------------------- */
+
+.link-simple {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.dropdown-menu a {
+    text-decoration: none;
+    color: #343a40;
+    font-size: 1.2rem;
+}
+
+.dropdown-menu a:hover {
+    text-decoration: none;
+    color: #343a40;
+}
+
+.btn-primary:disabled {
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------- */
+/* ---------------------------- Navigation Bar ------------------------- */
+/* --------------------------------------------------------------------- */
+
+.navbar .hamburger {
+    height: 80%;
+    width: 2rem;
+    border: 1px solid #F0FFFF;
+    padding: 0px 5px;
+    border-radius: 5px;
+    opacity: 0.4;
+}
+
+.navbar .hamburger div {
+    margin: 0.4rem 0px;
+    border: 1px solid #F0FFFF;
+    background-color: #F0FFFF;
+    border-radius: 5px;
+}
+
+.navbar .hamburger:hover,
+.navbar .hamburger:focus {
+    box-shadow: 0 0 0 1px #FFF0F5;
+    opacity: 0.8;
+}
+
+/* --------------------------------------------------------------------- */
+/* ---------------------------------- Menus ---------------------------- */
+/* --------------------------------------------------------------------- */
+
+.menu-shadow {
+    -webkit-box-shadow: 0 10px 6px -6px #777;
+    -moz-box-shadow: 0 10px 6px -6px #777;
+    box-shadow: 0 10px 6px -6px #777;
+}
+
+/************************************************************************
+
+                           S T Y L E    S H E E T 
+
+                     F O R   M O B I L E   D E V I C E S
+
+*************************************************************************/
+
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+    body {
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* -------------------------------- Links ------------------------------ */
+    /* --------------------------------------------------------------------- */
+
+    .mw-10 {
+        width: 10% !important;
+    }
+
+    .m-hide {
+        display: none;
+        visibility: hidden;
+    }
+}

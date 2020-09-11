@@ -10,5 +10,13 @@ namespace FilesUploader.Constants
         public const string UPLOAD_DIR_RELATIVE_SERVER = "~/Uploads/";
         public const string UPLOAD_DIR_RELATIVE_WEB = "./Uploads/";
         public const string FILE_UNIQUE_SEP = "_";
+
+        public const string SESSION_VAR_USERID   = "UserId";
+        public const string SESSION_VAR_USERNAME = "Username";
+        public const string SESSION_VAR_USERROLES = "UserRoles";
+
+        public const string DEFAULT_TOPIC = "Home";
+
+        public const string APP_VERSION = "1.4";
     }
 }
