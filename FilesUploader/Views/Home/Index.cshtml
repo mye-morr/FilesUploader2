@@ -5,16 +5,52 @@
     ViewBag.Title = "Files Uploader";
 }
 
-<nav class="navbar navbar-dark bg-dark justify-content-center">
-    <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
-         class="d-inline-block align-top" alt="" style="margin-right: 20px;">
-    <span class="navbar-brand mb-0 h1">Welcome to @ViewBag.Title</span>
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/home_index.css?version=1" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/home_index.js?version=1"></script>
+
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-dark bg-dark justify-content-center text-light height-3p5rem">
+
+    <!-- Hamburger Menu-->
+    <div class="col-2 col-sm-4 pl-0">
+        <div class="hamburger link-simple">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+
+    <!-- Topic Name -->
+    <div class="col-9 col-sm-4 text-center">
+        <span id="current-topic" class="navbar-brand mb-0 h1">@ViewBag.Topic</span>
+    </div>
+
+    <!-- User Info / Menu -->
+    <div class="col-1 col-sm-4 text-right pr-0">
+        <div class="user-name link-simple">
+            <i class="fa fa-user-circle mr-1 ml-1"></i>
+            <span class="mr-2">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    @User.Identity.Name;
+                }
+                else
+                {
+                    <span>No Data</span>
+                }
+            </span>
+        </div>
+    </div>
+
 </nav>
 
 <!-- Invoked after Upload Files -->
 @if (ViewBag.Action != null && ViewBag.Action == "UploadFiles")
 {
-    <div class="container justify-content-center w-50" style="margin-top:10px;">
+    <div id="uploadFileAlert" class="container justify-content-center">
         <div class="alert alert-info alert-dismissible fade show" role="alert">
             <strong>@ViewBag.FilesCount @(ViewBag.FilesCount > 1 ? "files" : "file")</strong> uploaded successfully.
             <button type="button" class="close" data-dismiss="alert" aria-label="Close">
@@ -27,7 +63,7 @@
 <!-- Invoked after Move / Delete File -->
 @if (ViewBag.Action != null && ViewBag.Action == "MoveFile" || ViewBag.Action == "DeleteFile")
 {
-    <div id="moveDeleteFileAlert" class="container justify-content-center w-30" style="margin-top:10px;">
+    <div id="moveDeleteFileAlert" class="container justify-content-center">
         <div class="alert alert-info alert-dismissible justify-content-center align-items-center fade show" role="alert">
 
             <!-- Show message to user-->
@@ -55,19 +91,53 @@
     </div>
 }
 
+<!-- Hamburger Menu Items -->
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="topics-menu">
+    <div class="dropdown-item link-simple pl-3">
+        <i class="fa fa-home margin-right-10 c-green"></i>
+        @Html.ActionLink("Home", "Index", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+    </div>
 
-<br />
+    @if (ViewBag.Topics != null)
+    {
+        List<string> topics = ViewBag.Topics;
+        foreach (string topic in topics)
+        {
+            <div class="dropdown-item link-simple pl-3">
+                <i class="fa fa-archive margin-right-10"></i>
+                @Html.ActionLink(topic, "Index", "Home", new RouteValueDictionary() { { "t", topic } }, null)
+            </div>
+        }
+    }
 
-<!-- Button: Add Files-->
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item link-simple pl-3" id="topics-menu-add-new">
+        <i class="fa fa-table margin-right-10"></i>
+        <a data-toggle="modal" data-target="#addFilesModalCenter">Add New Table</a>
+    </div>
+</div>
+
+<!-- User Name Menu Items -->
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="user-menu">
+    <div class="user-name">
+        <small>Signed in as</small><br />
+        <strong>@User.Identity.Name</strong>
+    </div>
+    <a class="dropdown-item link-simple pl-3" id="user-menu-settings"><i class="fa fa-gear margin-right-10 c-green"></i>Settings</a>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+        <i class="fa fa-sign-out margin-right-10 c-red"></i>
+        @Html.ActionLink("Log out", "Logout", "Account")
+    </div>
+</div>
+
+<!-- Add Files Button -->
 <div class="container">
-    <div class="row">
-        <div class="col" style="margin-left:15px;">
-            <button type="button" class="btn btn-primary w-25" data-toggle="modal" data-target="#addFilesModalCenter">
+    <div class="row mt-4 mt-md-4 mb-4 mb-md-4">
+        <div class="col-5 col-md-2 col-sm-5">
+            <button type="button" id="add-files" class="btn btn-primary w-100 ml-3" style="min-width: 150px;" data-toggle="modal" data-target="#addFilesModalCenter">
                 <i class="fa fa-plus"></i>&nbsp;&nbsp;Add Files
             </button>
-        </div>
-        <div class="col">
-
         </div>
     </div>
 </div>
@@ -88,7 +158,14 @@
                 </div>
                 <div class="modal-body">
                     <div class="container">
-                        <div class="row justify-content-center w-100 align-items-center">
+                        <div class="row justify-content-center w-100 align-items-center pl-2">
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.UploadForm.Topic, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.UploadForm.Topic, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "topicHelp", placeholder = "Enter topic name" })
+                                <small id="topicHelp" class="form-text text-muted">The name which you would like to provide to a new table.</small>
+                                @Html.ValidationMessageFor(model => model.UploadForm.Topic, "", new { @class = "text-danger" })
+                                <text id="errInvalidInput" class="text-danger hide">Topic name already exists.</text>
+                            </div>
                             <div class="form-group w-100">
                                 @Html.LabelFor(model => model.UploadForm.Name, new { @class = "control-label" })
                                 @Html.TextBoxFor(model => model.UploadForm.Name, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "nameHelp", placeholder = "Enter name" })
@@ -108,11 +185,10 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        <i class="fa fa-times-circle"></i>&nbsp; &nbsp;Cancel
+                        <i class="fa fa-times-circle margin-right-10"></i>Cancel
                     </button>
-                    <!-- <input type="submit" value="Upload" class="btn btn-primary" /> -->
                     <button type="submit" value="Upload" class="btn btn-primary">
-                        <i class="fa fa-upload"></i>&nbsp; &nbsp;Upload
+                        <i class="fa fa-upload margin-right-10"></i>Upload
                     </button>
                 </div>
             }
@@ -120,103 +196,135 @@
     </div>
 </div>
 
-<br />
 
-<!-- Files Table -->
-<div class="container">
-    <table id="filesTable" class="table table-bordered">
-        <thead>
-            <tr>
-                <th scope="col" class="text-center" style="width:80px;">Id</th>
-                <th scope="col">Name</th>
-                <th scope="col" class="text-center" style="width: 300px;">Files</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model.UploadedItems != null)
-            {
-                foreach (var item in Model.UploadedItems)
+@if (Model.UploadedItems != null)
+{
+    <!-- Table for Files in Selected Topic -->
+    <div class="container">
+        <table id="filesTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col" class="text-center files-table-col-id">Id</th>
+                    <th scope="col" class="files-table-col-name">Name</th>
+                    <th scope="col" class="text-center files-table-col-files">Files</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.UploadedItems)
                 {
                     <tr class="files-table-row">
-                        <th scope="row" class="text-center" style="width:80px;">@item.Id</th>
-                        <td>
-                            <table width="100%" class="files-table-row-table">
-                                <tr>
-                                    <td style="border: 0px; vertical-align : middle; width: 30px; padding: 0px; padding-right: 10px;">
-                                        <a href='Home/DownloadFiles?id=@(item.Id)&dirName=@(GeneralUtilities.GetUniqueFolderName(item.FilePaths[0]))'
-                                           class="btn btn-outline-secondary" data-toggle="tooltip"
+                        <td class="text-center files-table-col-id">
+                            <div class="files-table-col-id-div">
+                                <div class="h-50">@item.Id</div>
+                                <div class="h-50">
+                                    <span>
+                                        <a href='Home/DownloadFiles?id=@(item.Id)&dirName=@(FileUtilities.GetUniqueFolderName(item.FilePaths[0]))'
+                                           data-toggle="tooltip" style="color: #6c757d;"
                                            title="Download @(item.IconPaths.Count) files" onclick="">
                                             <i class="fa fa-download"></i>
                                         </a>
-                                    </td>
-                                    <td style="border: 0px; padding: 0px;">
-                                        @item.Name
-                                    </td>
-                                </tr>
-                            </table>
+                                    </span>
+                                </div>
+                            </div>
                         </td>
-                        <td class="text-center" style="width: 400px;">
-                            <table style="border: 0px;">
-                                <tr>
-                                    <td style="border: 0px;">
-                                        <div class="files_container">
-                                            @for (int inx = 0; inx < item.IconPaths.Count; inx++)
+                        <td class="files-table-col-name">
+                            <div class="files-table-col-name-div">
+                                <div style="margin-right: 10px;">
+                                    <a href='Home/DownloadFiles?id=@(item.Id)&dirName=@(FileUtilities.GetUniqueFolderName(item.FilePaths[0]))'
+                                       class="btn btn-outline-secondary" data-toggle="tooltip"
+                                       title="Download @(item.IconPaths.Count) files" onclick="">
+                                        <i class="fa fa-download"></i>
+                                    </a>
+                                </div>
+                                <div>
+                                    @item.Name
+                                </div>
+                            </div>
+                        </td>
+                        <td class="files-table-col-files">
+                            <div class="files-container">
+                                @for (int inx = 0; inx < item.IconPaths.Count; inx++)
+                                {
+                                    // Based on the type of file, render the display
+                                    switch (FileUtilities.GetFileType(item.FilePaths[inx]))
+                                    {
+
+                                        // These three are all having icon to display, so are rendered in one fashion
+                                        case FileConstants.ContentTypes.IMAGE:
+                                        case FileConstants.ContentTypes.TEXT:
+                                        case FileConstants.ContentTypes.PDF:
                                             {
-                                                // Based on the type of file, render the display
-                                                switch (GeneralUtilities.GetFileType(item.FilePaths[inx]))
-                                                {
+                                                <!-- Display Image based thumbnail for non audio files -->
+                                                <a data-user-file-number="@inx" data-user-file="@item.FilePaths[inx]"
+                                                   class="on-click-display-modal file-thumbnail-small-container">
+                                                    <img src="@item.IconPaths[inx]" title="@FileUtilities.GetOriginalFileName(item.FilePaths[inx])"
+                                                         class="file-thumbnail-small thumbnail-with-menu" />
+                                                </a>
 
-                                                    // These three are all having icon to display, so are rendered in one fashion
-                                                    case FileConstants.ContentTypes.IMAGE:
-                                                    case FileConstants.ContentTypes.TEXT:
-                                                    case FileConstants.ContentTypes.PDF:
-                                                        {
-                                                            <!-- Display Image based thumbnail for non audio files -->
-                                                            <a data-user-file-number="@inx" data-user-file="@item.FilePaths[inx]"
-                                                               class="on-click-display-modal">
-                                                                <img src="@item.IconPaths[inx]" title="@GeneralUtilities.GetOriginalFileName(item.FilePaths[inx])" 
-                                                                     class="img_thumbnail thumbnail-with-menu" />
-                                                            </a>
-
-                                                            break;
-                                                        }
-
-                                                    // These three need a audio player, so are rendered in one fashion
-                                                    case FileConstants.ContentTypes.AUDIO_MP3:
-                                                    case FileConstants.ContentTypes.AUDIO_OGG:
-                                                    case FileConstants.ContentTypes.AUDIO_WAV:
-                                                        {
-                                                            <!-- Display Audio Player for audio files -->
-                                                            <div>
-                                                                <div class="audio-container thumbnail-with-menu on-dblclick-display-modal" data-user-file="@item.FilePaths[inx]"
-                                                                     data-user-file-number="@inx" id="@("audio_" + item.Id + "_" + inx)" 
-                                                                     title="@GeneralUtilities.GetOriginalFileName(item.FilePaths[inx])">
-                                                                    <a id="play" class="show link-simple">
-                                                                        <i class="fa fa-play-circle-o fa-2x"></i>
-                                                                    </a>
-                                                                    <a id="pause" class="hide link-simple">
-                                                                        <i class="fa fa-pause-circle-o fa-2x"></i>
-                                                                    </a>
-                                                                </div>
-                                                            </div>
-
-                                                            break;
-                                                        }
-                                                }
+                                                break;
                                             }
-                                        </div>
-                                    </td>
 
-                                </tr>
-                            </table>
+                                        // These three need a audio player, so are rendered in one fashion
+                                        case FileConstants.ContentTypes.AUDIO_MP3:
+                                        case FileConstants.ContentTypes.AUDIO_OGG:
+                                        case FileConstants.ContentTypes.AUDIO_WAV:
+                                            {
+                                                <!-- Display Audio Player for audio files -->
+                                                <div class="file-thumbnail-small-container">
+                                                    <div class="audio-container thumbnail-with-menu on-dblclick-display-modal" data-user-file="@item.FilePaths[inx]"
+                                                         data-user-file-number="@inx" id="@("audio_" + item.Id + "_" + inx)"
+                                                         title="@FileUtilities.GetOriginalFileName(item.FilePaths[inx])">
+                                                        <a id="play" class="show link-simple">
+                                                            <i class="fa fa-play-circle-o fa-2x"></i>
+                                                        </a>
+                                                        <a id="pause" class="hide link-simple">
+                                                            <i class="fa fa-pause-circle-o fa-2x"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+
+                                                break;
+                                            }
+                                    }
+                                }
+                            </div>
                         </td>
                     </tr>
                 }
-            }
-        </tbody>
-    </table>
-</div>
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <!-- Introduction to Files Uploader -->
+    <div class="container align-items-center">
+        <div class="row ml-3 mr-3">
+            <div class="card mx-auto">
+                <div class="card-header">
+                    <i class="fa fa-warning"></i> No files found in topic.
+                </div>
+                <div class="card-body text-justify" style="background-color: ivory; font-size: 0.9rem;">
 
+                    <strong>Welcome @User.Identity.Name</strong>,
+                    <p></p>
+                    <p class="card-text">
+                        Welcome to Files Uploader - <i>the one place to upload all your important files</i>. <br /><br />
+                        This portal provides you the functionality to upload Images, PDF and Text documents as well as Audio files.
+                        All the files uploaded require a <code>Name</code> which is used for grouping all the files
+                        in single row of a table. This name is the unique identifier for uploading files. This means if on any subsequent upload,
+                        the same name is provided, the files uploaded will be placed in the same row inthe table, as the previous. <br /><br />
+                        This portal also provides you the functionality to download files one at a time or in bulk (for a <code>Name</code>).
+                        Lastly, all files are uploaded inside a topic which you can create, Home being your default. <br /> <br />
+
+                        Hope you enjoy using this portal! Happy Uploading <i class="fa fa-smile-o"></i>.
+                    </p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <!-- Files Modal for viewing files on the near full screen with a carousel -->
 <div class="modal fade" id="filesViewModal" tabindex="-1" role="dialog" aria-labelledby="filesViewModalCenterTitle" aria-hidden="true">
@@ -301,11 +409,11 @@
                         </div>
 
                     </div>
-                    <a class="carousel-control-prev w-5" href="#filesCarousel" role="button" data-slide="prev">
+                    <a class="carousel-control-prev w-5 mw-10" href="#filesCarousel" role="button" data-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
                         <span class="sr-only">Previous</span>
                     </a>
-                    <a class="carousel-control-next w-5" href="#filesCarousel" role="button" data-slide="next">
+                    <a class="carousel-control-next w-5 mw-10" href="#filesCarousel" role="button" data-slide="next">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
                         <span class="sr-only">Next</span>
                     </a>
@@ -315,13 +423,11 @@
     </div>
 </div>
 
-
 <!-- Context Menu on right click on a particular file -->
 <div class="dropdown-menu dropdown-menu-sm" id="file-context-menu">
-    <a class="dropdown-item" href="#" id="file-context-menu-move"><i class="fa fa-forward margin-right-10 c-blue"></i>Move file to..</a>
-    <a class="dropdown-item" href="#" id="file-context-menu-delete"><i class="fa fa-remove fa-xs margin-right-10 c-red"></i>Delete</a>
+    <a class="dropdown-item link-simple" id="file-context-menu-move"><i class="fa fa-forward margin-right-10 c-blue"></i>Move file to..</a>
+    <a class="dropdown-item link-simple" id="file-context-menu-delete"><i class="fa fa-remove fa-xs margin-right-10 c-red"></i>Delete</a>
 </div>
-
 
 <!-- Modal for Move file to -->
 <div class="modal fade" id="moveFileModal" tabindex="-1" role="dialog" aria-labelledby="moveFileModalCenterTitle" aria-hidden="true">
@@ -443,13 +549,10 @@
     </div>
 </div>
 
-
-<br />
-
 <!-- Footer -->
 <div class="container">
-    <div class="row justify-content-center">
-        <p class="text-muted"><small>Files Uploader | Version 1.3 | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+    <div class="row justify-content-center mt-5">
+        <p class="text-muted text-center"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
     </div>
 </div>
 
@@ -467,8 +570,8 @@
                 <div class="container text-justify">
                     <p class="text-justify">
 
-                        Website home page icon <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
-                                                    class="d-inline-block align-top" alt="" style="margin-right: 2px;"> is made by <a href="https://www.flaticon.com/authors/freepik" title="Freepik">Freepik</a> from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>.
+                        Website login page icon <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+                                                     class="d-inline-block align-top" alt="" style="margin-right: 2px;"> is made by <a href="https://www.flaticon.com/authors/freepik" title="Freepik">Freepik</a> from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>.
                         This text needs to be included in all copies or substantial portions of the website for the purpose of attribution.
 
                     </p>
@@ -478,10 +581,8 @@
     </div>
 </div>
 
-
-<!--------------------------------- 
-            Hidden Elements    
+<!---------------------------------
+            Hidden Elements
 ----------------------------------->
-
 <!-- Audio Player -->
 <audio src="" id="player" data-current-audio-id=""></audio>
