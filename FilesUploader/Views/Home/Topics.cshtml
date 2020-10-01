@@ -7,9 +7,9 @@
 
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- CSS for customizations for look feel -->
-<link rel="stylesheet" href="~/Content/Css/home_index.css?version=1" />
+<link rel="stylesheet" href="~/Content/Css/home_topics.css?version=1" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_index.js?version=1"></script>
+<script type="module" src="~/Scripts/Js/home_topics.js?version=1"></script>
 
 <!-- Top Navigation Bar -->
 <nav class="navbar navbar-dark bg-dark justify-content-center text-light height-3p5rem">
@@ -95,7 +95,11 @@
 <div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="topics-menu">
     <div class="dropdown-item link-simple pl-3">
         <i class="fa fa-home margin-right-10 c-green"></i>
-        @Html.ActionLink("Home", "Index", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+        @Html.ActionLink("Home", "Topics", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+    </div>
+    <div class="dropdown-item link-simple pl-3">
+        <i class="fa fa-clock-o margin-right-10 c-green"></i>
+        @Html.ActionLink("Plans", "Plans", "Home", null, null)
     </div>
 
     @if (ViewBag.Topics != null)
@@ -105,7 +109,7 @@
         {
             <div class="dropdown-item link-simple pl-3">
                 <i class="fa fa-archive margin-right-10"></i>
-                @Html.ActionLink(topic, "Index", "Home", new RouteValueDictionary() { { "t", topic } }, null)
+                @Html.ActionLink(topic, "Topics", "Home", new RouteValueDictionary() { { "t", topic } }, null)
             </div>
         }
     }

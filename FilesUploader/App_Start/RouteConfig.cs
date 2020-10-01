@@ -16,7 +16,7 @@ namespace FilesUploader
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",
-                defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
+                defaults: new { controller = "Home", action = "Topics", id = UrlParameter.Optional }
             );
             
             routes.MapRoute(
@@ -72,13 +72,6 @@ namespace FilesUploader
                 url: "{controller}/{action}/{username}",
                 defaults: new { controller = "Users", action = "Detail", username = UrlParameter.Optional}
             );
-
-            /*
-            routes.MapRoute(
-                name: "Default",
-                url: "{controller}/{action}/{id}",
-                defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }
-            ); */
         }
     }
 }

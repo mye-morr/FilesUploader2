@@ -1,37 +1,54 @@
-﻿$(document).ready(function () {
+﻿/*************************************************************************************
+*
+*                                   J A V A S C R I P T
+*
+*                                          F O R
+*
+*                                       HOME/TOPICS
+*
+**************************************************************************************/
+
+$(document).ready(function () {
 
     var dataSrcAll = [];
     var dataSrc = [];
 
-    $('#filesTable').DataTable({
-        'initComplete': function () {
-            var api = this.api();
+    // Instantiates the Data Table
+    var initDataTable = function () {
+        // If there are atleast 2 rows (header + one row)
+        // the only init data table functionality
+        if ($('#filesTable').find('tr').length > 1) {
+            $('#filesTable').DataTable({
+                'initComplete': function () {
+                    var api = this.api();
 
-            // Populate a dataset for autocomplete functionality
-            // using data from first, second and third columns
-            api.cells('tr', [0, 1, 2]).every(function () {
-                // Get cell data as plain text
-                var data = $('<div>').html(this.data()).text();
-                if (dataSrcAll.indexOf(data) === -1) {
-                    dataSrcAll.push(data.trim());
+                    // Populate a dataset for autocomplete functionality
+                    // using data from first, second and third columns
+                    api.cells('tr', [0, 1, 2]).every(function () {
+                        // Get cell data as plain text
+                        var data = $('<div>').html(this.data()).text();
+                        if (dataSrcAll.indexOf(data) === -1) {
+                            dataSrcAll.push(data.trim());
+                        }
+                    });
+
+                    // Populate a dataset for autocomplete functionality
+                    // in Move Form using data from second (name) column only
+                    api.cells('tr', [1]).every(function () {
+                        // Get cell data as plain text
+                        var data = $('<div>').html(this.data()).text();
+                        if (dataSrc.indexOf(data) === -1) {
+                            dataSrc.push(data.trim());
+                        }
+                    });
+
+                    // Sort datasets alphabetically
+                    dataSrcAll.sort();
+                    dataSrc.sort();
                 }
             });
-
-            // Populate a dataset for autocomplete functionality
-            // in Move Form using data from second (name) column only
-            api.cells('tr', [1]).every(function () {
-                // Get cell data as plain text
-                var data = $('<div>').html(this.data()).text();
-                if (dataSrc.indexOf(data) === -1) {
-                    dataSrc.push(data.trim());
-                }
-            });
-
-            // Sort datasets alphabetically
-            dataSrcAll.sort();
-            dataSrc.sort();
         }
-    });
+    }.apply();
 
     // -- Function by typeahead --
     var substringMatcher = function (strs) {
@@ -77,23 +94,7 @@
     *
     **************************************************************************************/
 
-    // Auto fade the alerts after '5' seconds
-    $("div .alert").fadeTo(5000, 'slow').slideUp('fast', function () {
-        $(this).slideUp('fast');
-    });
-
-    // Hides an element
-    function hide(ref) {
-        $(ref).removeClass('show');
-        $(ref).addClass('hide');
-    }
-
-    // Displays an element
-    function show(ref) {
-        $(ref).removeClass('hide');
-        $(ref).addClass('show');
-    }
-
+    
     // Various file types supported by application
     var FILE_TYPE_IMAGE = "IMAGE",
         FILE_TYPE_PDF = "PDF",
@@ -175,7 +176,8 @@
     // Gets a id present in ID column for the current 
     // clicked file
     var getId = function (current) {
-        return $(current).closest(".files-table-row").find('th').text()
+        //return $(current).closest(".files-table-row").find('th').text()
+        return $(current).closest(".files-table-row").find('.files-table-col-id-div div')[0].innerHTML;
     };
 
     // Gets the unique folder name after Uploads
@@ -194,12 +196,7 @@
         return filePath.split('/')[3];
     }
 
-    //$("#filesTable tr").find('.files_container').get(1).querySelector('a')
-    //$("#filesTable tr").find('.files_container').get(2).querySelectorAll('a')
-    //$("#filesTable tr").find('.files_container').length
-    //el.getAttribute('data-user-file')
-    //path = el.getAttribute('data-user-file')
-    //path.split('/')[2]
+    // Gets the unique folders for all the files in the files table
     var getUniqueFolders = function (files_table, file_holder_div) {
 
         // initially we have no folders
@@ -237,21 +234,25 @@
         // Go to a element with id = 'filesTable' and inside that go to an element which has class 
         // as 'files-table-row-table' and inside that element, check if any column (td) contains a 
         // text as data in name. If yes, get a reference to this particular column
-        var nameCol = $("#filesTable .files-table-row-table td:contains('" + name + "')");
+        //var nameCol = $("#filesTable .files-table-row-table td:contains('" + name + "')");
+        var nameCol = $("#filesTable .files-table-col-name div:contains('" + name + "')");
 
         // If we don't find exactly one row, then it means 
         // there isn't a row with this full name
         // So we will not move ahead
-        if (nameCol.length == 1 && nameCol.text().trim() == name) {
+        // '2' means there are two div found, which is okay as 
+        // per design in UI since name column has two divs
+        // Col with index [1] contains name
+        if (nameCol.length == 2 && $(nameCol[1]).text().trim() == name) {
 
             // Get the path where the first file for this particular 'name' is stored
             var filePath = nameCol.
-                parentsUntil('.files-table-row').   // Find parent of this column. It will give one less than parent
-                parent().                           // So move to the parent i.e, we are at the tr row
-                children().                         // and in this row, get all the children (even children of children)
-                find('a[data-user-file]').          // and in these children, find the one which is 'a' and has attribute 'data-user-file-number'   
-                get(0).                             // since there might be many, pick the first one (we are at file thumbnails now)
-                getAttribute('data-user-file')      // and get the value of its attribute 'data-user-file'
+                parentsUntil('.files-table-row').                  // Find parent of this column. It will give one less than parent
+                parent().                                          // So move to the parent i.e, we are at the tr row
+                children().                                        // and in this row, get all the children (even children of children)
+                find('a[data-user-file], div[data-user-file]').    // and in these children, find the one which is 'a' or 'div' and has attribute 'data-user-file-number'
+                get(0).                                            // since there might be many, pick the first one (we are at file thumbnails now)
+                getAttribute('data-user-file')                     // and get the value of its attribute 'data-user-file'
 
 
             // find unique folder name for this path
@@ -310,7 +311,7 @@
             case FILE_TYPE_IMAGE: body = "<img class=\"img-fluid img-contain\" src=\"" + filePath + "\" /> "; break;
             case FILE_TYPE_TXT:   body = "<embed class=\"pdf-contain\" src=\"" + filePath + "#view=FitH\" />"; break;
             case FILE_TYPE_AUDIO: body = "<div class=\"audio-container-large\" data-user-file=\"" + filePath + "\"" +
-                                                 "id=\"audio_carousel_" + inx + "\">"  +
+                                                 "id=\"audio_carousel_" + inx + "\">"  +    
                                                 "<a id=\"play\" class=\"show link-simple\">" + 
                                                     "<i class=\"fa fa-play-circle-o fa-5x\"></i>" + 
                                                 "</a>" + 
@@ -538,10 +539,25 @@
         $("#file-context-menu").attr('data-file-path', paths[0]);
         $("#file-context-menu").attr('data-icon-path', paths[1]);        
 
-        // Display a little below the on click co-ordinates
-        var top = e.pageY - 10; 
-        // Display a little towards right on click co-ordinates
-        var left = e.pageX + 10; 
+        // co-ordinates to display the menu
+        var top = e.pageY
+        var left = e.pageX;
+
+        // If this is a mobile device
+        if (isMobileDevice()) {
+
+            // Display a little above the on click co-ordinates
+            top = top - 20;
+            // Display a towards left on click co-ordinates
+            left = left - 200;
+        }
+        else { 
+
+            // Display a little above the on click co-ordinates
+            top = e.pageY - 10;
+            // Display a little towards right on click co-ordinates
+            left = e.pageX + 10; 
+        }
 
         // Display the menu 
         $("#file-context-menu").css({
@@ -556,20 +572,9 @@
         closeMenu("#file-context-menu");
     });
 
-    // Close the context menu
-    var closeMenu = function (ref) {
-        $(ref).removeClass("show").hide();
-    };
-
     // Close context menu when user clicks on menu item
     $("#file-context-menu a").on("click", function () {
         closeMenu($(this).parent());
-    });
-
-    // Closes the context menu when user clicks anywhere else 
-    // in the page
-    $(document.body).click(function () {
-        closeMenu("#file-context-menu");
     });
 
     // Invoked when user selects 'Move' in the 
@@ -734,5 +739,129 @@
         // handle via function
         showPlay(document.querySelector('#' + $('#player').attr('data-current-audio-id') + ' #pause')); 
     });
+
+
+    /**********************************************************************
+    *
+    *                        J A V A S C R I P  T
+    *                               F O R
+    *                    H A M B U R G E R    M E N U 
+    *
+    **********************************************************************/
+    
+    // This is invoked when user clicks on 'Add New Table'
+    // from the Hamburger menu
+    $('#topics-menu-add-new').on('click', function (e) {
+
+        // Show the Topic name field in form
+        show($('#addFilesModalCenter .modal-body .form-group:eq(0)'));
+
+        // Change the title of the modal
+        $('#addFilesModalCenter .modal-title').text("Add New Table (with files)");
+
+        // Set the topic name as blank
+        $('#addFilesModalCenter .modal-body .form-group:eq(0) #UploadForm_Topic').val('');
+    });
+
+    // This is invoked when user clicks on 'Add Files'
+    // from the Hamburger menu
+    $('#add-files').on('click', function (e) {
+
+        // Hide the Topic name field in form
+        hide($('#addFilesModalCenter .modal-body .form-group:eq(0)'));
+
+        // Set the topic name as the name of current topic
+        $('#addFilesModalCenter .modal-body .form-group:eq(0) #UploadForm_Topic').val($('#current-topic').text());
+
+        // Change the title of the modal
+        $('#addFilesModalCenter .modal-title').text("Add Files");
+    });
+
+    // Invoked when the text changes inside the Upload Form input Topic
+    // Resets the error message for already existing topic name
+    $('#UploadForm_Topic').bind('input', function () {
+        // hide error message
+        hide($('#addFilesModalCenter #errInvalidInput'));
+    });
+
+    // This is invoked when the user clicks on 'Upload' button on the 
+    // Add Files Form
+    $('#addFilesModalCenter .modal-footer button[value="Upload"]').on('click', function (e) {
+
+        // If the topic name is visible on screen, it means user can change its value, so we have 
+        // to validate it
+        if ($('#addFilesModalCenter .modal-body .form-group:eq(0) #UploadForm_Topic').is(":visible")) {
+
+            // Get the new topic name which user entered
+            var newTopicName = $('#addFilesModalCenter .modal-body .form-group:eq(0) #UploadForm_Topic').val();
+
+            // Go over existing topics name
+            for (var inx = 0; inx < $('#topics-menu .dropdown-item:not(#topics-menu-add-new) a').length; inx++) {
+
+                // pick a topic name from existing list
+                var existingTopicName = $($('#topics-menu .dropdown-item:not(#topics-menu-add-new) a')[inx]).text().trim();
+
+                // if the two match
+                if (newTopicName == existingTopicName) {
+
+                    // show error message
+                    show($('#addFilesModalCenter #errInvalidInput'));
+
+                    return false;  // means topic name entered is exsiting
+                }
+            }
+        }
+
+        // means topic name entered is not exsiting
+        return true;
+    });
+
+    /**********************************************************************
+     * 
+     *                        J A V A S C R I P  T 
+     *                               F O R
+     *                 M O B I L E     U I    T W E A K I N G
+     * 
+    **********************************************************************/
+
+    //
+    // Sets the height dynamically for below:
+    // files container: in files table col 'files'
+    // div: in files table col 'id'
+    //
+    var setHeightForFilesContainer = function () {
+
+        // If we are on mobile device
+        if (isMobileDevice()) {
+
+            // get the divs which are present in col 'name'
+            // and for each such div
+            $('#filesTable .files-table-col-name-div').each(function (index, item) {
+
+                // Get height of the div
+                var itemHeight = $(item).height();
+
+                // height shoud be set as minimum 70px
+                if (itemHeight <= 70) {
+                    itemHeight = 70;
+                }
+
+                // Get the existing height of files container
+                var existingHeightOfFilesContainer = $('#filesTable .files-container:eq(' + index + ')').height();
+
+                // and if its height is greater than the one we want
+                if (existingHeightOfFilesContainer > itemHeight) {
+                    // in that case set desired height of files container grid
+                    $('#filesTable .files-container:eq(' + index + ')').height(itemHeight);
+                }
+
+                // and and set height of the 'id' column's div
+                $('#filesTable .files-table-col-id-div:eq(' + index + ')').height(itemHeight);
+            });
+            
+        }
+    }.apply();
+
+
 });
 

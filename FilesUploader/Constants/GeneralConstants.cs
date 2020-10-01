@@ -15,8 +15,10 @@ namespace FilesUploader.Constants
         public const string SESSION_VAR_USERNAME = "Username";
         public const string SESSION_VAR_USERROLES = "UserRoles";
 
+        public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
+
         public const string DEFAULT_TOPIC = "Home";
 
-        public const string APP_VERSION = "1.4";
+        public const string APP_VERSION = "1.5";
     }
 }

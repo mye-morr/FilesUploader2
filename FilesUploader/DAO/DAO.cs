@@ -73,6 +73,8 @@ namespace FilesUploader.DAO
                         // If datatype is string
                         if (reader.GetDataTypeName(colInx).Equals("varchar"))
                             aRow[colInx] = reader.GetString(colInx);
+                        else if(reader.GetDataTypeName(colInx).Equals("datetime"))
+                            aRow[colInx] = reader.GetDateTime(colInx).ToString(GeneralConstants.DATE_FORMAT);
                         else /// otherwise it is numerics
                             aRow[colInx] = reader.GetInt64(colInx).ToString();
                     }

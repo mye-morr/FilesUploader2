@@ -1,0 +1,150 @@
+﻿@using FilesUploader.Utilities;
+@using FilesUploader.Constants
+@model FilesUploader.Models.PlansModel
+@{
+    ViewBag.Title = "Plans";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/home_plans.css?version=2" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/home_plans.js?version=1"></script>
+
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-dark bg-dark justify-content-center text-light height-3p5rem">
+
+    <!-- Hamburger Menu-->
+    <div class="col-2 col-sm-4 pl-0">
+        <div class="hamburger link-simple">
+            <div></div>
+            <div></div>
+            <div></div>
+        </div>
+    </div>
+
+    <!-- Topic Name -->
+    <div class="col-9 col-sm-4 text-center">
+        <span id="current-topic" class="navbar-brand mb-0 h1">@ViewBag.Title</span>
+    </div>
+
+    <!-- User Info / Menu -->
+    <div class="col-1 col-sm-4 text-right pr-0">
+        <div class="user-name link-simple">
+            <i class="fa fa-user-circle mr-1 ml-1"></i>
+            <span class="mr-2">
+                @if (User.Identity.IsAuthenticated)
+                {
+                    @User.Identity.Name;
+                }
+                else
+                {
+                    <span>No Data</span>
+                }
+            </span>
+        </div>
+    </div>
+</nav>
+
+<!-- Hamburger Menu Items -->
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="topics-menu">
+    <div class="dropdown-item link-simple pl-3">
+        <i class="fa fa-home margin-right-10 c-green"></i>
+        @Html.ActionLink("Home", "Topics", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+    </div>
+    <div class="dropdown-item link-simple pl-3">
+        <i class="fa fa-clock-o margin-right-10 c-green"></i>
+        @Html.ActionLink("Plans", "Topics", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+    </div>
+
+    @if (ViewBag.Topics != null)
+    {
+        List<string> topics = ViewBag.Topics;
+        foreach (string topic in topics)
+        {
+            <div class="dropdown-item link-simple pl-3">
+                <i class="fa fa-archive margin-right-10"></i>
+                @Html.ActionLink(topic, "Topics", "Home", new RouteValueDictionary() { { "t", topic } }, null)
+            </div>
+        }
+    }
+</div>
+
+<!-- User Name Menu Items -->
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="user-menu">
+    <div class="user-name">
+        <small>Signed in as</small><br />
+        <strong>@User.Identity.Name</strong>
+    </div>
+    <a class="dropdown-item link-simple pl-3" id="user-menu-settings"><i class="fa fa-gear margin-right-10 c-green"></i>Settings</a>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+        <i class="fa fa-sign-out margin-right-10 c-red"></i>
+        @Html.ActionLink("Log out", "Logout", "Account")
+    </div>
+</div>
+
+<!-- Plans Table -->
+@if (Model.Plans != null)
+{
+    <!-- Table for Files in Selected Topic -->
+    <div class="container mt-4">
+        <table id="plansTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th scope="col" class="text-center plans-table-col-id">Id</th>
+                    <th scope="col" class="plans-table-col-name">Name</th>
+                    <th scope="col" class="text-center plans-table-col-dt-due">Date Due</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var plan in Model.Plans)
+                {
+                <tr>
+                    <td class="text-center plans-table-col-id">
+                        @plan.Id
+                    </td>
+                    <td class="plans-table-col-name">
+                        @plan.Name
+                    </td>
+                    <td class="text-center plans-table-col-dt-due">
+                        @plan.DtDue
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<!-- Footer -->
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <p class="text-muted text-center"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
+    </div>
+</div>
+
+<!-- Attributions modal displayed on click of 'Attributions' link in footer -->
+<div class="modal fade" id="attributionsModalCenter" tabindex="-1" role="dialog" aria-labelledby="attributionsModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="attributionsModalCenterLongTitle">Attributions</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="container text-justify">
+                    <p class="text-justify">
+
+                        Website login page icon <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
+                                                     class="d-inline-block align-top" alt="" style="margin-right: 2px;"> is made by <a href="https://www.flaticon.com/authors/freepik" title="Freepik">Freepik</a> from <a href="https://www.flaticon.com/" title="Flaticon">www.flaticon.com</a>.
+                        This text needs to be included in all copies or substantial portions of the website for the purpose of attribution.
+
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

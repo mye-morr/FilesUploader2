@@ -29,9 +29,13 @@ namespace FilesUploader.Controllers
 
         // Reference to Database
         private TableFilesDAO tableFilesDAO = null;
+        private TablePlansDAO tablePlansDAO = null;
 
-        // builder utility for grid
+        // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
+
+        // builder utility for our plans grid
+        PlansGridBuilder plansGridBuilder = null;
 
         /// <summary>
         /// Constructor
@@ -40,19 +44,45 @@ namespace FilesUploader.Controllers
         {
             // Connect to Database
             tableFilesDAO = new TableFilesDAO();
+            tablePlansDAO = new TablePlansDAO();
 
             // instantiate handler
             fileHandler = new FileHandler(tableFilesDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
+            plansGridBuilder = new PlansGridBuilder(tablePlansDAO);
+        }
+
+        /// <summary>
+        /// Root action which is invoked when page is addressed /Home/Plans
+        /// </summary>
+        /// <returns>View for the page</returns>
+        public ActionResult Plans()
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // get data for this model
+                PlansModel plansModel = new PlansModel();
+                plansModel.Plans = plansGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+
+                // All topics for a user needed for display in menu
+                ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+
+                //  and pass to model view
+                return View(plansModel);
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
         }
 
         /// <summary>
         /// Root action which is invoked when page is addressed
         /// </summary>
         /// <returns>View for the page</returns>
-        public ActionResult Index()
+        public ActionResult Topics()
         {
             // If the session is established
             if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
@@ -89,44 +119,6 @@ namespace FilesUploader.Controllers
             return RedirectToAction("Login", "Account", new { r = "auth" });
         }
 
-        public ActionResult IndexOne()
-        {
-            // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
-            {
-                // Obtain a topic name from query param
-                string topic = Request.QueryString[QUERY_STR_TOPIC];
-
-                // If no topic is provided
-                if (string.IsNullOrWhiteSpace(topic))
-                {
-                    // then choose default topic
-                    topic = GeneralConstants.DEFAULT_TOPIC;
-                }
-
-                // Read values from database
-                HomeModel model = new HomeModel();
-                model.UploadedItems = gridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), topic);
-
-                // Set items from TempData to ViewBag for display
-                ViewBag.FilesCount = TempData["FilesCount"];            // UploadFiles
-                ViewBag.NewRelativePath = TempData["NewRelativePath"];  // MoveFile
-                ViewBag.ExistingName = TempData["ExistingName"];        // MoveFile
-                ViewBag.Action = TempData["Action"];                   // Last Action Triggered
-                ViewBag.Topic = topic;                                 // Topic choosen by user
-
-                // All topics for a user
-                ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
-
-                //  and pass to model view
-                return View(model);
-            }
-
-            // else redirect user to login page
-            return RedirectToAction("Login", "Account", new { r = "auth" });
-        }
-
-
         /// <summary>
         /// Action for event UploadFiles
         /// </summary>
@@ -154,7 +146,7 @@ namespace FilesUploader.Controllers
                     TempData["Action"] = "UploadFiles";
 
                     // and redirect to home page of this topic 
-                    return RedirectToAction("Index", new { t = model.UploadForm.Topic });
+                    return RedirectToAction("Topics", new { t = model.UploadForm.Topic });
                 }
 
                 // else redirect user to login page
@@ -162,7 +154,7 @@ namespace FilesUploader.Controllers
             }
 
             // else our model has error, so return is back
-            return View("Index", model);
+            return View("Topics", model);
         }
 
         /// <summary>
@@ -268,7 +260,7 @@ namespace FilesUploader.Controllers
             }
 
             // else our model has error, so return is back
-            return View("Index", model);
+            return View("Topics", model);
         }
 
         /// <summary>
@@ -308,7 +300,7 @@ namespace FilesUploader.Controllers
             }
 
             // else our model has error, so return is back
-            return View("Index", model);
+            return View("Topics", model);
         }
 
     }

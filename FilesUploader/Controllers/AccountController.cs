@@ -102,7 +102,7 @@ namespace FilesUploader.Controllers
                                                                   return RedirectToAction("Management", "Users");
                             case TableRoleInfoDAO.ROLE_SUPERUSER: 
                             case TableRoleInfoDAO.ROLE_USER     : // redirect to the application page
-                                                                   return RedirectToAction("Index", "Home");
+                                                                   return RedirectToAction("Topics", "Home");
                         }
                     }
                 }

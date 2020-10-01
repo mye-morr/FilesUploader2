@@ -128,6 +128,7 @@
     <Compile Include="DAO\TableFilesDAO.cs" />
     <Compile Include="DAO\TableLoginInfoDAO.cs" />
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
+    <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -141,6 +142,8 @@
     <Compile Include="Models\HomeModel.cs" />
     <Compile Include="Models\LoginModel.cs" />
     <Compile Include="Models\MoveFileForm.cs" />
+    <Compile Include="Models\Plan.cs" />
+    <Compile Include="Models\PlansModel.cs" />
     <Compile Include="Models\UploadedItem.cs" />
     <Compile Include="Models\UploadForm.cs" />
     <Compile Include="Models\UserDetailsForm.cs" />
@@ -151,6 +154,7 @@
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
     <Compile Include="Utilities\ImageUtilities.cs" />
+    <Compile Include="Utilities\PlansGridBuilder.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -162,7 +166,8 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Css\common.css" />
     <Content Include="Content\Css\account_create.css" />
-    <Content Include="Content\Css\home_index.css" />
+    <Content Include="Content\Css\home_plans.css" />
+    <Content Include="Content\Css\home_topics.css" />
     <Content Include="Content\Css\account_login.css" />
     <Content Include="Content\Css\users_detail.css" />
     <Content Include="Content\Css\users_management.css" />
@@ -336,7 +341,7 @@
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
-    <Content Include="Scripts\Js\home_index.js" />
+    <Content Include="Scripts\Js\home_topics.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.min.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap4.js" />
@@ -452,6 +457,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\Js\common.js" />
+    <Content Include="Scripts\Js\home_plans.js" />
     <Content Include="Scripts\Js\users_management.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\popper-utils.js" />
@@ -474,9 +480,7 @@
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
-    <Content Include="Views\Home\About.cshtml" />
-    <Content Include="Views\Home\Contact.cshtml" />
-    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Home\Topics.cshtml" />
     <Content Include="Scripts\umd\popper.min.js.map" />
     <Content Include="Scripts\umd\popper.js.map" />
     <Content Include="Scripts\umd\popper-utils.min.js.map" />
@@ -490,6 +494,7 @@
     <Content Include="Views\Account\Create.cshtml" />
     <Content Include="Views\Users\Management.cshtml" />
     <Content Include="Views\Users\Detail.cshtml" />
+    <Content Include="Views\Home\Plans.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
