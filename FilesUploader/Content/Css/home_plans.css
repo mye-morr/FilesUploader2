@@ -157,6 +157,26 @@
     visibility: hidden;
 }
 
+
+/* --------------------------------------------------------------------- */
+/* ----------------- Functionality: Date Time Picker ------------------- */
+/* --------------------------------------------------------------------- */
+
+#duedatetime-picker .calender-append {
+    display: flex;
+    align-items: center;
+    padding: .375rem .75rem;
+    margin-bottom: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    text-align: center;
+    white-space: nowrap;
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+}
+
 /*****************************************************
 
                S T Y L E    S H E E T 

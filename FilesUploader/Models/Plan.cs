@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Web;
 
@@ -11,8 +12,8 @@ namespace FilesUploader.Models
     /// </summary>
     public class Plan
     {
-        public long Id;
-        public string Name;
-        public DateTime DtDue;
+        public long Id { get; set; }
+        public string Name { get; set; }
+        public DateTime DtDue { get; set; }
     }
 }

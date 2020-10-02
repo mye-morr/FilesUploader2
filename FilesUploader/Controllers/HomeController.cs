@@ -27,6 +27,9 @@ namespace FilesUploader.Controllers
         // Handler for the files which are uploaded
         private FileHandler fileHandler = null;
 
+        // Handler for the plans which are uploaded
+        private PlanHandler planHandler = null;
+
         // Reference to Database
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
@@ -46,8 +49,9 @@ namespace FilesUploader.Controllers
             tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
 
-            // instantiate handler
+            // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
+            planHandler = new PlanHandler(tablePlansDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
@@ -76,6 +80,32 @@ namespace FilesUploader.Controllers
 
             // else redirect user to login page
             return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Root action which is invoked when create new plan is invoked in /Home/Plans
+        /// </summary>
+        /// <returns>View for the page</returns>
+        [HttpPost]
+        public ActionResult Plans(CreatePlan createPlan)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If the session is established
+                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                {
+                    // invoke handler funtion to do the job
+                    planHandler.CreatePlan(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                        createPlan.Name, createPlan.DtDue);
+
+                    // redirect to plans page
+                    return RedirectToAction("Plans");
+                }
+            }
+
+            // return to plans page
+            return View("Plans");
         }
 
         /// <summary>

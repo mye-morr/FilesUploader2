@@ -6,10 +6,15 @@
 }
 
 <!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- Rquired for bootstrap datetimepicker framework -->
+<script src="~/Scripts/moment.min.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.min.js"></script>
+<link rel="stylesheet" href="~/Content/bootstrap-datetimepicker.min.css" />
+<link rel="stylesheet" href="~/Content/bootstrap-datetimepicker-standalone.css" />
 <!-- CSS for customizations for look feel -->
-<link rel="stylesheet" href="~/Content/Css/home_plans.css?version=2" />
+<link rel="stylesheet" href="~/Content/Css/home_plans.css?version=3" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_plans.js?version=1"></script>
+<script type="module" src="~/Scripts/Js/home_plans.js?version=3"></script>
 
 <!-- Top Navigation Bar -->
 <nav class="navbar navbar-dark bg-dark justify-content-center text-light height-3p5rem">
@@ -84,6 +89,70 @@
     </div>
 </div>
 
+<!-- Create Plan Button -->
+<div class="container">
+    <div class="row mt-4 mt-md-4 mb-4 mb-md-4">
+        <div class="col-5 col-md-2 col-sm-5">
+            <button type="button" id="add-plan" class="btn btn-primary w-100 ml-3" style="min-width: 150px;" data-toggle="modal" data-target="#createPlansModal">
+                <i class="fa fa-plus margin-right-10"></i>Create Plan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Create Plan Modal -->
+<div class="modal fade" id="createPlansModal" tabindex="-1" role="dialog" aria-labelledby="createPlansModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("Plans", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createPlansModalTitle">Create Plan</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="row justify-content-center w-100 align-items-center pl-2">
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.CreatePlan.Name, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.CreatePlan.Name, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "nameHelp", placeholder = "Enter name" })
+                                <small id="nameHelp" class="form-text text-muted">Name which you would like to provide for this plan</small>
+                                @Html.ValidationMessageFor(model => model.CreatePlan.Name, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group w-100">
+                                <label class="control-label">Date Due</label>
+                                <div class="input-group" id="duedatetime-picker">
+                                    @Html.EditorFor(m => m.CreatePlan.DtDue, new { @class = "form-control" })
+                                    <div class="input-group-addon">
+                                        <div class="calender-append">
+                                            <span class="fa fa-calendar"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <small id="nameHelp" class="form-text text-muted">Date when this plan is going to be due.</small>
+                                @Html.ValidationMessageFor(model => model.CreatePlan.DtDue, "", new { @class = "text-danger" })
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-times-circle margin-right-10"></i>Cancel
+                    </button>
+                    <button type="submit" value="Upload" class="btn btn-primary">
+                        <i class="fa fa-clock-o margin-right-10"></i>Create
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
 <!-- Plans Table -->
 @if (Model.Plans != null)
 {
@@ -100,17 +169,17 @@
             <tbody>
                 @foreach (var plan in Model.Plans)
                 {
-                <tr>
-                    <td class="text-center plans-table-col-id">
-                        @plan.Id
-                    </td>
-                    <td class="plans-table-col-name">
-                        @plan.Name
-                    </td>
-                    <td class="text-center plans-table-col-dt-due">
-                        @plan.DtDue
-                    </td>
-                </tr>
+                    <tr>
+                        <td class="text-center plans-table-col-id">
+                            @plan.Id
+                        </td>
+                        <td class="plans-table-col-name">
+                            @plan.Name
+                        </td>
+                        <td class="text-center plans-table-col-dt-due">
+                            @plan.DtDue
+                        </td>
+                    </tr>
                 }
             </tbody>
         </table>

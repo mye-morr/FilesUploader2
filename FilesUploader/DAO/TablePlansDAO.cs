@@ -31,5 +31,22 @@ namespace FilesUploader.DAO
 
             return Select("SELECT * FROM TblPlans WHERE UserId = @UserId", sqlParams);
         }
+
+        /// <summary>
+        /// Inserts a new row in the database
+        /// </summary>
+        /// <param name="name">name for the plan</param>
+        /// <param name="datetime">due date time for plan</param>
+        public void InsertRow(string name, DateTime datetime, long userId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Name", name);
+            sqlParams.Add("@DtDue", datetime);
+            sqlParams.Add("@UserId", userId);
+
+            // fire the query
+            InsertUpdateRow("INSERT INTO TblPlans (Name, DtDue, UserId) VALUES (@Name, @DtDue, @UserId)", sqlParams);
+        }
     }
 }

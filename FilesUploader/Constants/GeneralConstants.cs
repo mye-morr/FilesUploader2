@@ -16,6 +16,7 @@ namespace FilesUploader.Constants
         public const string SESSION_VAR_USERROLES = "UserRoles";
 
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
+        public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
 
         public const string DEFAULT_TOPIC = "Home";
 

@@ -72,6 +72,12 @@ namespace FilesUploader
                 url: "{controller}/{action}/{username}",
                 defaults: new { controller = "Users", action = "Detail", username = UrlParameter.Optional}
             );
+
+            routes.MapRoute(
+                name: "CreatePlan",
+                url: "{controller}/{action}/{name}/{dtDue}",
+                defaults: new { controller = "Home", action = "Plan"}
+            );
         }
     }
 }
