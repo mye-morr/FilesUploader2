@@ -1,0 +1,167 @@
+﻿@using FilesUploader.Constants;
+@using FilesUploader.Models;
+@model FilesUploader.Models.UserTablesModel
+@{
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/home_tables.css?version=7" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/home_tables.js?version=9"></script>
+
+<!-- Error Message -->
+
+<div class="container mt-4 align-items-center">
+    <div class="col-md-6 col mx-auto">
+        <div id="errorMsg" class="text-center c-red font-weight-bold">
+            @if (ViewBag.Error != null && !string.IsNullOrEmpty(ViewBag.Error))
+            {
+                @ViewBag.Error
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Main Code for this page -->
+<div class="container mt-4 align-items-center">
+    @if (ViewBag.Title != null)
+    {
+        <!-- Create New Table Form -->
+        if (ViewBag.Title.Equals(UIConstants.ADD_NEW_TABLE))
+        {
+            using (Html.BeginForm("Tables", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="col-md-6 col mx-auto" id="createTableDiv">
+                    <div class="form-group">
+                        <label class="control-label">Table Name</label>
+                        <input class="form-control" data-val="true" id="tablename" name="tablename" placeholder="Enter table name" type="text" value="@Model.CreateTableForm.TableName" />
+                        <small id="nameHelp" class="form-text text-muted">The name which you would like to provide to a new table.</small>
+                        <span class="text-danger column-error-field field-validation-error" data-valmsg-for="tablename">
+                        </span>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col">
+                            <label>Columns</label>
+                        </div>
+                        <div class="col text-right">
+                            <button id="addNewColumn" class="btn btn-sm btn-outline-primary mx-auto" title="Click to add new column" type="button">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <table class="w-100">
+                            <tbody id="columnsContainer">
+                                @for (int inx = 0; inx < Model.CreateTableForm.SchemaRows.Count; inx++)
+                                {
+                                    UserTableSchemaRow schemaRow = Model.CreateTableForm.SchemaRows[inx];
+
+                                    <tr>
+                                        <td>
+                                            <div class="form-row @(schemaRow.Name == "Id" ? "" : "mt-2 column-row")">
+                                                @if (schemaRow.Name == "Id")
+                                                {
+                                                    <div class="col-6">
+                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaRow.Name" readonly>
+                                                        <span class="text-danger field-validation-error" data-valmsg-for="[@(inx)].Name">
+                                                        </span>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <input class="form-control" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaRow.DataType" readonly>
+                                                        <span class="text-danger field-validation-error" data-valmsg-for="[@(inx)].DataType">
+                                                        </span>
+                                                    </div>
+
+                                                }
+                                                else
+                                                {
+                                                    <div class="col-6">
+                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaRow.Name">
+                                                        <span class="text-danger column-error-field field-validation-error" data-valmsg-for="[@(inx)].Name">
+                                                        </span>
+                                                    </div>
+                                                    <div class="col-5">
+                                                        <input class="form-control input-tt" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaRow.DataType">
+                                                        <span class="text-danger column-error-field field-validation-error" data-valmsg-for="[@(inx)].DataType">
+                                                        </span>
+                                                    </div>
+                                                    <div class="col-1 text-right align-baseline" title="Remove column">
+                                                        <a class="btn btn-sm mx-auto btn-remove-column">
+                                                            <i class="fa fa-remove"></i>
+                                                        </a>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="form-group text-center mt-5">
+                        <button type="submit" id="btnCreateNewTable" class="btn btn-primary mx-auto col">Create new table</button>
+                    </div>
+                </div>
+
+            }
+        }
+        else
+        {
+            <!-- Custom Table UI -->
+
+            if (Model.ColumnNames != null && Model.ColumnNames.Length > 0)
+            {
+                <div class="row scroll-x">
+                    <table id="userTable" class="table table-bordered">
+                        <thead class="bg-dark text-light">
+                            <tr>
+                                @foreach (string columnName in Model.ColumnNames)
+                                {
+                                    <th scope="col" class="mw-10 @(columnName == DbConstants.USR_CUSTOM_TABLE_COL_ID ? "text-center" : "")">@columnName</th>
+                                }
+                            </tr>
+                        </thead>
+                        @if (Model.DataRows != null && Model.DataRows.Count > 0)
+                        {
+                            <tbody>
+                                @foreach (string[] row in Model.DataRows)
+                                {
+                                    <tr>
+                                        @for (int colInx = 0; colInx < row.Length; colInx++)
+                                        {
+                                            <td class="@(colInx == 0 ? "font-weight-bold text-center" : "")">@row[colInx]</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+                    </table>
+                </div>
+            }
+
+        }
+    }
+    else
+    {
+        <!-- Nothing to display -->
+    }
+</div>
+
+<!----------------------------------------
+            HIDDEN ELEMENTS
+  ---------------------------------------->
+<!-- Table containing all possible data types for MS SQL Server -->
+<table id="dataTypes" class="hide">
+    <tbody>
+        @foreach (string datatype in DbConstants.DATA_TYPES)
+        {
+            <tr>
+                <td>@datatype</td>
+            </tr>
+        }
+    </tbody>
+</table>

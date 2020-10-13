@@ -71,12 +71,48 @@ namespace FilesUploader.DAO
                     for (int colInx = 0; colInx < reader.FieldCount; colInx++)
                     {
                         // If datatype is string
-                        if (reader.GetDataTypeName(colInx).Equals("varchar"))
+                        if (reader.GetDataTypeName(colInx).Equals("varchar") ||
+                            reader.GetDataTypeName(colInx).Equals("nvarchar") ||
+                            reader.GetDataTypeName(colInx).Equals("char") ||
+                            reader.GetDataTypeName(colInx).Equals("ntext"))
+                        {
                             aRow[colInx] = reader.GetString(colInx);
-                        else if(reader.GetDataTypeName(colInx).Equals("datetime"))
+                        }
+                        // If datatype is datetime
+                        else
+                        if (reader.GetDataTypeName(colInx).Equals("datetime"))
+                        {
                             aRow[colInx] = reader.GetDateTime(colInx).ToString(GeneralConstants.DATE_FORMAT);
-                        else /// otherwise it is numerics
+                        }
+                        // If datatype is Decimal
+                        else
+                        if (reader.GetDataTypeName(colInx).Equals("decimal") ||
+                            reader.GetDataTypeName(colInx).Equals("numeric"))
+                        {
+                            aRow[colInx] = reader.GetDecimal(colInx).ToString();
+                        }
+                        // If datatype is float
+                        else
+                        if (reader.GetDataTypeName(colInx).Equals("float"))
+                        {
+                            aRow[colInx] = reader.GetFloat(colInx).ToString();
+                        }
+                        // If datatype is smallint
+                        else
+                        if (reader.GetDataTypeName(colInx).Equals("smallint"))
+                        {
+                            aRow[colInx] = reader.GetInt16(colInx).ToString();
+                        }
+                        // If datatype is bigint
+                        else
+                        if (reader.GetDataTypeName(colInx).Equals("bigint"))
+                        {
                             aRow[colInx] = reader.GetInt64(colInx).ToString();
+                        }
+                        else // every other type is a string for us
+                        {
+                            aRow[colInx] = reader.GetString(colInx);
+                        }
                     }
 
                     // and store it in collection
@@ -130,6 +166,44 @@ namespace FilesUploader.DAO
 
             // return affected
             return rowsAffected;
+        }
+
+        /// <summary>
+        /// Creates a new table in the database
+        /// </summary>
+        /// <param name="query">Query to execute</param>
+        /// <param name="sqlParams">parameters for the query</param>
+        protected int CreateTable(string query, Dictionary<string, object> sqlParams)
+        {
+            // Create the query to fire
+            SqlCommand cmd = new SqlCommand();
+            cmd.CommandText = query;
+
+            // If any sql parameters are provided
+            if (sqlParams != null)
+            {
+                // Go over and insert sql parameters in the command
+                foreach (string sqlParamName in sqlParams.Keys)
+                {
+                    SqlParameter sqlParam = new SqlParameter();
+                    sqlParam.ParameterName = sqlParamName;
+                    sqlParam.Value = sqlParams[sqlParamName];
+                    cmd.Parameters.Add(sqlParam);
+                }
+            }
+
+            // and open the connection
+            conn.Open();
+
+            // and finally execute the query
+            cmd.Connection = conn;
+            int tablesCreated = cmd.ExecuteNonQuery();
+
+            // finaly close the connection
+            conn.Close();
+
+            // return affected
+            return tablesCreated;
         }
     }
 }

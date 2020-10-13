@@ -749,7 +749,7 @@ $(document).ready(function () {
     *
     **********************************************************************/
     
-    // This is invoked when user clicks on 'Add New Table'
+    // This is invoked when user clicks on 'Add New Topic'
     // from the Hamburger menu
     $('#topics-menu-add-new').on('click', function (e) {
 
@@ -757,7 +757,7 @@ $(document).ready(function () {
         show($('#addFilesModalCenter .modal-body .form-group:eq(0)'));
 
         // Change the title of the modal
-        $('#addFilesModalCenter .modal-title').text("Add New Table (with files)");
+        $('#addFilesModalCenter .modal-title').text("Add New Topic (with files)");
 
         // Set the topic name as blank
         $('#addFilesModalCenter .modal-body .form-group:eq(0) #UploadForm_Topic').val('');
@@ -862,6 +862,26 @@ $(document).ready(function () {
         }
     }.apply();
 
+
+    /**********************************************************************
+     * 
+     *                        J A V A S C R I P  T 
+     *                               F O R
+     *            P A G E    L O A D    C O M P L E T I O N
+     * 
+    **********************************************************************/
+
+    // Invoked when page loading is completed
+    var onPageLoadComplete = function () {
+
+        // If we have to show the add new topic modal
+        if (getQueryParam("a") == "NewTopic") {
+            // then do so
+            $('#topics-menu-add-new').click();
+            $('#addFilesModalCenter').modal('show');
+        }
+
+    }.apply();
 
 });
 

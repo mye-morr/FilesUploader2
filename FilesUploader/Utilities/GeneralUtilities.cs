@@ -1,4 +1,5 @@
-﻿using FilesUploader.DAO;
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -111,6 +112,42 @@ namespace FilesUploader.Utilities
 
             // finally return what we found
             return colorClass;
+        }
+
+        /// <summary>
+        /// Gets the table name by concatenating username and tablename
+        /// </summary>
+        /// <param name="username">username of the user</param>
+        /// <param name="tablename">tablename given by user</param>
+        /// <returns>username + _ + tablename </returns>
+        public static string GetTableName(string username, string tablename)
+        {
+            return username + "_" + tablename;
+        }
+
+        /// <summary>
+        /// Checks if a datatype given is a valid one
+        /// </summary>
+        /// <param name="datatype">datatype given by user</param>
+        /// <returns>true in case of valid data type</returns>
+        public static bool IsValidDataType(string datatype)
+        {
+            // assume not valid initially
+            bool validDataType = false;
+
+            // go over possible data types
+            foreach(string dtype in DbConstants.DATA_TYPES)
+            {
+                // and check if this datatype starts with any of those
+                if(datatype.StartsWith(dtype))
+                {
+                    validDataType = true;
+                    break;
+                }
+            }
+
+            // return what we found
+            return validDataType;
         }
     }
 }

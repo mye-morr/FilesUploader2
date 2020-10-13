@@ -30,15 +30,22 @@ namespace FilesUploader.Controllers
         // Handler for the plans which are uploaded
         private PlanHandler planHandler = null;
 
+        // Handler for the custom tables of users
+        private TablesHandler tablesHandler = null;
+
         // Reference to Database
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
+        private UserTablesDAO userTablesDAO = null;
 
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
 
         // builder utility for our plans grid
         PlansGridBuilder plansGridBuilder = null;
+
+        // builder utility for custom user tables
+        UserTableGridBuilder userTableGridBuilder = null;
 
         /// <summary>
         /// Constructor
@@ -48,14 +55,17 @@ namespace FilesUploader.Controllers
             // Connect to Database
             tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
+            userTablesDAO = new UserTablesDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
             planHandler = new PlanHandler(tablePlansDAO);
+            tablesHandler = new TablesHandler(userTablesDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
             plansGridBuilder = new PlansGridBuilder(tablePlansDAO);
+            userTableGridBuilder = new UserTableGridBuilder(userTablesDAO);
         }
 
         /// <summary>
@@ -71,8 +81,11 @@ namespace FilesUploader.Controllers
                 PlansModel plansModel = new PlansModel();
                 plansModel.Plans = plansGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
 
-                // All topics for a user needed for display in menu
-                ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+                // Set title for viewbag
+                ViewBag.Title = "Plans";
+
+                // Populate ViewBag Data
+                PopulateViewBag("Plans");
 
                 //  and pass to model view
                 return View(plansModel);
@@ -109,7 +122,7 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
-        /// Root action which is invoked when page is addressed
+        /// Root action which is invoked when page is addressed /Home/Topics
         /// </summary>
         /// <returns>View for the page</returns>
         public ActionResult Topics()
@@ -121,7 +134,7 @@ namespace FilesUploader.Controllers
                 string topic = Request.QueryString[QUERY_STR_TOPIC];
 
                 // If no topic is provided
-                if(string.IsNullOrWhiteSpace(topic))
+                if (string.IsNullOrWhiteSpace(topic))
                 {
                     // then choose default topic
                     topic = GeneralConstants.DEFAULT_TOPIC;
@@ -137,9 +150,10 @@ namespace FilesUploader.Controllers
                 ViewBag.ExistingName = TempData["ExistingName"];        // MoveFile
                 ViewBag.Action = TempData["Action"];                   // Last Action Triggered
                 ViewBag.Topic = topic;                                 // Topic choosen by user
-                
-                // All topics for a user
-                ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+                ViewBag.Title = topic;                                 // Topic choosen by user
+
+                // Populate ViewBag Data
+                PopulateViewBag("Topics");
 
                 //  and pass to model view
                 return View(model);
@@ -333,5 +347,143 @@ namespace FilesUploader.Controllers
             return View("Topics", model);
         }
 
+
+        /// <summary>
+        /// Root action which is invoked when page is addressed /Home/Tables
+        /// </summary>
+        /// <returns>View for the page</returns>
+        public ActionResult Tables(string tablename)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // If we got something in tablename
+                if (!string.IsNullOrEmpty(tablename))
+                {
+                    // Populate ViewBag Data
+                    PopulateViewBag("Tables");
+
+                    // Set ViewBag to indicate name of the table
+                    ViewBag.Title = tablename == DbConstants.NEW_TABLE ? UIConstants.ADD_NEW_TABLE : tablename;
+
+                    // If we are to create a new table
+                    if (tablename.Equals(DbConstants.NEW_TABLE))
+                    {
+                        // Populate model with default values
+                        UserTablesModel userTablesModel = new UserTablesModel() { 
+                                    CreateTableForm = new CreateTableForm() { 
+                                        SchemaRows = new List<UserTableSchemaRow>() {
+                                            new UserTableSchemaRow() { Name = DbConstants.USR_CUSTOM_TABLE_COL_ID, DataType = DbConstants.USR_CUSTOM_TABLE_COL_ID_DTYPE },
+                                            new UserTableSchemaRow() { Name = string.Empty, DataType = string.Empty }
+                                        }
+                                    } 
+                        };
+
+                        // render view for create new table
+                        return View(userTablesModel);
+                    }
+                    else
+                    {
+                        // create full name of the table which is combination of username and tablename
+                        string fullTablename = GeneralUtilities.GetTableName(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), tablename);
+
+                        // get data for this model
+                        UserTablesModel userTablesModel = new UserTablesModel();
+
+                        // Populate data into the model with the help of DAO / builders
+                        userTablesModel.ColumnNames = userTablesDAO.GetColumns(fullTablename);
+                        userTablesModel.DataRows = userTableGridBuilder.RetrieveData(fullTablename);
+
+                        //  and pass to model view
+                        return View(userTablesModel);
+                    }
+                }
+
+                return View();
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+
+        /// <summary>
+        /// Invoked for creating new custom table
+        /// </summary>
+        /// <param name="createTable"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult Tables(string tablename, List<UserTableSchemaRow> userTableSchemaRows)
+        {
+            // Populate model with incoming values which may have to return 
+            // in case of an error
+            ViewBag.Title = UIConstants.ADD_NEW_TABLE;
+
+            // Populate ViewBag Data
+            PopulateViewBag("Tables");
+
+            // Create model
+            UserTablesModel userTablesModel = new UserTablesModel()
+            {
+                CreateTableForm = new CreateTableForm()
+                {
+                    TableName = tablename,
+                    SchemaRows = userTableSchemaRows
+                }
+            };
+
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If the session is established
+                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                {
+                    // prefix username to tablename
+                    string fullTablename = GeneralUtilities.GetTableName(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), tablename);
+
+                    try
+                    {
+                        // try to create this table
+                        tablesHandler.CreateTable(fullTablename, userTableSchemaRows);
+                    }
+                    catch (Exception e)
+                    {
+                        // set error
+                        ViewBag.Error = e.Message;
+
+                        // Remove uername in tablename
+                        if (e.Message.Contains(fullTablename))
+                            ViewBag.Error = e.Message.Replace(fullTablename, tablename);
+
+                        // else return the model back to same page view
+                        return View(userTablesModel);
+                    }
+
+                    // Redirect now to the view page to display this table
+                    return RedirectToAction("Tables", "Home", new { tableName = tablename });
+                }
+
+                // else redirect user to login page
+                return RedirectToAction("Login", "Account", new { r = "auth" });
+            }
+
+            // else return the model back to same page view
+            return View(userTablesModel);
+        }
+
+        /// <summary>
+        /// Populates items in ViewBag which are common for many views
+        /// </summary>
+        private void PopulateViewBag(string type)
+        {
+            // Set type for this page
+            ViewBag.PageType = type;
+
+            // All topics for a user
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+
+            // Set table in viewbag for display in menu
+            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+        }
     }
 }

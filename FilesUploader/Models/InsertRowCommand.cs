@@ -1,0 +1,94 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using FilesUploader.Constants;
+using FilesUploader.DAO;
+
+namespace FilesUploader.Models
+{
+    public class InsertRowCommand : SmsCommand
+    {
+        // placeholder for values to insert
+        public string[] values;
+
+        // Regular expression for this command
+        public const string REGEX = @"[#]([a-z]|[A-Z])+\s+([A-Za-z0-9+-]+\s)+";
+
+        /// <summary>
+        /// Construtor
+        /// </summary>
+        /// <param name="values">values to be inserted</param>
+        public InsertRowCommand(string tablename, string[] values) : base(TYPE_INSERT_ROW)
+        {
+            this.tablename = tablename;
+            this.values = values;
+        }
+
+        /// <summary>
+        /// Executes the command i.e. inserts data in the user 
+        /// table as specified in values
+        /// </summary>
+        /// <param name="userTablesDAO">reference to DAO object</param>
+        /// <returns>number of rows inserted</returns>
+        public override string Execute(UserTablesDAO userTablesDAO)
+        {
+            // placeholder for value to return
+            string returnValue = null;
+
+            // If we have a valid table name 
+            if (!string.IsNullOrEmpty(tablename) &&
+                // and values
+                (values != null && values.Length > 0))
+            {
+                // first get columns in this table
+                string[] colnames = userTablesDAO.GetColumns(GetTablename());
+
+                // If we could not find the table
+                if (colnames == null || colnames.Length == 0)
+                {
+                    // then throw
+                    // "Error: Table not found"
+                    throw new Exception(UIConstants.SMS_ERRORS[1]);
+                }
+
+                // placeholder for insert query col names for values
+                string valsInsertStr = string.Empty;
+
+                // placeholder for insert query col names
+                string colsInsertStr = string.Empty;
+
+                // go over each column, value of this table, skip first column
+                for (int valueInx = 0, colInx = 1; valueInx < values.Length; valueInx++, colInx++)
+                {
+                    // append name to cols value string
+                    colsInsertStr += colnames[colInx] + ",";
+
+                    // append name to cols value string
+                    valsInsertStr += "@" + colnames[colInx] + ",";
+                }
+
+                // remove last comma
+                valsInsertStr = valsInsertStr.Trim(',');
+                colsInsertStr = colsInsertStr.Trim(',');
+
+                // and fire it
+                int rowsInserted = userTablesDAO.Insert(GetTablename(), colsInsertStr, valsInsertStr, values);
+
+                // If row could not be inserted
+                if (rowsInserted != 1)
+                {
+                    // then set appropriate code
+                    // "Error: Failed to insert row"
+                    throw new Exception(UIConstants.SMS_ERRORS[3]);
+                }
+
+                // response to user
+                returnValue = tablename + ": Row inserted sucessfully";
+            }
+
+            // return what we found
+            return returnValue;
+        }
+    }
+}

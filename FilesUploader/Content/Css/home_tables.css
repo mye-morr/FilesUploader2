@@ -1,0 +1,153 @@
+﻿/************************************************************************
+
+                           S T Y L E    S H E E T 
+
+                                 F O R   
+                
+                               HOME/PLANS
+
+*************************************************************************/
+
+/* --------------------------------------------------------------------- */
+/* ------------------- Functionality: User Table ----------------------- */
+/* --------------------------------------------------------------------- */
+.scroll-x {
+    
+}
+
+#userTable_wrapper > div:first-child {
+    margin-top: 0.5rem;
+}
+
+#userTable_wrapper > div:nth-child(2) div:nth-child(1) {
+    padding-right: 0 !important;
+}
+
+#userTable_wrapper > div:nth-child(2) {
+    overflow-x: auto !important;
+    margin-right: 1px;
+}
+
+#userTable_wrapper > div:nth-child(3) {
+    margin-top: 0.5rem;
+}
+
+.dataTables_filter input {
+    width: 465px;
+    padding: .375rem .75rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid #ced4da;
+    border-radius: .25rem;
+    transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+
+.typeahead {
+    background-color: #fff;
+}
+
+.typeahead:focus {
+    border: 2px solid #0097cf;
+}
+
+.tt-query {
+    -webkit-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    -moz-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+
+.tt-hint {
+    color: #999
+}
+
+.tt-menu {
+    text-align: left;
+    /*width: 485px;*/
+    width: 105%;
+    margin: 12px 0;
+    padding: 8px 0;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    -webkit-border-radius: 8px;
+    -moz-border-radius: 8px;
+    border-radius: 8px;
+    -webkit-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    -moz-box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    box-shadow: 0 5px 10px rgba(0,0,0,.2);
+    word-break: break-word;
+    white-space: pre-line;
+}
+
+.tt-suggestion {
+    padding: 3px 20px;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.tt-suggestion:hover {
+    cursor: pointer;
+    color: #fff;
+    background-color: #007bff;
+}
+
+.tt-suggestion.tt-cursor {
+    color: #fff;
+    background-color: #007bff;
+}
+
+.tt-suggestion p {
+    margin: 0;
+}
+
+#userTable thead tr th {
+    background: #343a40;
+    color: #ffffff;
+}
+
+#userTable_filter {
+    text-align: left;
+}
+
+#userTable_filter label {
+    width: 100%;
+}
+
+#userTable_filter label span {
+   width: calc(100% - 3.7em);
+}
+
+#userTable_filter label span input {
+   width: 100%;
+}
+
+/*****************************************************
+
+               S T Y L E    S H E E T 
+
+         F O R   M O B I L E   D E V I C E S
+
+******************************************************/
+
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+    body {
+        background-color: white !important;
+    }
+
+    /* --------------------------------------------------------------------- */
+    /* --------------------- Functionality: Files Table -------------------- */
+    /* --------------------------------------------------------------------- */
+
+    /* Align Show [ 10 ] entires on the right side. It looks a tad better */
+    #userTable_length {
+        text-align: right;
+    }
+
+    /* Align text of all columns to center */
+    #userTable tbody tr td {
+        text-align: center;
+    }
+}

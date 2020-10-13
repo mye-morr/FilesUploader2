@@ -13,12 +13,22 @@ namespace FilesUploader
         {
             routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
 
+            /*****************************************
+             *             HOME CONTROLLER
+             ******************************************/
+
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",
                 defaults: new { controller = "Home", action = "Topics", id = UrlParameter.Optional }
             );
-            
+
+            routes.MapRoute(
+                name: "Home_Tables",
+                url: "{controller}/{action}/{tablename}",
+                defaults: new { controller = "Home", action = "Tables"}
+            );
+
             routes.MapRoute(
                 name: "DownloadFiles",
                 url: "{controller}/{action}/{id}/{dirName}",
@@ -50,6 +60,16 @@ namespace FilesUploader
             );
 
             routes.MapRoute(
+                name: "CreatePlan",
+                url: "{controller}/{action}/{name}/{dtDue}",
+                defaults: new { controller = "Home", action = "Plan" }
+            );
+
+            /*****************************************
+             *             ACCOUNT CONTROLLER
+             ******************************************/
+
+            routes.MapRoute(
                 name: "Login",
                 url: "{controller}/{action}/{r}",
                 defaults: new { controller = "Account", action = "Login", r = UrlParameter.Optional}
@@ -60,6 +80,10 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "Account", action = "Create"}
             );
+
+            /*****************************************
+             *             USERS CONTROLLER
+             ******************************************/
 
             routes.MapRoute(
                 name: "UsersManagement",
@@ -73,10 +97,32 @@ namespace FilesUploader
                 defaults: new { controller = "Users", action = "Detail", username = UrlParameter.Optional}
             );
 
+            /*****************************************
+             *             SMS CONTROLLER
+             ******************************************/
+
             routes.MapRoute(
-                name: "CreatePlan",
-                url: "{controller}/{action}/{name}/{dtDue}",
-                defaults: new { controller = "Home", action = "Plan"}
+                name: "Sms_Index",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Sms", action = "Index" }
+            );
+
+            routes.MapRoute(
+                name: "Sms_ReceiveSms",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Sms", action = "ReceiveSms" }
+            );
+
+            routes.MapRoute(
+                name: "Sms_Clear",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Sms", action = "Clear" }
+            );
+
+            routes.MapRoute(
+                name: "Sms_Test",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Sms", action = "Test" }
             );
         }
     }

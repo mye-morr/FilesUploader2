@@ -14,7 +14,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>FilesUploader</RootNamespace>
     <AssemblyName>FilesUploader</AssemblyName>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.5.1</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
@@ -26,6 +26,7 @@
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
     <TypeScriptToolsVersion>3.8</TypeScriptToolsVersion>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -47,20 +48,28 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Microsoft.IdentityModel.Logging, Version=1.1.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Logging.1.1.2\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens, Version=5.1.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.IdentityModel.Tokens.5.1.2\lib\net451\Microsoft.IdentityModel.Tokens.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="System.Drawing" />
+    <Reference Include="System.IdentityModel.Tokens.Jwt, Version=5.1.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IdentityModel.Tokens.Jwt.5.1.2\lib\net451\System.IdentityModel.Tokens.Jwt.dll</HintPath>
+    </Reference>
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Net" />
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Web.Abstractions" />
     <Reference Include="System.Web.Routing" />
     <Reference Include="System.Xml" />
@@ -105,6 +114,16 @@
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="Twilio, Version=5.47.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Twilio.5.47.2\lib\net451\Twilio.dll</HintPath>
+    </Reference>
+    <Reference Include="Twilio.AspNet.Common, Version=1.0.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Twilio.AspNet.Common.5.33.1\lib\net45\Twilio.AspNet.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="Twilio.AspNet.Mvc, Version=5.33.1.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Twilio.AspNet.Mvc.5.33.1\lib\net451\Twilio.AspNet.Mvc.dll</HintPath>
+    </Reference>
     <Reference Include="WebGrease">
       <Private>True</Private>
       <HintPath>..\packages\WebGrease.1.6.0\lib\WebGrease.dll</HintPath>
@@ -121,8 +140,10 @@
     <Compile Include="Constants\DbConstants.cs" />
     <Compile Include="Constants\FileConstants.cs" />
     <Compile Include="Constants\GeneralConstants.cs" />
+    <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\SmsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
     <Compile Include="DAO\DAO.cs" />
     <Compile Include="DAO\TableFilesDAO.cs" />
@@ -130,34 +151,48 @@
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
     <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
+    <Compile Include="DAO\TableUserDevicesDAO.cs" />
+    <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Handlers\FileHandler.cs" />
     <Compile Include="Handlers\PlanHandler.cs" />
+    <Compile Include="Handlers\ReceiveSmsHandler.cs" />
     <Compile Include="Handlers\RoleHandler.cs" />
+    <Compile Include="Handlers\TablesHandler.cs" />
     <Compile Include="Handlers\UserHandler.cs" />
     <Compile Include="Handlers\UserManagementHandler.cs" />
     <Compile Include="Models\CreateModel.cs" />
     <Compile Include="Models\CreatePlan.cs" />
+    <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Models\HomeModel.cs" />
+    <Compile Include="Models\InsertRowCommand.cs" />
     <Compile Include="Models\LoginModel.cs" />
     <Compile Include="Models\MoveFileForm.cs" />
     <Compile Include="Models\Plan.cs" />
     <Compile Include="Models\PlansModel.cs" />
+    <Compile Include="Models\SchemaQueryCommand.cs" />
+    <Compile Include="Models\Sms.cs" />
+    <Compile Include="Models\SmsCommand.cs" />
+    <Compile Include="Models\UserTableSchemaRow.cs" />
     <Compile Include="Models\UploadedItem.cs" />
     <Compile Include="Models\UploadForm.cs" />
     <Compile Include="Models\UserDetailsForm.cs" />
     <Compile Include="Models\UserInfo.cs" />
     <Compile Include="Models\UserManagementModel.cs" />
+    <Compile Include="Models\UserTablesModel.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
     <Compile Include="Utilities\ImageUtilities.cs" />
     <Compile Include="Utilities\PlansGridBuilder.cs" />
+    <Compile Include="Utilities\SmsCommandParser.cs" />
+    <Compile Include="Utilities\TempDataStore.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
+    <Compile Include="Utilities\UserTableGridBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-datetimepicker-standalone.css" />
@@ -171,6 +206,7 @@
     <Content Include="Content\Css\common.css" />
     <Content Include="Content\Css\account_create.css" />
     <Content Include="Content\Css\home_plans.css" />
+    <Content Include="Content\Css\home_tables.css" />
     <Content Include="Content\Css\home_topics.css" />
     <Content Include="Content\Css\account_login.css" />
     <Content Include="Content\Css\users_detail.css" />
@@ -346,6 +382,7 @@
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\Js\home_tables.js" />
     <Content Include="Scripts\Js\home_topics.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.min.js" />
@@ -501,6 +538,10 @@
     <Content Include="Views\Users\Management.cshtml" />
     <Content Include="Views\Users\Detail.cshtml" />
     <Content Include="Views\Home\Plans.cshtml" />
+    <Content Include="Views\Sms\Index.cshtml" />
+    <Content Include="Views\Sms\Test.cshtml" />
+    <Content Include="Views\Home\Tables.cshtml" />
+    <Content Include="Views\Shared\_LayoutNavUserHamburger.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -1,0 +1,77 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Models;
+using FilesUploader.Utilities;
+
+namespace FilesUploader.Handlers
+{
+    /// <summary>
+    /// Handles incoming SMS from the user
+    /// </summary>
+    public class ReceiveSmsHandler
+    {
+        // reference to DAO
+        private TableLoginInfoDAO tableLoginInfoDAO;
+        private TableUserDevicesDAO tableUserDevicesDAO;
+        private UserTablesDAO userTablesDAO;
+
+        /// <summary>
+        /// Just a constructor
+        /// </summary>
+        /// <param name="tableUserInfoDAO"></param>
+        public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO)
+        {
+            this.tableLoginInfoDAO = tableLoginInfoDAO;
+            this.tableUserDevicesDAO = tableUserDevicesDAO;
+            this.userTablesDAO = userTablesDAO;
+        }
+
+        /// <summary>
+        /// Handles the incoming SMS
+        /// </summary>
+        /// <param name="from">mobile number which sent the SMS</param>
+        /// <param name="sms">content of the SMS</param>
+        /// <returns>response for this incoming SMS</returns>
+        public string HandleRequest(string from, string sms)
+        {
+            // placeholder for response
+            string response;
+
+            // STEP - 1 : Determine user of this number
+            long userId = tableUserDevicesDAO.Select(from);
+
+            // If we could find a user mapped to this number
+            if (userId != -1)
+            {
+                try
+                {
+                    // STEP - 2 : Parse a command
+                    SmsCommand command = SmsCommandParser.Parse(sms);
+
+                    // set user for it
+                    command.SetUser(tableLoginInfoDAO.GetUserName(userId));
+
+                    // STEP - 3 : and excute it
+                    response = command.Execute(userTablesDAO);
+                }
+                catch (Exception ex)
+                {
+                    // so set ex as it is as response
+                    response = ex.Message;
+                }
+            }
+            else
+            {
+                //  "Unauthorized: This number is not registered"
+                response = UIConstants.SMS_ERRORS[0];
+            }
+
+            // send what we want to respond
+            return response;
+        }
+    }
+}

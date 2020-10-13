@@ -120,45 +120,6 @@
 }
 
 /* --------------------------------------------------------------------- */
-/* ----------------- Functionality: Navigation Bar --------------------- */
-/* --------------------------------------------------------------------- */
-
-.navbar .user-name:hover,
-.navbar .user-name:focus {
-    box-shadow: 0 0 0 1px #FFF0F5;
-    opacity: 0.8;
-}
-
-.navbar .user-name {
-    border: 1px solid white;
-    border-radius: 5px;
-    padding: 0.25rem;
-    float: right;
-    opacity: 0.6;
-}
-
-.navbar .user-name span {
-   font-style: italic;
-}
-
-.navbar .user-name:hover,
-.navbar .user-name:focus {
-    background-color: #F0FFFF;
-    color: #343a40;
-    border: 1px solid #F0FFFF;
-}
-
-#user-menu .dropdown-item:hover {
-    background-color: ivory;
-}
-
-#user-menu .user-name {
-    display: none;
-    visibility: hidden;
-}
-
-
-/* --------------------------------------------------------------------- */
 /* ----------------- Functionality: Date Time Picker ------------------- */
 /* --------------------------------------------------------------------- */
 
@@ -207,44 +168,5 @@
     /* Align text of name column to letf */
     #plansTable tbody tr td:nth-child(2) {
             text-align: left;
-    }
-
-    /* --------------------------------------------------------------------- */
-    /* ----------------- Functionality: Navigation Bar --------------------- */
-    /* --------------------------------------------------------------------- */
-
-    .navbar .user-name {
-        border: 0px;
-        width: 9rem;
-        float: right;
-        font-size: 1.5rem;
-        padding: 0;
-    }
-
-        .navbar .user-name i {
-            margin-right: 0 !important;
-        }
-
-        .navbar .user-name span {
-            display: none;
-            visibility: hidden;
-        }
-
-        .navbar .user-name:hover,
-        .navbar .user-name:focus {
-            opacity: 0.8;
-            border: 0;
-            color: white;
-            background-color: transparent;
-            box-shadow: 0 0 0 1px transparent;
-        }
-
-    #user-menu .user-name {
-        background-color: white;
-        font-size: 0.9rem;
-        padding: 5px 20px;
-        text-align: right;
-        display: block;
-        visibility: visible;
     }
 }

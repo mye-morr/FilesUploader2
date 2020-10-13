@@ -1,0 +1,65 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using FilesUploader.Constants;
+using FilesUploader.DAO;
+
+namespace FilesUploader.Models
+{
+    public class SchemaQueryCommand : SmsCommand
+    {
+        // Regular expression for this command
+        public const string REGEX = @"([a-z]|[A-Z])+\s+[?]";
+
+        /// <summary>
+        /// Construtor
+        /// </summary>
+        /// <param name="tablename">table name whose schema is to be found</param>
+        public SchemaQueryCommand(string tablename) : base(TYPE_SCHEMA_QUERY)
+        {
+            this.tablename = tablename;
+        }
+
+        /// <summary>
+        /// Executes the command i.e. returns the colnames and datatypes
+        /// for the given table
+        /// </summary>
+        /// <param name="userTablesDAO">reference to DAO object</param>
+        /// <returns>schema of table</returns>
+        public override string Execute(UserTablesDAO userTablesDAO)
+        {
+            // placeholder for response
+            string response;
+
+            // Get schema for this table
+            List<string[]> schema = userTablesDAO.GetSchema(GetTablename());
+
+            // We we did not get a valid schema
+            if (schema == null || schema.Count == 0)
+            {
+                // then throw
+                throw new Exception(UIConstants.SMS_ERRORS[1]);
+            }
+
+            // assign response prefix
+            response = tablename + ": ";
+
+            // Go over each schema row, skip first column which is Id
+            for (int rowInx = 1; rowInx < schema.Count; rowInx++)
+            {
+                // Get schema row at this id
+                string[] schemaRow = schema[rowInx];
+
+                // and append schema information in response
+                response += schemaRow[UserTablesDAO.COL_SCHEMA_COL_NAME] + "(" + schemaRow[UserTablesDAO.COL_SCHEMA_DATA_TYPE] + "), ";
+            }
+
+            // Remove last comma
+            response = response.Trim().Trim(',');
+
+            // finally return what we found
+            return response;
+        }
+    }
+}

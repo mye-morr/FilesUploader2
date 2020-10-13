@@ -1,0 +1,32 @@
+﻿@model Twilio.AspNet.Common.SmsRequest
+@{
+    ViewBag.Title = "Test";
+}
+
+<div class="container justify-content-center mt-4">
+    <div class="row">
+        <div class="col-md-4 col mx-auto">
+            @using (Html.BeginForm("ReceiveSms", "Sms", FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                <div class="form-group w-100">
+                    <h3>Test Console</h3>
+                </div>
+                <div class="form-group w-100">
+                    <label class="control-label">Sender's Mobile</label>
+                    @Html.TextBoxFor(model => model.From, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "fromHelp", placeholder = "Enter sender's mobile number" })
+                    <small id="fromHelp" class="form-text text-muted">Mobile number from which sender will send message.</small>
+                </div>
+                <div class="form-group w-100">
+                    <label class="control-label">Message Body</label>
+                    @Html.TextBoxFor(model => model.Body, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "bodyHelp", placeholder = "Enter message to send" })
+                    <small id="bodyHelp" class="form-text text-muted">Message which is to be sent.</small>
+                </div>
+
+                <button type="submit" value="Send SMS" class="btn btn-primary w-100">
+                    Send SMS
+                </button>
+            }
+        </div>
+    </div>
+</div>
+

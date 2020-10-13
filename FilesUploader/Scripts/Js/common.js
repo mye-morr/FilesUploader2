@@ -53,6 +53,47 @@ $(function () {
         closeMenu("#topics-menu");      // invoked from Hamburger on Home/Index
         closeMenu("#user-menu");        // Invoked from User-name on Home/Index
     };
+
+    /* -----------------------------------------------------------------------------------
+     *                           Read URL Query Parameters
+     *-----------------------------------------------------------------------------------*/
+
+    // Get a value of single query parameter
+    window.getQueryParam = function (param) {
+
+        // value placeholder
+        var value = null;
+
+        // get all query params
+        var queryParams = getQueryParams();
+
+        // If we got something, get it
+        if (queryParams.length > 0) {
+            value = queryParams[param];
+        }
+
+        // return wht we got
+        return value;
+    };
+
+    // Reads query parameters from current URL
+    window.getQueryParams = function () {
+
+        var queryParams = [], hash;
+        // Get all the query params
+        var hashes = window.location.href.slice(window.location.href.indexOf('?') + 1).split('&');
+        for (var inx = 0; inx < hashes.length; inx++) {
+            // Split on equals
+            hash = hashes[inx].split('=');
+            // add to our list
+            queryParams.push(hash[0]);
+            // and assign value
+            queryParams[hash[0]] = hash[1];
+        }
+
+        // return what we built
+        return queryParams;
+    }
 });
 
 

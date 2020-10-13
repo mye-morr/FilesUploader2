@@ -1,0 +1,55 @@
+﻿@using FilesUploader.Controllers;
+@using FilesUploader.Constants;
+@using FilesUploader.Models;
+@{
+    ViewBag.Title = "Index";
+}
+
+<meta http-equiv="refresh" content="10" />
+
+<div class="container mt-4">
+
+    <div class="row">
+        <div class="col-8">
+            <h2>SMS Status Console</h2>
+        </div>
+        <div class="col-4 text-right">
+            @Html.ActionLink("Clear", "Clear", "Sms", null, new { @class = "btn btn-primary pr-5 pl-5" })
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col mt-4 w-100">
+            <table class="table table-bordered">
+                <thead class="bg-dark text-light font-weight-bold">
+                    <tr class="d-flex">
+                        <td class="col-3">Timestamp</td>
+                        <td class="col-2">From</td>
+                        <td class="col-3">Body</td>
+                        <td class="col-4">Reply</td>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (Sms sms in ViewBag.Smses)
+                    {
+                        <tr class="d-flex">
+                            <td class="col-3">@sms.Timestamp</td>
+                            <td class="col-2">@sms.From</td>
+                            <td class="col-3">@sms.Body</td>
+                            <td class="col-4">@sms.Reply</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col text-center">
+            <small>This page refreshes every 10 seconds. </small><br />
+            <p class="text-muted text-center"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved.</small></p>
+        </div>
+    </div>
+
+</div>

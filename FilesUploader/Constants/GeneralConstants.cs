@@ -20,6 +20,6 @@ namespace FilesUploader.Constants
 
         public const string DEFAULT_TOPIC = "Home";
 
-        public const string APP_VERSION = "1.5";
+        public const string APP_VERSION = "1.6";
     }
 }

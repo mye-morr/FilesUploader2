@@ -1,0 +1,41 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+
+namespace FilesUploader.DAO
+{
+    /// <summary>
+    /// Programmatic representation of the physical table
+    /// in database - TblUserDevices
+    /// </summary>
+    public class TableUserDevicesDAO : DAO
+    {
+        // Database Table column numbers
+        public const int TBL_COL_ID = 0;
+        public const int TBL_COL_USER_ID = 1;
+        public const int TBL_COL_MOBILE = 2;
+        public const int TBL_MAX_COLS = 3;
+
+        // table name in database
+        public const string TBL_NAME = "TblUserDevices";
+
+        /// <summary>
+        /// Gets username mapped to given mobile
+        /// </summary>
+        /// <param name="mobile">mobile number of the user whose userid is to be fetched</param>
+        /// <returns>userid of this user</returns>
+        public long Select(string mobile)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Mobile", mobile);
+
+            // Fetch row against current mobile number
+            List<string[]> allRows = Select("Select * from " + TBL_NAME + " where Mobile = @Mobile", sqlParams);
+
+            // and return first one else nothing (btw there would be just one row for a single mobile number)
+            return (allRows != null ? Int64.Parse(allRows[0][TBL_COL_USER_ID]) : -1);
+        }
+    }
+}

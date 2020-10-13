@@ -65,7 +65,7 @@ namespace FilesUploader.DAO
             sqlParams.Add("@UserId", userId);
 
             // Fetch rows against current user
-            List<string[]> allRows = Select("Select * from TblLoginInfo where UserId = @UserId", sqlParams);
+            List<string[]> allRows = Select("Select * from TblLoginInfo where Id = @UserId", sqlParams);
 
             // and return first one else nothing (btw there would be just onw row for a single user)
             return (allRows != null ? allRows[0] : null);
