@@ -22,5 +22,9 @@ namespace FilesUploader.Models
         [Display(Name = "Re-enter Password")]
         [Required(ErrorMessage = "Please re-enter the pasword")]
         public string PasswordRepeat { get; set; }
+
+        [Display(Name = "Mobile")]
+        [Required(ErrorMessage = "Please provide your mobile number")]
+        public string Mobile { get; set; }
     }
 }

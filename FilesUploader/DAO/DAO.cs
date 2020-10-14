@@ -111,7 +111,7 @@ namespace FilesUploader.DAO
                         }
                         else // every other type is a string for us
                         {
-                            aRow[colInx] = reader.GetString(colInx);
+                            aRow[colInx] = reader.GetSqlValue(colInx).ToString();
                         }
                     }
 

@@ -6,6 +6,8 @@
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/account_create.css?version=1" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/account_create.js"></script>
 
 <nav class="navbar navbar-dark bg-dark justify-content-center height-3p5rem">
     <img src="~/Content/Icons/flaticon-freepik-cloud-computing.png" width="30" height="30"
@@ -13,8 +15,8 @@
     <span class="navbar-brand mb-0 h1">Welcome to Files Uploader</span>
 </nav>
 
-<div class="create-container">
-    <div class="window shadow">
+<div class="create-container mb-2">
+    <div class="window shadow mb-5">
         <div class="row text-center justify-content-center mb-1 mt-1">
             <h2>Create Account</h2>
         </div>
@@ -43,6 +45,12 @@
                 @Html.PasswordFor(model => model.PasswordRepeat, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Re-enter password" })
                 <small class="form-text text-muted">Provide the password again to ensure that you remember it.</small>
                 @Html.ValidationMessageFor(model => model.PasswordRepeat, "", new { @class = "text-danger" })
+            </div>
+            <div class="form-group">
+                @Html.LabelFor(model => model.Mobile, new { @class = "control-label" })
+                @Html.TextBoxFor(model => model.Mobile, htmlAttributes: new { @type = "text", @class = "form-control mobile-mask", placeholder = "Enter mobile number" })
+                <small class="form-text text-muted">You can use this mobile to interact with the application.</small>
+                @Html.ValidationMessageFor(model => model.Mobile, "", new { @class = "text-danger" })
             </div>
             <button type="submit" class="btn btn-primary w-100 mt-2">Create Account</button>
         }

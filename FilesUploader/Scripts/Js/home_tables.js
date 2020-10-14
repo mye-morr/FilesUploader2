@@ -143,7 +143,8 @@ $(document).ready(function () {
             "</div>" + 
             "<div class=\"col-5\">" + 
                 "<input class=\"form-control\" data-val=\"true\" id=\""+ id +"__DataType\" name=\"["+ id +"].DataType\" placeholder=\"Data type\" type=\"text\" value=\"\">" + 
-                "<span class=\"text-danger column-error-field field-validation-error\" data-valmsg-for=\"["+ id +"].DataType\">" + 
+                "<small class=\"form-text text-muted\">like varchar(100), decimal(5,2)</small>" + 
+                "<span class=\"text-danger column-error-field field-validation-error\" data-valmsg-for=\"[" + id + "].DataType\">" + 
                 "</span>" + 
             "</div>" + 
             "<div class=\"col-1 text-right align-baseline\" title=\"Remove column\">" + 

@@ -382,6 +382,7 @@
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\Js\account_create.js" />
     <Content Include="Scripts\Js\home_tables.js" />
     <Content Include="Scripts\Js\home_topics.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.js" />

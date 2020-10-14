@@ -14,15 +14,17 @@ namespace FilesUploader.Handlers
         // Reference to the DAOs
         private TableLoginInfoDAO tableLoginInfoDAO;
         private TableRoleInfoDAO roleInfoDAO;
+        private TableUserDevicesDAO tableUserDevicesDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
-        public UserHandler(TableLoginInfoDAO tableLoginInfoDAO, TableRoleInfoDAO roleInfoDAO)
+        public UserHandler(TableLoginInfoDAO tableLoginInfoDAO, TableRoleInfoDAO roleInfoDAO, TableUserDevicesDAO tableUserDevicesDAO)
         {
             // instantiate the DAOs
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.roleInfoDAO = roleInfoDAO;
+            this.tableUserDevicesDAO = tableUserDevicesDAO;
         }
 
         /// <summary>
@@ -32,12 +34,13 @@ namespace FilesUploader.Handlers
         /// <param name="username">username to be stored</param>
         /// <param name="password">password to be hashed</param>
         /// <param name="role">role to be given to user, default is 'User' tole</param>
-        public void CreateAccount(string username, string password, 
+        public void CreateAccount(string username, string password, string mobile,
                                     string role = TableRoleInfoDAO.ROLE_USER) 
         {
             // if we have some username / password provided
             if (!string.IsNullOrWhiteSpace(username) &&
-                !string.IsNullOrWhiteSpace(password))
+                !string.IsNullOrWhiteSpace(password) &&
+                !string.IsNullOrWhiteSpace(mobile))
             {
                 // then create a salt for the user
                 string salt = Guid.NewGuid().ToString();
@@ -48,8 +51,14 @@ namespace FilesUploader.Handlers
                 // and insert the data in the login info table
                 tableLoginInfoDAO.InsertRow(username, salt, computedHash);
 
+                // get id of the user we just created
+                long userId = tableLoginInfoDAO.GetUserId(username);
+
                 // and also insert the data in the role
-                roleInfoDAO.InsertRow(tableLoginInfoDAO.GetUserId(username), role);
+                roleInfoDAO.InsertRow(userId, role);
+
+                // and insert data into the user devices
+                tableUserDevicesDAO.Insert(userId, mobile);
             }
         }
 

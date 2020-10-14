@@ -9,7 +9,7 @@
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/home_tables.css?version=7" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_tables.js?version=9"></script>
+<script type="module" src="~/Scripts/Js/home_tables.js?version=10"></script>
 
 <!-- Error Message -->
 
@@ -85,6 +85,7 @@
                                                     </div>
                                                     <div class="col-5">
                                                         <input class="form-control input-tt" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaRow.DataType">
+                                                        <small class="form-text text-muted">like varchar(100), decimal(5,2)</small>
                                                         <span class="text-danger column-error-field field-validation-error" data-valmsg-for="[@(inx)].DataType">
                                                         </span>
                                                     </div>

@@ -37,5 +37,21 @@ namespace FilesUploader.DAO
             // and return first one else nothing (btw there would be just one row for a single mobile number)
             return (allRows != null ? Int64.Parse(allRows[0][TBL_COL_USER_ID]) : -1);
         }
+
+        /// <summary>
+        /// Inserts a mobile number against given userId
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <param name="mobile">mobile number to be registered</param>
+        public void Insert(long userId, string mobile)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+            sqlParams.Add("@Mobile", mobile);
+
+            // invoke via base
+            InsertUpdateRow("INSERT INTO " + TBL_NAME + " (UserId, Mobile) VALUES(@UserId, @Mobile)", sqlParams);
+        }
     }
 }

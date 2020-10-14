@@ -13,7 +13,8 @@ namespace FilesUploader.Models
         public string[] values;
 
         // Regular expression for this command
-        public const string REGEX = @"[#]([a-z]|[A-Z])+\s+([A-Za-z0-9+-]+\s)+";
+        //public const string REGEX = @"[#]([a-z]|[A-Z])+\s+([A-Za-z0-9+-,;]+\s)+";
+        public const string REGEX = @"#{1}([A-za-z])+\s+(([A-zA-z0-9,\s*])+([;])*)+";
 
         /// <summary>
         /// Construtor

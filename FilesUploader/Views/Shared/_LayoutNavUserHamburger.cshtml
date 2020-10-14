@@ -1,4 +1,6 @@
-﻿@using FilesUploader.Constants; 
+﻿@using FilesUploader.Constants;
+@using FilesUploader.DAO; 
+@using FilesUploader.Utilities;
 <!DOCTYPE html>
 <html>
 <head>
@@ -136,7 +138,17 @@
             <small>Signed in as</small><br />
             <strong>@User.Identity.Name</strong>
         </div>
-        <a class="dropdown-item link-simple pl-3" id="user-menu-settings"><i class="fa fa-gear margin-right-10 c-green"></i>Settings</a>
+        <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+            <i class="fa fa-gear margin-right-10 c-green"></i>
+            @if (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
+            {
+                @Html.ActionLink("Settings", "Management", "Users")
+            }
+            else
+            {
+                <span>Settings</span>
+            }
+        </div>
         <div class="dropdown-divider"></div>
         <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
             <i class="fa fa-sign-out margin-right-10 c-red"></i>

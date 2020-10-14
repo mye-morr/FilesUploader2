@@ -33,6 +33,7 @@ namespace FilesUploader.Controllers
         // Reference to the DAOs
         private TableLoginInfoDAO tableLoginInfoDAO;
         private TableRoleInfoDAO roleInfoDAO;
+        private TableUserDevicesDAO tableUserDevicesDAO;
 
         /// <summary>
         /// Just a constructor
@@ -42,8 +43,10 @@ namespace FilesUploader.Controllers
             // instantiate the DAOs
             tableLoginInfoDAO = new TableLoginInfoDAO();
             roleInfoDAO = new TableRoleInfoDAO();
+            tableUserDevicesDAO = new TableUserDevicesDAO();
+
             // and the handlers
-            userHandler = new UserHandler(tableLoginInfoDAO, roleInfoDAO);
+            userHandler = new UserHandler(tableLoginInfoDAO, roleInfoDAO, tableUserDevicesDAO);
             roleHandler = new RoleHandler(tableLoginInfoDAO, roleInfoDAO);
         }
 
@@ -98,8 +101,8 @@ namespace FilesUploader.Controllers
                         // redirect based on user role
                         switch(GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]))
                         {
-                            case TableRoleInfoDAO.ROLE_ADMIN    : // redirect to admin management page
-                                                                  return RedirectToAction("Management", "Users");
+                            // Redirect all users to same page
+                            case TableRoleInfoDAO.ROLE_ADMIN    : 
                             case TableRoleInfoDAO.ROLE_SUPERUSER: 
                             case TableRoleInfoDAO.ROLE_USER     : // redirect to the application page
                                                                    return RedirectToAction("Topics", "Home");
@@ -160,7 +163,8 @@ namespace FilesUploader.Controllers
                 // If we got some data in fields
                 if (!string.IsNullOrWhiteSpace(createModel.Username) &&
                     !string.IsNullOrWhiteSpace(createModel.Password) &&
-                    !string.IsNullOrWhiteSpace(createModel.PasswordRepeat))
+                    !string.IsNullOrWhiteSpace(createModel.PasswordRepeat) &&
+                    !string.IsNullOrWhiteSpace(createModel.Mobile))
                 {
                     // Check if the two passwords match
                     if (createModel.Password.Equals(createModel.PasswordRepeat))
@@ -169,7 +173,7 @@ namespace FilesUploader.Controllers
                         if(!userHandler.UserExists(createModel.Username))
                         {
                             // since they do, so create user account
-                            userHandler.CreateAccount(createModel.Username, createModel.Password);
+                            userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile);
 
                             // Since account is created send user to login screen
                             return View("Login");
