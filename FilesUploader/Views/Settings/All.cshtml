@@ -1,0 +1,340 @@
+﻿@model FilesUploader.Models.SettingsModel
+@using FilesUploader.Models;
+@using FilesUploader.Constants;
+@{
+    ViewBag.Title = "Settings";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/settings_all.css?version=5" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/settings_all.js?version=4"></script>
+
+@if (ViewBag.Message != null)
+{
+    <div id="alerts" class="text-center p-1 alert" style="background-color: antiquewhite;">
+        <div>
+            @ViewBag.Message
+        </div>
+    </div>
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger alert-dismissible text-center">
+        <i class="fa fa-times-circle c-red margin-right-10"></i>
+        @ViewBag.Error
+    </div>
+}
+
+<div class="container mt-5">
+
+    <!-- Bank Accounts -->
+    <div class="row settings-row pt-4 pb-4 mt-4">
+        <div class="col-md-3 col-12 pt-md-2 pl-md-4 pt-2 settings-name">
+            <h4 style="line-height: 2rem">
+                <span>Bank</span>
+                <span>Account@(Model.BankAccounts.Count > 1 ? "s" : "")</span>
+            </h4>
+        </div>
+        <div class="col-md-7 col align-items-center">
+            @if (Model.BankAccounts != null && Model.BankAccounts.Count > 0)
+            {
+                foreach (BankAccount bankAccount in Model.BankAccounts)
+                {
+                    <div class="row mt-2 mb-2 mx-auto bankAccountDetails">
+                        <div class="inner">
+                            <table class="border-0 w-100">
+                                <tr>
+                                    <td rowspan="2" class="bank-icon">
+                                        <img src="~/Content/Icons/bank.svg" />
+                                    </td>
+                                    <td class="pr-2 bank-name">@bankAccount.BankName</td>
+                                    <td>••••<span class="bank-acc-last4">@bankAccount.BankAccountLast4</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted" colspan="2">
+                                        <span class="bank-account-name">@bankAccount.BankAccountName</span>
+                                        <span class="crumb @(GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus) ? "bc-red" : "bc-dgreen")">
+                                            <small class="bank-status text-capitalize">@bankAccount.BankVerificationStatus</small>
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="text" class="bank-account-token d-none" value="@bankAccount.BankAccountToken" />
+                                    </td>
+                                </tr>
+                                @if (GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus))
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-right">
+                                            <a class="link-underline verify-now-link" data-toggle="modal" data-target="#verifyBankAccountModal"
+                                               data-bank-token="@bankAccount.BankAccountToken">
+                                                <small>
+                                                    <strong>
+                                                        Verify Now
+                                                    </strong>
+                                                </small>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </table>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="row form-items mx-auto">
+                    <div class="form-group w-100 mb-0">
+                        <span>
+                            You currently do not have any bank account registered with us.
+                        </span>
+                        <p class="text-muted small mt-1 mb-2">
+                            Bank account can be used to pay for certain features across the application. It is easy and convenient.
+                        </p>
+                        <p class="information-lock mb-0">We do not store your bank account details or charge your account without your approval.</p>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-2 col-12 pt-md-2 pr-md-4 action-button-div">
+            <button class="btn btn-primary btn-sm action-button"
+                    id="btnAddBankAccount" data-toggle="modal" data-target="#addNewBankAccModal">
+                Add Bank Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Communication -->
+    @using (Html.BeginForm("UpdateMobile", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+    {
+        <div class="row settings-row pt-4 pb-4 mt-4">
+            <div class="col-md-3 col-12 pt-md-2 pl-md-4 settings-name">
+                <h4>
+                    <span>Communication</span>
+                </h4>
+            </div>
+            <div class="col-md-7 col-12 align-items-center">
+                <div class="row mt-2 mb-2 form-items mx-auto">
+                    <div class="form-group w-100">
+                        @Html.LabelFor(model => model.MobileNumber, new { @class = "control-label" })
+                        @Html.TextBoxFor(model => model.MobileNumber, htmlAttributes: new { @type = "text", @class = "form-control mobile-mask", placeholder = "Enter your name" })
+                        <small class="form-text text-muted">This is used for interacting with application. <a class="link-simple text-muted" data-toggle="modal" data-target="#smsCommandsModal">Click here to know how ?</a> </small>
+                        @Html.ValidationMessageFor(model => model.MobileNumber, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col pt-md-2 pr-md-4 action-button-div">
+                <button type="submit" class="btn btn-primary btn-sm pr-5 pl-5 action-button">Update</button>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Verify Bank Account Modal -->
+@using (Html.BeginForm("VerifyBankAccount", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+{
+    <div class="modal fade" id="verifyBankAccountModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Verify Bank Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- Bank Account information -->
+                    <div class="row">
+                        <div class="col">
+                            <div class="row mt-2 mb-2 mx-auto bankAccountDetails mb-4">
+                                <div class="inner ml-2 mr-2">
+                                    <table class="border-0 w-100">
+                                        <tr>
+                                            <td rowspan="2" class="bank-icon">
+                                                <img src="~/Content/Icons/bank.svg" />
+                                            </td>
+                                            <td class="pr-2 bank-name">STRIPE TEST BANK</td>
+                                            <td>••••<span class="bank-acc-last4">5682</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted" colspan="2">
+                                                <span class="bank-account-name">Albert Pinto</span>
+                                                <span class="crumb @(GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals("New") ? "bc-red" : "bc-dgreen")">
+                                                    <small class="bank-status">New</small>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Microdeposits -->
+                    <div class="row">
+                        <div class="col pl-4 pr-4">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VerifyBankAccountForm.Microdeposit1, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.VerifyBankAccountForm.Microdeposit1, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter amount in dollars" })
+                                <small class="form-text text-muted">The amount recieved from us in first transaction, e.g. 0.32</small>
+                                @Html.ValidationMessageFor(model => model.VerifyBankAccountForm.Microdeposit1, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.VerifyBankAccountForm.Microdeposit2, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.VerifyBankAccountForm.Microdeposit2, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter amount in dollars" })
+                                <small class="form-text text-muted">The amount recieved from us in first transaction, e.g. 0.21</small>
+                                @Html.ValidationMessageFor(model => model.VerifyBankAccountForm.Microdeposit2, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group d-none">
+                                @Html.TextBoxFor(model => model.VerifyBankAccountForm.BankAccount.BankAccountToken, htmlAttributes: new { @type = "text", @class = "form-control d-none bank-account-token" })
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-close margin-right-10"></i>
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-shield margin-right-10"></i>
+                        Verify
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<!-- Add New Bank Account Modal -->
+@using (Html.BeginForm("AddBankAccount", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+{
+    <div class="modal fade" id="addNewBankAccModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Bank Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BankAccountForm.AccountType, new { @class = "control-label" })
+                                @Html.DropDownListFor(model => model.BankAccountForm.AccountType, new SelectList(Enum.GetValues(typeof(BankAccountType))), "Select Account Type", new { @class = "form-control" })
+                                <small class="form-text text-muted">Type of bank account.</small>
+                                @Html.ValidationMessageFor(model => model.BankAccountForm.AccountType, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BankAccountForm.BankAccountName, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.BankAccountForm.BankAccountName, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter name" })
+                                <small class="form-text text-muted">Name of the account as per bank records.</small>
+                                @Html.ValidationMessageFor(model => model.BankAccountForm.BankAccountName, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BankAccountForm.BankAccountNumber, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.BankAccountForm.BankAccountNumber, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter account number" })
+                                <small class="form-text text-muted">The principal identifier for a bank account.</small>
+                                @Html.ValidationMessageFor(model => model.BankAccountForm.BankAccountNumber, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group">
+                                @Html.LabelFor(model => model.BankAccountForm.BankRoutingNumber, new { @class = "control-label" })
+                                @Html.TextBoxFor(model => model.BankAccountForm.BankRoutingNumber, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter routing number" })
+                                <small class="form-text text-muted">Nine digits routing transit number for the account.</small>
+                                @Html.ValidationMessageFor(model => model.BankAccountForm.BankRoutingNumber, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group mb-0">
+                                <p class="information-lock mb-0">We do not store your bank account details or charge your account without your approval.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fa fa-close margin-right-10"></i>
+                        Close
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-plus margin-right-10"></i>
+                        Add Account
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+<!-- Sms commands Modal -->
+<div class="modal fade" id="smsCommandsModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Sms Commands</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12 w-50 text-justify">
+                        @if (string.IsNullOrEmpty(Model.MobileNumber))
+                        {
+                            <span>With your registered mobile number you can send a message</span>
+                        }
+                        else
+                        {
+                            <span>Send a message from </span><code>@Model.MobileNumber</code>
+                        }
+                        to the application on <code>+1 (919) 372 3645</code> to perform certain
+                        actions. The supported actions are as under:
+                    </div>
+                    <div class="col-12 w-50">
+                        <p class="mt-2 font-weight-bold">Request schema information for a particular table:</p>
+                        <div class="alert-info pt-2 pb-2 pl-2 mb-2">
+                            <span>#[table name] ?</span>
+                        </div>
+                        <p>For example:</p>
+                        <div class="alert-info pt-2 pb-2 pl-2 mb-2">
+                            @if (ViewBag.Tables != null && ViewBag.Tables.Length > 0)
+                            {
+                                <span>#@ViewBag.Tables[0] ?</span>
+                            }
+                            else
+                            {
+                                <span>#foo ?</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-12 w-50">
+                        <p class="font-weight-bold">Insert a row into a particular table:</p>
+                        <div class="alert-info pt-2 pb-2 pl-2 mb-2">
+                            <span>#[table name] column value 1; column value 2; column value n</span>
+                        </div>
+                        <p>For example:</p>
+                        <div class="alert-info pt-2 pb-2 pl-2">
+                            @if (ViewBag.Tables != null && ViewBag.Tables.Length > 0)
+                            {
+                                <span>#@ViewBag.Tables[0] inserting value with spaces; value in next column</span>
+                            }
+                            else
+                            {
+                                <span>#foo value for column; inserting value with spaces; value in next column</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

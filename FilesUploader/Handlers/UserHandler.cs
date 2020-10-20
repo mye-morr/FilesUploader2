@@ -34,9 +34,13 @@ namespace FilesUploader.Handlers
         /// <param name="username">username to be stored</param>
         /// <param name="password">password to be hashed</param>
         /// <param name="role">role to be given to user, default is 'User' tole</param>
-        public void CreateAccount(string username, string password, string mobile,
+        /// <returns>id of created user</returns>
+        public long CreateAccount(string username, string password, string mobile,
                                     string role = TableRoleInfoDAO.ROLE_USER) 
         {
+            // userId placeholder
+            long userId = 0;
+
             // if we have some username / password provided
             if (!string.IsNullOrWhiteSpace(username) &&
                 !string.IsNullOrWhiteSpace(password) &&
@@ -52,7 +56,7 @@ namespace FilesUploader.Handlers
                 tableLoginInfoDAO.InsertRow(username, salt, computedHash);
 
                 // get id of the user we just created
-                long userId = tableLoginInfoDAO.GetUserId(username);
+                userId = tableLoginInfoDAO.GetUserId(username);
 
                 // and also insert the data in the role
                 roleInfoDAO.InsertRow(userId, role);
@@ -60,6 +64,9 @@ namespace FilesUploader.Handlers
                 // and insert data into the user devices
                 tableUserDevicesDAO.Insert(userId, mobile);
             }
+
+            // return what we got
+            return userId;
         }
 
         /// <summary>

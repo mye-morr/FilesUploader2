@@ -1,0 +1,158 @@
+﻿/************************************************************************
+
+                           S T Y L E    S H E E T 
+
+                                 F O R   
+                
+                             SETTINGS/ALL 
+
+*************************************************************************/
+
+/* --------------------------------------------------------------------- */
+/* ---------------------------- Settings Row --------------------------- */
+/* --------------------------------------------------------------------- */
+
+.settings-row {
+    border-top: 3.5px solid gray;
+    box-shadow: 0 3px 3px rgba(0,0,0,0.2);
+}
+
+.settings-name {
+    border-right: 1.5px solid lightgray;
+}
+
+.settings-name span {
+    display: block;
+}
+
+.action-button-div {
+    text-align: right;
+}
+
+.form-items {
+    width: 50%;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------------- Bank Account Box -------------------------- */
+/* --------------------------------------------------------------------- */
+
+.bankAccountDetails {
+    font-size: 0.9rem;
+    width: 50%
+}
+
+.bankAccountDetails > div.inner {
+    border: 0.09rem solid gray;
+    border-width: thin;
+    padding: 0.3rem 1rem;
+    border-radius: 5px;
+    background-color: #faf8ff;
+    width: 100%
+}
+
+#verifyBankAccountModal .bankAccountDetails {
+    width: 100%
+}
+
+.bank-icon {
+    padding: 0.5rem 0.5rem;
+    padding-right: 1rem;
+}
+
+.bank-icon > img {
+    width: 40px;
+    height: 40px;
+}
+
+.crumb {
+    color: white;
+    padding: 0.1rem 1rem 0.1rem 1rem;
+    margin-left: 1rem;
+    font-size: 0.7rem;
+    border-radius: 0.3rem;
+}
+
+.bc-red {
+    background-color: red;
+}
+
+.bc-dgreen {
+    background-color: darkgreen;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------------- Add Bank Account -------------------------- */
+/* --------------------------------------------------------------------- */
+
+.information-lock {
+    position: relative;
+    padding-left: 2rem;
+    font-size: 0.7rem;
+}
+
+.information-lock:before {
+    position: absolute;
+    font-family: FontAwesome;
+    content: '\f023';
+    top: 0;
+    left: 0.5rem;
+    height: 50px;
+    width: 50px;
+    color: black;
+    font-size: 0.9rem;
+    /*font-size: 1.3rem;*/
+}
+
+/************************************************************************
+
+                           S T Y L E    S H E E T 
+
+                     F O R   M O B I L E   D E V I C E S
+
+*************************************************************************/
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+
+    /* --------------------------------------------------------------------- */
+    /* ---------------------------- Settings Row --------------------------- */
+    /* --------------------------------------------------------------------- */
+
+    .action-button-div {
+        margin-top: 2rem;
+        text-align: center;
+    }
+
+    .action-button {
+        width: 80%;
+        height: 3rem;
+        font-size: 1rem;
+    }
+
+    .settings-name {
+        border-right: 0;
+        margin-bottom: 1rem;
+        text-align: center;
+    }
+
+        .settings-name span {
+            display: inline;
+            line-height: 1rem;
+        }
+
+    /* --------------------------------------------------------------------- */
+    /* ------------------------- Bank Account Box -------------------------- */
+    /* --------------------------------------------------------------------- */
+
+    .bankAccountDetails {
+        width: 80%
+    }
+
+    #verifyBankAccountModal .bankAccountDetails {
+        width: 100%
+    }
+
+    .form-items {
+        width: 80%;
+    }
+    
+}

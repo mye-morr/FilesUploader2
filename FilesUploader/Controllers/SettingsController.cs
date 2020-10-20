@@ -1,0 +1,240 @@
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Handlers;
+using FilesUploader.Models;
+using FilesUploader.Utilities;
+using Stripe;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+
+namespace FilesUploader.Controllers
+{
+    /// <summary>
+    /// Controller to render and handle user settings page(s)
+    /// </summary>
+    [Authorize(Roles = TableRoleInfoDAO.ROLE_USER_SUPERUSER_ADMIN)]
+    public class SettingsController : Controller
+    {
+        // Reference to the DAOs
+        private TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+        private TableUserDevicesDAO tableUserDevicesDAO;
+        private TableFilesDAO tableFilesDAO = null;
+        private TablePlansDAO tablePlansDAO = null;
+        private UserTablesDAO userTablesDAO = null;
+
+        // Builder for bank accounts
+        private BankAccountsGridBuilder bankAccountsGridBuilder;
+
+        // Handler for bank verification
+        private BankHandler bankHandler;
+
+        // handling Stripe customer APIs
+        private CustomerHandler customerHandler = null;
+
+        // Reference to stripe client
+        private StripeClient stripeClient;
+
+        //Constructor
+        public SettingsController()
+        {
+            // Instantiate stripe client
+            stripeClient = new StripeClient(GeneralConstants.STRIPE_SECRET_KEY);
+
+            // instantiate DAOs
+            tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
+            tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
+            tableUserDevicesDAO = new TableUserDevicesDAO();
+            tableFilesDAO = new TableFilesDAO();
+            tablePlansDAO = new TablePlansDAO();
+            userTablesDAO = new UserTablesDAO();
+
+            // instantiate builder
+            bankAccountsGridBuilder = new BankAccountsGridBuilder(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
+
+            // instantiate handlers
+            bankHandler = new BankHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
+            customerHandler = new CustomerHandler(tableUserBankAccountsDAO);
+        }
+
+        /// <summary>
+        /// Renders All Settings View
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult All(string msg, bool isError = false)
+        {
+            // Add incoming msg to Viewbag
+            if (isError)
+                ViewBag.Error = msg;
+            else
+                ViewBag.Message = msg;
+
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // Populate view bag for menu items
+                PopulateViewBag("Settings");
+
+                // ger current user's id
+                long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+
+                SettingsModel settingsModel = new SettingsModel()
+                {
+                    // Get all bank accounts for this user
+                    BankAccounts = bankAccountsGridBuilder.RetrieveData(userId),
+                    MobileNumber = tableUserDevicesDAO.Select(userId)
+                };
+
+                //  and pass to model view
+                return View("All", settingsModel);
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Updates mobile number of user
+        /// </summary>
+        /// <param name="mobile">mobile number to be updated</param>
+        /// <returns></returns>
+        public ActionResult UpdateMobile(string mobileNumber)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                try
+                {
+                    tableUserDevicesDAO.Update(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), mobileNumber);
+                }
+                catch(Exception e)
+                {
+                    return All(e.Message, true);
+                }
+
+                //  and invoke all settings view
+                return All("Mobile number updated successfully");
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Verifies given bank account
+        /// Verify Bank account has following parameters
+        /// </summary>
+        /// <param name="bankToken">baken token of accoutn to be verified</param>
+        /// <param name="microdeposit1">value of micrdeposit 1</param>
+        /// <param name="microdeposit2">value of micrdeposit 2</param>
+        /// <returns></returns>
+        public ActionResult VerifyBankAccount(VerifyBankAccountForm verifyBankAccountForm)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // and model state is valid
+                if(ModelState.IsValid)
+                {
+                    try
+                    {
+                        // verify via handler
+                        bankHandler.VerifyAccount(stripeClient,
+                                              Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                                              verifyBankAccountForm.BankAccount.BankAccountToken,
+                                              verifyBankAccountForm.Microdeposit1,
+                                              verifyBankAccountForm.Microdeposit2);
+
+                        return All("Account verified successfully");
+                    }
+                    catch (Exception e)
+                    {
+                        return All(e.Message, true);
+                    }
+                }
+
+                // Modal has error
+                return View();
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Adds a new bank account for user
+        /// </summary>
+        /// <param name="bankAccountForm">various fields filled by user</param>
+        /// <returns></returns>
+        public ActionResult AddBankAccount(BankAccountForm bankAccountForm)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // and model state is valid
+                if (ModelState.IsValid)
+                {
+                    try
+                    {
+                        // get userid from session
+                        long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+
+                        // let us inform Stripe to create a bank account
+                        string bankIntermittentToken = bankHandler.CreateAccount(stripeClient,
+                                                                                 bankAccountForm.BankAccountNumber,
+                                                                                 bankAccountForm.BankRoutingNumber,
+                                                                                 bankAccountForm.BankAccountName,
+                                                                                 bankAccountForm.AccountType);
+
+                        // Check if we have stripe customer id for this user already in database
+                        string stripeCustomerId = tableUserBankAccountsDAO.GetStripeCustomerId(userId);
+
+                        // and if we dont have
+                        if (string.IsNullOrEmpty(stripeCustomerId))
+                        {
+                            // then let us proceed to create a Stripe Customer account
+                            // for this user, which is needed for Bank account 
+                            // attachment
+                            stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+
+                        }
+                        // Now that a bank accout has been created, attach it to the customer
+                        bankHandler.AttachAccount(stripeClient, userId, stripeCustomerId, bankIntermittentToken);
+
+                        //  and invoke all settings view
+                        return All("Bank account added successfully.");
+
+                    }
+                    catch (Exception ex)
+                    {
+                        // modal has error
+                        return All(ex.Message, true);
+                    }
+                }
+
+                return View();
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Populates items in ViewBag which are common for many views
+        /// </summary>
+        private void PopulateViewBag(string type)
+        {
+            // Set type for this page
+            ViewBag.PageType = type;
+
+            // All topics for a user
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+
+            // Set table in viewbag for display in menu
+            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+        }
+    }
+}

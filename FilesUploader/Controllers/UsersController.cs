@@ -1,4 +1,5 @@
-﻿using FilesUploader.DAO;
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using FilesUploader.Handlers;
 using FilesUploader.Models;
 using FilesUploader.Utilities;
@@ -25,6 +26,7 @@ namespace FilesUploader.Controllers
         TableRoleInfoDAO tableRoleInfoDAO = null;
         TableOverseesInfoDAO tableOverseesInfoDAO = null;
         TableFilesDAO tableFilesDAO = null;
+        UserTablesDAO userTablesDAO = null;
 
         // Refernce to our Grid Builder
         UsersGridBuilder usersGridBuilder = null;
@@ -39,6 +41,7 @@ namespace FilesUploader.Controllers
             tableRoleInfoDAO        = new TableRoleInfoDAO();
             tableOverseesInfoDAO    = new TableOverseesInfoDAO();
             tableFilesDAO           = new TableFilesDAO();
+            userTablesDAO           = new UserTablesDAO();
 
             // Instantiate our handler
             this.userManagementHandler = new UserManagementHandler(tableLoginInfoDAO, tableRoleInfoDAO, tableOverseesInfoDAO, tableFilesDAO);
@@ -53,6 +56,9 @@ namespace FilesUploader.Controllers
         /// <returns></returns>
         public ActionResult Management()
         {
+            // Populate the view bag for menu items
+            PopulateViewBag("management");
+
             // Model for this controller
             UserManagementModel userManagementModel = new UserManagementModel();
             
@@ -69,6 +75,9 @@ namespace FilesUploader.Controllers
         /// <returns></returns>
         public ActionResult Detail(string username)
         {
+            // Populate the view bag for menu items
+            PopulateViewBag("management");
+
             // if username came as a param
             if (!string.IsNullOrEmpty(username))
             {
@@ -85,6 +94,21 @@ namespace FilesUploader.Controllers
 
             // return view without model
             return View();
+        }
+
+        /// <summary>
+        /// Populates items in ViewBag which are common for many views
+        /// </summary>
+        private void PopulateViewBag(string type)
+        {
+            // Set type for this page
+            ViewBag.PageType = type;
+
+            // All topics for a user
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+
+            // Set table in viewbag for display in menu
+            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
         }
     }
 }

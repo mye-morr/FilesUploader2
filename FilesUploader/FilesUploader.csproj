@@ -14,7 +14,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>FilesUploader</RootNamespace>
     <AssemblyName>FilesUploader</AssemblyName>
-    <TargetFrameworkVersion>v4.5.1</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <MvcBuildViews>false</MvcBuildViews>
     <UseIISExpress>true</UseIISExpress>
     <Use64BitIISExpress />
@@ -47,12 +47,18 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.1.1.0\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="Microsoft.IdentityModel.Logging, Version=1.1.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Logging.1.1.2\lib\net451\Microsoft.IdentityModel.Logging.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.IdentityModel.Tokens, Version=5.1.2.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.IdentityModel.Tokens.5.1.2\lib\net451\Microsoft.IdentityModel.Tokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Stripe.net, Version=39.16.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Stripe.net.39.16.0\lib\net461\Stripe.net.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -64,13 +70,22 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <Reference Include="System.Net" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.2\lib\netstandard2.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.2\lib\netstandard2.0\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity" />
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
-    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Web.Routing" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
@@ -143,6 +158,7 @@
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\SettingsController.cs" />
     <Compile Include="Controllers\SmsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
     <Compile Include="DAO\DAO.cs" />
@@ -151,18 +167,26 @@
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
     <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
+    <Compile Include="DAO\TableUserBankAccountsDAO.cs" />
+    <Compile Include="DAO\TableUserBankAccountsDetailDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
     <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Handlers\BankHandler.cs" />
+    <Compile Include="Handlers\CustomerHandler.cs" />
     <Compile Include="Handlers\FileHandler.cs" />
+    <Compile Include="Handlers\PaymentHandler.cs" />
     <Compile Include="Handlers\PlanHandler.cs" />
     <Compile Include="Handlers\ReceiveSmsHandler.cs" />
     <Compile Include="Handlers\RoleHandler.cs" />
     <Compile Include="Handlers\TablesHandler.cs" />
     <Compile Include="Handlers\UserHandler.cs" />
     <Compile Include="Handlers\UserManagementHandler.cs" />
+    <Compile Include="Models\BankAccount.cs" />
+    <Compile Include="Models\BankAccountForm.cs" />
+    <Compile Include="Models\BankAccountType.cs" />
     <Compile Include="Models\CreateModel.cs" />
     <Compile Include="Models\CreatePlan.cs" />
     <Compile Include="Models\CreateTableForm.cs" />
@@ -174,6 +198,7 @@
     <Compile Include="Models\Plan.cs" />
     <Compile Include="Models\PlansModel.cs" />
     <Compile Include="Models\SchemaQueryCommand.cs" />
+    <Compile Include="Models\SettingsModel.cs" />
     <Compile Include="Models\Sms.cs" />
     <Compile Include="Models\SmsCommand.cs" />
     <Compile Include="Models\UserTableSchemaRow.cs" />
@@ -183,7 +208,9 @@
     <Compile Include="Models\UserInfo.cs" />
     <Compile Include="Models\UserManagementModel.cs" />
     <Compile Include="Models\UserTablesModel.cs" />
+    <Compile Include="Models\VerifyBankAccountForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utilities\BankAccountsGridBuilder.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
@@ -209,6 +236,7 @@
     <Content Include="Content\Css\home_tables.css" />
     <Content Include="Content\Css\home_topics.css" />
     <Content Include="Content\Css\account_login.css" />
+    <Content Include="Content\Css\settings_all.css" />
     <Content Include="Content\Css\users_detail.css" />
     <Content Include="Content\Css\users_management.css" />
     <Content Include="Content\DataTables\css\autoFill.bootstrap.css" />
@@ -370,6 +398,7 @@
     <Content Include="Content\DataTables\swf\flashExport.swf" />
     <Content Include="Content\font-awesome.css" />
     <Content Include="Content\fontawesome-webfont.svg" />
+    <Content Include="Content\Icons\bank.svg" />
     <Content Include="Content\Icons\flaticon-freepik-cloud-computing.png" />
     <Content Include="Content\Icons\pdf_icon_64_64.png" />
     <Content Include="Content\Icons\txt_icon_64_64.png" />
@@ -501,6 +530,7 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\Js\common.js" />
     <Content Include="Scripts\Js\home_plans.js" />
+    <Content Include="Scripts\Js\settings_all.js" />
     <Content Include="Scripts\Js\users_management.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\moment.min.js" />
@@ -543,6 +573,7 @@
     <Content Include="Views\Sms\Test.cshtml" />
     <Content Include="Views\Home\Tables.cshtml" />
     <Content Include="Views\Shared\_LayoutNavUserHamburger.cshtml" />
+    <Content Include="Views\Settings\All.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

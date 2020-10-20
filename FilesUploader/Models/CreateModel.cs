@@ -26,5 +26,8 @@ namespace FilesUploader.Models
         [Display(Name = "Mobile")]
         [Required(ErrorMessage = "Please provide your mobile number")]
         public string Mobile { get; set; }
+
+        // Captures bank account details
+        public BankAccountForm BankAccountForm { get; set; }
     }
 }

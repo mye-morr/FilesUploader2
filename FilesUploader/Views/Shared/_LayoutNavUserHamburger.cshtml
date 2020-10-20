@@ -10,7 +10,7 @@
     <base href="~/" />
     <!-- ======== [SCRIPTS   SECTION] ====== -->
     <!-- CSS for customizations for look feel -->
-    <link rel="stylesheet" href="~/Content/Css/common.css?version=7" />
+    <link rel="stylesheet" href="~/Content/Css/common.css?version=9" />
     <!-- Bootstrap 4+ -->
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <!-- Fontawesome is required for button icons -->
@@ -138,17 +138,22 @@
             <small>Signed in as</small><br />
             <strong>@User.Identity.Name</strong>
         </div>
-        <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+
+        <!-- Menu to show for Users management -->
+        @if (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
+        {
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-users margin-right-10 c-green"></i>
+                @Html.ActionLink("Users", "Management", "Users")
+            </div>
+        }
+
+        <!-- Menu for Settings Page -->
+        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Settings" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
             <i class="fa fa-gear margin-right-10 c-green"></i>
-            @if (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
-            {
-                @Html.ActionLink("Settings", "Management", "Users")
-            }
-            else
-            {
-                <span>Settings</span>
-            }
+            @Html.ActionLink("Settings", "All", "Settings")
         </div>
+
         <div class="dropdown-divider"></div>
         <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
             <i class="fa fa-sign-out margin-right-10 c-red"></i>

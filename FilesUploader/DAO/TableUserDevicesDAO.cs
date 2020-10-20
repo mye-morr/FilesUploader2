@@ -39,6 +39,24 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Gets mobile mapped to given user
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <returns>mobile of this user</returns>
+        public string Select(long userId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+
+            // Fetch row against current user id
+            List<string[]> allRows = Select("Select * from " + TBL_NAME + " where UserId = @UserId", sqlParams);
+
+            // and return first one else nothing (btw there would be just one row for a user id)
+            return allRows != null ? allRows[0][TBL_COL_MOBILE] : null;
+        }
+
+        /// <summary>
         /// Inserts a mobile number against given userId
         /// </summary>
         /// <param name="userId">user id of the user</param>
@@ -53,5 +71,22 @@ namespace FilesUploader.DAO
             // invoke via base
             InsertUpdateRow("INSERT INTO " + TBL_NAME + " (UserId, Mobile) VALUES(@UserId, @Mobile)", sqlParams);
         }
+
+        /// <summary>
+        /// Updates a mobile number of given userId
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <param name="mobile">mobile number to be updated</param>
+        public void Update(long userId, string mobile)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+            sqlParams.Add("@Mobile", mobile);
+
+            // invoke via base
+            InsertUpdateRow("UPDATE " + TBL_NAME + " SET Mobile = @Mobile WHERE UserId = @UserId ", sqlParams);
+        }
+
     }
 }

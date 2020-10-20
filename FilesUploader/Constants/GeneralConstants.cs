@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Configuration;
 
 namespace FilesUploader.Constants
 {
@@ -20,6 +21,19 @@ namespace FilesUploader.Constants
 
         public const string DEFAULT_TOPIC = "Home";
 
-        public const string APP_VERSION = "1.6";
+        public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
+
+        public const string APP_VERSION = "1.7";
+
+        // API Keys for use by Stripe
+        public static string STRIPE_PUBLISHABLE_KEY = ConfigurationManager.AppSettings["STRIPE_PUBLISHABLE_KEY"];
+        public static string STRIPE_SECRET_KEY = ConfigurationManager.AppSettings["STRIPE_SECRET_KEY"];
+
+        public const string BANK_ACCOUNT_STATUS_NEW = "new";
+        public const string BANK_ACCOUNT_STATUS_VERIFIED = "verified";
+
+        // Stripe Payment Methods
+        public const string STRIPE_PAYMENT_METHOD_CARD = "card";
+        public const string STRIPE_PAYMENT_METHOD_BANK = "bank";
     }
 }

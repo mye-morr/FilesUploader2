@@ -150,6 +150,48 @@ body {
     text-decoration: none;
 }
 
+.link-underline {
+    cursor: pointer;
+    text-decoration: underline !important;
+}
+
+.btn-primary:disabled {
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------- */
+/* ----------------------------- Drop Menu ------------------------------ */
+/* --------------------------------------------------------------------- */
+
+#topics-menu .dropdown-item:hover {
+    background-color: ivory;
+}
+
+#topics-menu  {
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+/* width */
+div.dropdown-menu::-webkit-scrollbar {
+    width: 0.3rem;
+}
+
+/* Track */
+div.dropdown-menu::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+div.dropdown-menu::-webkit-scrollbar-thumb {
+    background: #888;
+}
+
+/* Handle on hover */
+div.dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+
 .dropdown-menu a {
     text-decoration: none;
     color: #343a40;
@@ -161,8 +203,8 @@ body {
     color: #343a40;
 }
 
-.btn-primary:disabled {
-    cursor: not-allowed;
+#user-menu .dropdown-item:hover {
+    background-color: ivory;
 }
 
 /* --------------------------------------------------------------------- */
@@ -214,10 +256,6 @@ body {
     background-color: #F0FFFF;
     color: #343a40;
     border: 1px solid #F0FFFF;
-}
-
-#user-menu .dropdown-item:hover {
-    background-color: ivory;
 }
 
 #user-menu .user-name {

@@ -3,6 +3,7 @@ using FilesUploader.DAO;
 using FilesUploader.Handlers;
 using FilesUploader.Models;
 using FilesUploader.Utilities;
+using Stripe;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,6 +23,7 @@ namespace FilesUploader.Controllers
         // names for action for use in query param
         private string ACTION_LOGOUT = "logout";
         private string ACTION_AUTH = "auth";
+        private string ACTION_ACCOUNT_CREATED = "acc_created";
         private string QUERY_KEY_R = "r";       // means who referred to this page
 
         // handler for catering to various actions
@@ -30,10 +32,21 @@ namespace FilesUploader.Controllers
         // handler for finding out roles for a specific user
         private RoleHandler roleHandler = null;
 
+        // handling Stripe customer APIs
+        private CustomerHandler customerHandler = null;
+
+        // handling Stripe bank APIs
+        private BankHandler bankHandler = null;
+
         // Reference to the DAOs
         private TableLoginInfoDAO tableLoginInfoDAO;
         private TableRoleInfoDAO roleInfoDAO;
         private TableUserDevicesDAO tableUserDevicesDAO;
+        private TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+
+        // Reference to stripe client
+        private StripeClient stripeClient;
 
         /// <summary>
         /// Just a constructor
@@ -44,10 +57,17 @@ namespace FilesUploader.Controllers
             tableLoginInfoDAO = new TableLoginInfoDAO();
             roleInfoDAO = new TableRoleInfoDAO();
             tableUserDevicesDAO = new TableUserDevicesDAO();
+            tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
+            tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
+
+            // Instantiate stripe client
+            stripeClient = new StripeClient(GeneralConstants.STRIPE_SECRET_KEY);
 
             // and the handlers
             userHandler = new UserHandler(tableLoginInfoDAO, roleInfoDAO, tableUserDevicesDAO);
             roleHandler = new RoleHandler(tableLoginInfoDAO, roleInfoDAO);
+            customerHandler = new CustomerHandler(tableUserBankAccountsDAO);
+            bankHandler = new BankHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
         }
 
         /// <summary>
@@ -173,10 +193,37 @@ namespace FilesUploader.Controllers
                         if(!userHandler.UserExists(createModel.Username))
                         {
                             // since they do, so create user account
-                            userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile);
+                            long userId = userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile);
 
-                            // Since account is created send user to login screen
-                            return View("Login");
+                            // If we could create a user account
+                            if (userId > 0) {
+
+                                try
+                                {
+                                    // let us inform Stripe to create a bank account
+                                    string bankIntermittentToken = bankHandler.CreateAccount(stripeClient,
+                                                                                             createModel.BankAccountForm.BankAccountNumber,
+                                                                                             createModel.BankAccountForm.BankRoutingNumber,
+                                                                                             createModel.BankAccountForm.BankAccountName,
+                                                                                             createModel.BankAccountForm.AccountType);
+
+                                    // now let us proceed to create a Stripe Customer account
+                                    // for this user, which is needed for Bank account 
+                                    // attachment
+                                    string stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, createModel.Username);
+
+                                    // Now that a bank accout has been created, attach it to the customer
+                                    bankHandler.AttachAccount(stripeClient, userId, stripeCustomerId, bankIntermittentToken);
+
+                                    // Since account is created send user to login screen
+                                    return RedirectToAction("Login", new { r = ACTION_ACCOUNT_CREATED });
+                                }
+                                catch(Exception ex)
+                                {
+                                    // store in viewbag
+                                    ViewBag.Error = ex.Message;
+                                }
+                            }
                         }
                         else
                         {
@@ -222,6 +269,12 @@ namespace FilesUploader.Controllers
                 {
                     // If so, set appropriate message
                     viewBagMsg = "Insufficient Permissions to view this page. Please login to continue.";
+                }
+                else
+                if (Request.QueryString[QUERY_KEY_R].Equals(ACTION_ACCOUNT_CREATED))
+                {
+                    // If so, set appropriate message
+                    viewBagMsg = "Account created successfully. Please login to continue.";
                 }
             }
             

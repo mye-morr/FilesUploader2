@@ -124,6 +124,16 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "Sms", action = "Test" }
             );
+
+            /*****************************************
+             *          SETTINGS CONTROLLER
+             ******************************************/
+
+            routes.MapRoute(
+                name: "Settings_All",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Settings", action = "All" }
+            );
         }
     }
 }
