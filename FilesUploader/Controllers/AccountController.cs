@@ -61,7 +61,7 @@ namespace FilesUploader.Controllers
             tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
 
             // Instantiate stripe client
-            stripeClient = new StripeClient(GeneralConstants.STRIPE_SECRET_KEY);
+            stripeClient = new StripeClient(PaymentConstants.STRIPE_SECRET_KEY);
 
             // and the handlers
             userHandler = new UserHandler(tableLoginInfoDAO, roleInfoDAO, tableUserDevicesDAO);
@@ -117,9 +117,26 @@ namespace FilesUploader.Controllers
                         Session.Add(GeneralConstants.SESSION_VAR_USERID, userId);
                         // and also add roles to the session 
                         Session.Add(GeneralConstants.SESSION_VAR_USERROLES, roleHandler.GetRolesForUser(userId));
+
+                        // Get Bank tokens for this user
+                        List<string> bankTokensForUser = tableUserBankAccountsDAO.GetBankTokens(userId);
+                        
+                        // Initially assume no bank account is verified
+                        ViewBag.BankAccountVerified = false;
+
+                        // Go over each token
+                        foreach (string bankToken in bankTokensForUser)
+                        {
+                            // and if its bank account status ia verified, set it in viewbag
+                            ViewBag.BankAccountVerified |= tableUserBankAccountsDetailDAO.GetDetails(bankToken)[TableUserBankAccountsDetailDAO.TBL_COL_VERIFICATION_STATUS]
+                                == PaymentConstants.BANK_ACCOUNT_STATUS_VERIFIED;
+                        }
+
+                        // and set bank verification status in session
+                        Session.Add(GeneralConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED, ViewBag.BankAccountVerified);
                         
                         // redirect based on user role
-                        switch(GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]))
+                        switch (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]))
                         {
                             // Redirect all users to same page
                             case TableRoleInfoDAO.ROLE_ADMIN    : 

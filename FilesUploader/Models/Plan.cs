@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FilesUploader.Constants;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -15,5 +16,12 @@ namespace FilesUploader.Models
         public long Id { get; set; }
         public string Name { get; set; }
         public DateTime DtDue { get; set; }
+        public float Amount { get; set; }
+        public string Outcome { get; set; }
+        public bool IsCharged { get; set; } = false;
+        public string ChargeStatus { get; set; }
+        public string ChargeDescription { get; set; }
+        public string ChargedBank { get; set; }
+        public string ChargeId { get; set; }
     }
 }

@@ -18,16 +18,18 @@ namespace FilesUploader.Handlers
         private TableLoginInfoDAO tableLoginInfoDAO;
         private TableUserDevicesDAO tableUserDevicesDAO;
         private UserTablesDAO userTablesDAO;
+        private TablePlansDAO tablePlansDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
         /// <param name="tableUserInfoDAO"></param>
-        public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO)
+        public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, TablePlansDAO tablePlansDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.userTablesDAO = userTablesDAO;
+            this.tablePlansDAO = tablePlansDAO;
         }
 
         /// <summary>
@@ -52,11 +54,14 @@ namespace FilesUploader.Handlers
                     // STEP - 2 : Parse a command
                     SmsCommand command = SmsCommandParser.Parse(sms);
 
+                    // set userId for it
+                    command.SetUserId(userId);
+
                     // set user for it
                     command.SetUser(tableLoginInfoDAO.GetUserName(userId));
 
                     // STEP - 3 : and excute it
-                    response = command.Execute(userTablesDAO);
+                    response = command.Execute(GetDataSource(command.TYPE));
                 }
                 catch (Exception ex)
                 {
@@ -72,6 +77,19 @@ namespace FilesUploader.Handlers
 
             // send what we want to respond
             return response;
+        }
+
+        /// <summary>
+        /// Gets a data source for the command based on type
+        /// </summary>
+        /// <returns></returns>
+        private DAO.DAO GetDataSource(string commandType)
+        {
+            switch(commandType)
+            {
+                case SmsCommand.TYPE_ACHIEVE_PLAN: return tablePlansDAO;
+                default: return userTablesDAO;
+            }
         }
     }
 }

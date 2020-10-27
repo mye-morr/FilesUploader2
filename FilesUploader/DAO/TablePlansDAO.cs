@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FilesUploader.Constants;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -16,7 +17,21 @@ namespace FilesUploader.DAO
         public const int TBL_COL_NAME       = 1;
         public const int TBL_COL_DT_DUE     = 2;
         public const int TBL_COL_USER_ID    = 3;
-        public const int TBL_MAX_COLS       = 4;
+        public const int TBL_COL_AMT        = 4;
+        public const int TBL_COL_OUTCOME    = 5;
+        public const int TBL_MAX_COLS       = 6;
+
+        // table name in database
+        public const string TBL_NAME = "TblPlans";
+
+        /// <summary>
+        /// Gets all expired plan rows in the table
+        /// </summary>
+        /// <returns>rows present in database</returns>
+        public List<string[]> SelectAllExpired()
+        {
+            return Select("SELECT * FROM " + TBL_NAME + " WHERE DtDue < CURRENT_TIMESTAMP AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS + "' ORDER BY UserId DESC", null);
+        }
 
         /// <summary>
         /// Gets current rows for given user id
@@ -33,20 +48,81 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Gets current rows for given user id
+        /// </summary>
+        /// <param name="userId">Id of the user for whom operation is to be performed</param>
+        /// <param name="name">name of the plan</param>
+        /// <returns>rows present in database</returns>
+        public List<string[]> Select(long userId, string name)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+            sqlParams.Add("@Name", name);
+
+            return Select("SELECT * FROM TblPlans WHERE UserId = @UserId AND Name = @Name", sqlParams);
+        }
+
+        /// <summary>
         /// Inserts a new row in the database
         /// </summary>
         /// <param name="name">name for the plan</param>
         /// <param name="datetime">due date time for plan</param>
-        public void InsertRow(string name, DateTime datetime, long userId)
+        /// <param name="userId">id of user for which plan is created</param>
+        /// <param name="outcome">Outcome of the plan</param>
+        /// <param name="amount">amount to be commited for this plan, 0 if not committed with money</param>
+        public void InsertRow(string name, DateTime datetime, long userId, string outcome, long amount = 0)
         {
+            // query to fire
+            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, UserId, Outcome, {0} VALUES (@Name, @DtDue, @UserId, @Outcome, {1}";
+
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             sqlParams.Add("@Name", name);
             sqlParams.Add("@DtDue", datetime);
+            sqlParams.Add("@Outcome", outcome);
             sqlParams.Add("@UserId", userId);
 
+            // If we got amount too
+            if (amount != 0)
+            {
+                // add it to query and params
+                sqlParams.Add("@Amount", amount);
+                query = string.Format(query, "Amount)", "@Amount)");
+            }
+            else
+            {
+                // else close the query
+                query = string.Format(query, ")", ")");
+            }
+
             // fire the query
-            InsertUpdateRow("INSERT INTO TblPlans (Name, DtDue, UserId) VALUES (@Name, @DtDue, @UserId)", sqlParams);
+            InsertUpdateRow(query, sqlParams);
+        }
+
+        /// <summary>
+        /// Updates the outcome in database for a given plan id
+        /// </summary>
+        /// <param name="id">id of plan</param>
+        /// <param name="outcome">outcome to be updated with</param>
+        /// <param name="existingExpectedOutcome">outcome expected before updatation</param>
+        public int UpdateOutcome(long id, string outcome, string existingExpectedOutcome = null)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Id", id);
+            sqlParams.Add("@Outcome", outcome);
+
+            // If we got epected outcome, set that too
+            if(!string.IsNullOrEmpty(existingExpectedOutcome))
+                sqlParams.Add("@ExistingOutcome", existingExpectedOutcome);
+
+            // fire via base
+            return InsertUpdateRow("UPDATE " + TBL_NAME +
+                                   " SET Outcome = @Outcome " +
+                                   " WHERE Id = @Id " + 
+                                   (!string.IsNullOrEmpty(existingExpectedOutcome) ? " AND Outcome = @ExistingOutcome" : "") + 
+                                   "", sqlParams);
         }
     }
 }

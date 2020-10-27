@@ -90,17 +90,42 @@
 }
 
 .plans-table-col-id {
-    width: 10vw !important;
+    width: 8vw !important;
     font-weight: bold;
 }
 
 .plans-table-col-name {
-    width: 65vw !important;
+    width: 45vw !important;
     text-align: left;
 }
 
 .plans-table-col-dt-due {
-    width: 25vw !important;
+    width: 22vw !important;
+}
+
+.plans-table-col-amount {
+    width: 10vw !important;
+    text-align: center;
+}
+
+.charge-status {
+    position: relative;
+}
+
+.charge-status::after {
+    position: absolute;
+    content: attr(data-charge-status);
+    font-size: 0.6rem;
+    bottom: -10px;
+    width: 100%;
+    left:0;
+    text-align:center;
+    color: slategray;
+}
+
+.plans-table-col-outcome {
+    width: 15vw !important;
+    text-align: center;
 }
 
 #plansTable_filter {
@@ -122,13 +147,12 @@
 /* --------------------------------------------------------------------- */
 /* ----------------- Functionality: Date Time Picker ------------------- */
 /* --------------------------------------------------------------------- */
-
 #duedatetime-picker .calender-append {
     display: flex;
     align-items: center;
     padding: .375rem .75rem;
     margin-bottom: 0;
-    font-size: 1rem;
+    font-size: 1.5rem;
     font-weight: 400;
     line-height: 1.5;
     color: #495057;
@@ -160,13 +184,28 @@
         text-align: right;
     }
 
-    /* Align text of all columns to center */
-    #plansTable tbody tr td {
-        text-align: center;
-    }
-
     /* Align text of name column to letf */
     #plansTable tbody tr td:nth-child(2) {
             text-align: left;
+    }
+
+    #plansTable {
+        width: 100% !important;
+    }
+
+    .plans-table-col-id {
+        width: 10vw !important;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    .plans-table-col-name {
+        width: 65vw !important;
+        text-align: left;
+    }
+
+    .plans-table-col-dt-due {
+        width: 25vw !important;
+        text-align: center;
     }
 }

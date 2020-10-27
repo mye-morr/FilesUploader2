@@ -155,13 +155,18 @@
     <Compile Include="Constants\DbConstants.cs" />
     <Compile Include="Constants\FileConstants.cs" />
     <Compile Include="Constants\GeneralConstants.cs" />
+    <Compile Include="Constants\PaymentConstants.cs" />
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\SettingsController.cs" />
     <Compile Include="Controllers\SmsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
+    <Compile Include="Controllers\WebHookController.cs" />
     <Compile Include="DAO\DAO.cs" />
+    <Compile Include="DAO\TableChargesDAO.cs" />
+    <Compile Include="DAO\TableChargesAndRefundsDetailDAO.cs" />
+    <Compile Include="DAO\TableErrorsDAO.cs" />
     <Compile Include="DAO\TableFilesDAO.cs" />
     <Compile Include="DAO\TableLoginInfoDAO.cs" />
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
@@ -184,6 +189,8 @@
     <Compile Include="Handlers\TablesHandler.cs" />
     <Compile Include="Handlers\UserHandler.cs" />
     <Compile Include="Handlers\UserManagementHandler.cs" />
+    <Compile Include="Handlers\WebHookHandler.cs" />
+    <Compile Include="Models\AchievePlanCommand.cs" />
     <Compile Include="Models\BankAccount.cs" />
     <Compile Include="Models\BankAccountForm.cs" />
     <Compile Include="Models\BankAccountType.cs" />
@@ -195,6 +202,7 @@
     <Compile Include="Models\InsertRowCommand.cs" />
     <Compile Include="Models\LoginModel.cs" />
     <Compile Include="Models\MoveFileForm.cs" />
+    <Compile Include="Models\PaymentModel.cs" />
     <Compile Include="Models\Plan.cs" />
     <Compile Include="Models\PlansModel.cs" />
     <Compile Include="Models\SchemaQueryCommand.cs" />
@@ -215,6 +223,7 @@
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
     <Compile Include="Utilities\ImageUtilities.cs" />
+    <Compile Include="Utilities\Logger.cs" />
     <Compile Include="Utilities\PlansGridBuilder.cs" />
     <Compile Include="Utilities\SmsCommandParser.cs" />
     <Compile Include="Utilities\TempDataStore.cs" />
@@ -401,6 +410,9 @@
     <Content Include="Content\Icons\bank.svg" />
     <Content Include="Content\Icons\flaticon-freepik-cloud-computing.png" />
     <Content Include="Content\Icons\pdf_icon_64_64.png" />
+    <Content Include="Content\Icons\plan_achieved.svg" />
+    <Content Include="Content\Icons\plan_in_progress.svg" />
+    <Content Include="Content\Icons\plan_not_achieved.svg" />
     <Content Include="Content\Icons\txt_icon_64_64.png" />
     <Content Include="Content\jquery.dataTables.min.css" />
     <Content Include="favicon.ico" />

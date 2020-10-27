@@ -133,7 +133,7 @@ namespace FilesUploader.Handlers
 
             // If we didnt go well - we will not land here if verification fails, as there exception would
             // we thrown by Stripe API, but it is for safety
-            if (bankVerification.Status != GeneralConstants.BANK_ACCOUNT_STATUS_VERIFIED)
+            if (bankVerification.Status != PaymentConstants.BANK_ACCOUNT_STATUS_VERIFIED)
                 throw new Exception("Failed to verify bank account");
 
             // Now that bank account is verified, store the status in database

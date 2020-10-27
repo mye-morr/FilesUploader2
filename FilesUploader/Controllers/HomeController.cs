@@ -37,6 +37,10 @@ namespace FilesUploader.Controllers
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
         private UserTablesDAO userTablesDAO = null;
+        private TableUserBankAccountsDAO tableUserBankAccountsDAO = null;
+        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
+        private TableChargesDAO tableChargesDAO = null;
+        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
 
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
@@ -56,6 +60,10 @@ namespace FilesUploader.Controllers
             tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
             userTablesDAO = new UserTablesDAO();
+            tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
+            tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
+            tableChargesDAO = new TableChargesDAO();
+            tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
@@ -64,7 +72,7 @@ namespace FilesUploader.Controllers
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
-            plansGridBuilder = new PlansGridBuilder(tablePlansDAO);
+            plansGridBuilder = new PlansGridBuilder(tablePlansDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUserBankAccountsDetailDAO);
             userTableGridBuilder = new UserTableGridBuilder(userTablesDAO);
         }
 
@@ -110,7 +118,7 @@ namespace FilesUploader.Controllers
                 {
                     // invoke handler funtion to do the job
                     planHandler.CreatePlan(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
-                        createPlan.Name, createPlan.DtDue);
+                        createPlan.Name, createPlan.DtDue, createPlan.Amount);
 
                     // redirect to plans page
                     return RedirectToAction("Plans");

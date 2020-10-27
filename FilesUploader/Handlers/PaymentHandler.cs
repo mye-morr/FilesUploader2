@@ -1,8 +1,11 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Utilities;
 using Stripe;
 using Stripe.Checkout;
+using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Web;
 
 namespace FilesUploader.Handlers
@@ -16,109 +19,135 @@ namespace FilesUploader.Handlers
     {
         // Reference to DAOs
         private TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private TableChargesDAO tableChargesDAO;
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
 
         // Constructor
-        public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO)
+        public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO, 
+                              TableChargesDAO tableChargesDAO, TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO)
         {
             // instantiate our DAOs
             this.tableUserBankAccountsDAO = tableUserBankAccountsDAO;
             this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
+            this.tableChargesDAO = tableChargesDAO;
+            this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
         }
 
 
         /// <summary>
-        /// Creates a charge on user's card or bank account
+        /// Debits a bank account of user
         /// </summary>
         /// <param name="stripeClient">instance of stripe client which is used for communication</param>
-        /// <param name="domain">domain of the application (website URL)</param>
         /// <param name="userId">user id of user</param>
-        /// <param name="username">username of user</param>
-        /// <param name="chargeItemName">name of item being charged</param>
+        /// <param name="chargeItemDesc">description of item being charged</param>
         /// <param name="chargeItemPrice">price of item being charged</param>
-        /// <param name="chargeItemImgUrl">image url of item being charged</param>
-        /// <param name="chargePaymentMethod">payment method - bank / card</param>
-        public void Charge(StripeClient stripeClient, string domain, long userId, string username, string chargeItemName, 
-                           long chargeItemPrice, string chargeItemImgUrl, string chargePaymentMethod)
-        {
-            // Get customer Id from database
-            string stripeCustomerId = tableUserBankAccountsDAO.GetStripeCustomerId(userId);
-
-            // If we didnt get stripe customer id, then we can't continue
-            if(string.IsNullOrEmpty(stripeCustomerId))
+        public Charge DebitBankAccount(StripeClient stripeClient, long userId, 
+                           long chargeItemPrice, string chargeItemDesc)
+        {            
+            // Fetch bank account(s) for this user
+            List<string[]> userBankAccounts = new List<string[]>();
+            tableUserBankAccountsDAO.GetBankTokens(userId).ForEach(
+                                                            bankToken => userBankAccounts
+                                                                            .Add(tableUserBankAccountsDetailDAO
+                                                                            .GetDetails(bankToken)));
+            
+            // If there are no bank accounts with us
+            if(userBankAccounts == null || userBankAccounts.Count == 0)
             {
-                throw new System.Exception("This user does not have Stripe customer Id. Cannot proceed with payment.");
+                throw new Exception($"Failed to charge userId { userId } a sum of { chargeItemPrice } cents due to no bank account registered");
             }
 
-            // Operate based on payment type
-            switch (chargePaymentMethod)
+            // Get stripe customer Id for creating a charge
+            string stripeCustomerId = tableUserBankAccountsDAO.GetStripeCustomerId(userId);
+
+            // Go over each bank account to find verified account
+            bool bankVerified = true;
+            string bankAccount = string.Empty;
+            for (int inx = 0; inx < userBankAccounts.Count; inx++)
             {
-                // For payment type card, we create a session on Stripe, 
-                // which redirects to Stripe payment page
-                case GeneralConstants.STRIPE_PAYMENT_METHOD_CARD:
+                string[] account = userBankAccounts[inx];
+                bankVerified = account[TableUserBankAccountsDetailDAO.TBL_COL_VERIFICATION_STATUS]
+                                                                    == PaymentConstants.BANK_ACCOUNT_STATUS_VERIFIED;
+                if (bankVerified)
+                {
+                    bankAccount = account[TableUserBankAccountsDetailDAO.TBL_COL_BANK_TOKEN];
+
+                    try
                     {
-                        // Options for stripe
-                        var options = new SessionCreateOptions
-                        {
-                            PaymentMethodTypes = new List<string> { GeneralConstants.STRIPE_PAYMENT_METHOD_CARD, },
-                            LineItems = new List<SessionLineItemOptions> {
-                                new SessionLineItemOptions {
-                                    PriceData = new SessionLineItemPriceDataOptions {
-                                        UnitAmount = chargeItemPrice,            // in cents
-                                        Currency = "usd",
-                                        ProductData = new SessionLineItemPriceDataProductDataOptions {
-                                            Name = chargeItemName,
-                                            Images = new List<string>() { chargeItemImgUrl }
-                                        },
-                                    },
-                                    Quantity = 1,
-                                },
-                            },
-
-                            Mode = "payment",
-                            PaymentIntentData = new SessionPaymentIntentDataOptions
-                            {
-                                ReceiptEmail = username + GeneralConstants.SUFFIX_DUMMY_EMAIL,
-                                Description = chargeItemName
-                            },
-                            Customer = stripeCustomerId,
-                            SuccessUrl = domain + "/Home/PaymentSuccess?session_id={CHECKOUT_SESSION_ID}",
-                            CancelUrl = domain + "/Home/PaymentCancel",
-                        };
-
-                        // Create session and return
-                        var service = new SessionService();
-                        Session session = service.Create(options);
-                        
-                        // TODO: Will be decided in future
-
-                        break;
-                    }
-
-                // For payment type bank, we need a pre-authorized bank
-                // account on which we directly create a charge
-                case GeneralConstants.STRIPE_PAYMENT_METHOD_BANK:
-                    {
+                        #region Don't charge in reality as of now
+                        /*
+                         * 
+                         * COMMENTED AS WE DO NOT WANT TO CHARGE USER AT THE MOMENT
+                         * 
+                
+                        // Create a charge for the user
                         var options = new ChargeCreateOptions
                         {
                             Amount = chargeItemPrice,            // in cents,
                             Currency = "usd",
                             Customer = stripeCustomerId,
-                            Description = chargeItemName,
-                            ReceiptEmail = username + GeneralConstants.SUFFIX_DUMMY_EMAIL
+                            Description = chargeItemDesc,
+                            Source = bankAccount
                         };
                         var service = new ChargeService(stripeClient);
-                        var charge = service.Create(options);
+                        return service.Create(options);
+                        
+                         *
+                         */
+                        #endregion
 
-                        // TODO: Will be decided in future
+                        // Return mock charge for testing
+                        // Charge is created with pending status
+                        return new Charge()
+                        {
+                            Id = $"ch_0000{new Random().Next(1000, 9999)}00000000{new Random().Next(1000, 9999)}0000",
+                            Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
+                            Amount = chargeItemPrice,
+                            Status = Events.ChargePending.Split('.')[1],
+                            Source = new BankAccount() { Id = bankAccount },
+                            Description = chargeItemDesc
+                        };
 
-                        break;
                     }
-
-                default:
-                    throw new System.Exception("The application doesn't support the given payment method.");
-
+                    catch(StripeException se)
+                    {
+                        // This means we failed. So move on to the next bank account
+                        // and charge that one
+                        
+                        // Log to database
+                        Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE, 
+                                                    se.StripeError.Message, 
+                                                    se.StackTrace,
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeItemPrice={ chargeItemPrice }, chargeItemDesc={ chargeItemDesc }");
+                    }
+                }
             }
+
+            // If we reach here, it means user could not be charged
+            // this might be either due to insufficient balance, or non validated bank account
+            // as main reasons considering all other things being normal
+            //
+            // So throw exception here
+            // Log this in database ?
+
+            throw new Exception($"Failed to charge { chargeItemPrice } cents to user { userId } for { chargeItemDesc }");
+        }
+
+        /// <summary>
+        /// Inserts a charge in database against given userId, forId
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <param name="chargeFor">Type whose Id is in forId for which charge is made</param>
+        /// <param name="forId">Id of the type for which charge happened</param>
+        /// <param name="charge">charge object to be stored in database</param>
+        public void InsertEntryForCharge(long userId, PaymentConstants.ChargeFor chargeFor, long forId, Charge charge)
+        {
+            // Insert in TblChargesAndRefunds
+            tableChargesDAO.Insert(userId, Enum.GetName(typeof(PaymentConstants.ChargeFor), chargeFor), forId, charge.Id, charge.Description, charge.Source.Id);
+
+            // Insert in TblChargesAndRefundsDetails
+            tableChargesAndRefundsDetailsDAO.Insert(charge.Id, charge.Amount, charge.Status, charge.Object, charge.ToJson());
         }
     }
 }

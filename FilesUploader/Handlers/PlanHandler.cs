@@ -32,13 +32,13 @@ namespace FilesUploader.Handlers
         /// <param name="userId">ID of the user</param>
         /// <param name="name">name of plan</param>
         /// <param name="datetime">due date time of plan - DD-MM-YYYY h:mm:ss A</param>
-        public void CreatePlan(long userId, string name, string datetimeStr)
+        public void CreatePlan(long userId, string name, string datetimeStr, float amount)
         {
             // if we have some name / userId provided
             if (!string.IsNullOrWhiteSpace(name) && userId > 0)
             {
                 DateTime dateTime = DateTime.ParseExact(datetimeStr, GeneralConstants.DATE_FORMAT_GUI, CultureInfo.InvariantCulture);
-                tablePlansDAO.InsertRow(name, dateTime, userId);
+                tablePlansDAO.InsertRow(name, dateTime, userId, DbConstants.PLAN_OUTCOME_IN_PROGRESS, Int64.Parse((amount * 100).ToString()));
             }
         }
 

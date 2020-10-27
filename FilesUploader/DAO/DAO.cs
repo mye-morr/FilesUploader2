@@ -1,6 +1,7 @@
 ﻿using FilesUploader.Constants;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 
 namespace FilesUploader.DAO
 {
@@ -70,48 +71,62 @@ namespace FilesUploader.DAO
 
                     for (int colInx = 0; colInx < reader.FieldCount; colInx++)
                     {
-                        // If datatype is string
-                        if (reader.GetDataTypeName(colInx).Equals("varchar") ||
-                            reader.GetDataTypeName(colInx).Equals("nvarchar") ||
-                            reader.GetDataTypeName(colInx).Equals("char") ||
-                            reader.GetDataTypeName(colInx).Equals("ntext"))
+                        try
                         {
-                            aRow[colInx] = reader.GetString(colInx);
+                            // If datatype is string
+                            if (reader.GetDataTypeName(colInx).Equals("varchar") ||
+                                reader.GetDataTypeName(colInx).Equals("nvarchar") ||
+                                reader.GetDataTypeName(colInx).Equals("char") ||
+                                reader.GetDataTypeName(colInx).Equals("ntext"))
+                            {
+                                aRow[colInx] = reader.GetString(colInx);
+                            }
+                            // If datatype is datetime
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("datetime"))
+                            {
+                                aRow[colInx] = reader.GetDateTime(colInx).ToString(GeneralConstants.DATE_FORMAT);
+                            }
+                            // If datatype is Decimal
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("decimal") ||
+                                reader.GetDataTypeName(colInx).Equals("numeric"))
+                            {
+                                aRow[colInx] = reader.GetDecimal(colInx).ToString();
+                            }
+                            // If datatype is float
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("float"))
+                            {
+                                aRow[colInx] = reader.GetDouble(colInx).ToString();
+                            }
+                            // If datatype is smallint
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("smallint"))
+                            {
+                                aRow[colInx] = reader.GetInt16(colInx).ToString();
+                            }
+                            // If datatype is int
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("int"))
+                            {
+                                aRow[colInx] = reader.GetInt32(colInx).ToString();
+                            }
+                            // If datatype is bigint
+                            else
+                            if (reader.GetDataTypeName(colInx).Equals("bigint"))
+                            {
+                                aRow[colInx] = reader.GetInt64(colInx).ToString();
+                            }
+                            else // every other type is a string for us
+                            {
+                                aRow[colInx] = reader.GetSqlValue(colInx).ToString();
+                            }
                         }
-                        // If datatype is datetime
-                        else
-                        if (reader.GetDataTypeName(colInx).Equals("datetime"))
+                        catch(SqlNullValueException)
                         {
-                            aRow[colInx] = reader.GetDateTime(colInx).ToString(GeneralConstants.DATE_FORMAT);
-                        }
-                        // If datatype is Decimal
-                        else
-                        if (reader.GetDataTypeName(colInx).Equals("decimal") ||
-                            reader.GetDataTypeName(colInx).Equals("numeric"))
-                        {
-                            aRow[colInx] = reader.GetDecimal(colInx).ToString();
-                        }
-                        // If datatype is float
-                        else
-                        if (reader.GetDataTypeName(colInx).Equals("float"))
-                        {
-                            aRow[colInx] = reader.GetFloat(colInx).ToString();
-                        }
-                        // If datatype is smallint
-                        else
-                        if (reader.GetDataTypeName(colInx).Equals("smallint"))
-                        {
-                            aRow[colInx] = reader.GetInt16(colInx).ToString();
-                        }
-                        // If datatype is bigint
-                        else
-                        if (reader.GetDataTypeName(colInx).Equals("bigint"))
-                        {
-                            aRow[colInx] = reader.GetInt64(colInx).ToString();
-                        }
-                        else // every other type is a string for us
-                        {
-                            aRow[colInx] = reader.GetSqlValue(colInx).ToString();
+                            // since value is null, so set it null
+                            aRow[colInx] = null;
                         }
                     }
 

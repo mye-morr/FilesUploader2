@@ -42,7 +42,7 @@ namespace FilesUploader.Controllers
         public SettingsController()
         {
             // Instantiate stripe client
-            stripeClient = new StripeClient(GeneralConstants.STRIPE_SECRET_KEY);
+            stripeClient = new StripeClient(PaymentConstants.STRIPE_SECRET_KEY);
 
             // instantiate DAOs
             tableUserBankAccountsDAO = new TableUserBankAccountsDAO();

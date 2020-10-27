@@ -134,6 +134,22 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "Settings", action = "All" }
             );
+
+            /*****************************************
+             *          WEBHOOK CONTROLLER
+             ******************************************/
+
+            routes.MapRoute(
+                name: "WebHook_ChargeNotification",
+                url: "{controller}/{action}",
+                defaults: new { controller = "WebHook", action = "ChargeNotification" }
+            );
+
+            routes.MapRoute(
+                name: "WebHook_CheckForExpiredPlans",
+                url: "{controller}/{action}",
+                defaults: new { controller = "WebHook", action = "CheckForExpiredPlans" }
+            );
         }
     }
 }

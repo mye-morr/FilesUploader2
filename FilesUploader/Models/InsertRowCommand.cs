@@ -30,9 +30,9 @@ namespace FilesUploader.Models
         /// Executes the command i.e. inserts data in the user 
         /// table as specified in values
         /// </summary>
-        /// <param name="userTablesDAO">reference to DAO object</param>
+        /// <param name="dao">reference to DAO object</param>
         /// <returns>number of rows inserted</returns>
-        public override string Execute(UserTablesDAO userTablesDAO)
+        public override string Execute(DAO.DAO dao)
         {
             // placeholder for value to return
             string returnValue = null;
@@ -42,6 +42,8 @@ namespace FilesUploader.Models
                 // and values
                 (values != null && values.Length > 0))
             {
+                UserTablesDAO userTablesDAO = dao as UserTablesDAO;
+
                 // first get columns in this table
                 string[] colnames = userTablesDAO.GetColumns(GetTablename());
 
@@ -63,7 +65,7 @@ namespace FilesUploader.Models
                 for (int valueInx = 0, colInx = 1; valueInx < values.Length; valueInx++, colInx++)
                 {
                     // append name to cols value string
-                    colsInsertStr += colnames[colInx] + ",";
+                    colsInsertStr += "[" + colnames[colInx] + "],";
 
                     // append name to cols value string
                     valsInsertStr += "@" + colnames[colInx] + ",";

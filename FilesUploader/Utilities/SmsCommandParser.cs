@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using System.Web;
 using FilesUploader.Constants;
+using FilesUploader.DAO;
 using FilesUploader.Models;
 
 namespace FilesUploader.Utilities
@@ -25,8 +26,16 @@ namespace FilesUploader.Utilities
         /// <returns>SmsCommand object</returns>
         public static SmsCommand Parse(string command)
         {
+            // Check if this is Achieve Plan Command
+            Regex commandRegex = new Regex(AchievePlanCommand.REGEX);
+            if (commandRegex.IsMatch(command))
+            {
+                // return the object of that command
+                return new AchievePlanCommand(command.Substring(6).Trim());
+            }
+
             // Check if this is Schema Query Command
-            Regex commandRegex = new Regex(SchemaQueryCommand.REGEX);
+            commandRegex = new Regex(SchemaQueryCommand.REGEX);
             if (commandRegex.IsMatch(command))
             {
                 // return the object of that command

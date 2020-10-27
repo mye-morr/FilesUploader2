@@ -17,12 +17,21 @@ namespace FilesUploader.Utilities
     {
         // Reference to our DAOs
         TablePlansDAO tablePlansDAO = null;
+        TableChargesDAO tableChargesDAO = null;
+        TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
+        TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
+
         /// <summary>
         /// Just a constructor
         /// </summary>
-        public PlansGridBuilder(TablePlansDAO tablePlansDAO)
+        public PlansGridBuilder(TablePlansDAO tablePlansDAO, TableChargesDAO tableChargesDAO,
+                                TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO,
+                                TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO)
         {
             this.tablePlansDAO = tablePlansDAO;
+            this.tableChargesDAO = tableChargesDAO;
+            this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
+            this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
         }
 
         /// <summary>
@@ -33,17 +42,28 @@ namespace FilesUploader.Utilities
         /// <returns>Collection of Plan Objects</returns>
         public List<Plan> RetrieveData(long userId)
         {
-            List<Plan> plans = new List<Plan>();
+            // Placeholder where plan rows will be populated
+            var plans = new Dictionary<long, Plan>();
 
-            // read from database
+            // get all plans for this user
             List<string[]> dbRows = tablePlansDAO.SelectAll(userId);
+            // and get all the plans which were charged
+            List<string[]> chargedPlans = tableChargesDAO.Select(userId, 
+                                                Enum.GetName(typeof(PaymentConstants.ChargeFor), PaymentConstants.ChargeFor.Plan));
+            
+            // and also get details for these charges / refunds
+            var chargeOrRefundDetails = new Dictionary<string, string[]>();
+            if (chargedPlans != null)
+            {
+                chargedPlans.ForEach(plan => chargeOrRefundDetails.Add(plan[TableChargesDAO.TBL_COL_CHARGE_ID], null));
+                tableChargesAndRefundsDetailsDAO.GetAll(chargeOrRefundDetails.Keys.ToList())
+                                                .ForEach(charge =>
+                                                            chargeOrRefundDetails[charge[TableChargesAndRefundsDetailDAO.TBL_COL_ID]] = charge);
+            }
 
             // if we got any rows
             if (dbRows != null)
             {
-                // Create a list of plan rows which we will populate
-                plans = new List<Plan>();
-
                 // and go over each row returned
                 for (int rowInx = 0; rowInx < dbRows.Count; rowInx++)
                 {
@@ -55,15 +75,51 @@ namespace FilesUploader.Utilities
                     {
                         Id = Int64.Parse(dbRow[TablePlansDAO.TBL_COL_ID]),
                         Name = dbRow[TablePlansDAO.TBL_COL_NAME],
-                        DtDue = DateTime.ParseExact(dbRow[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture)
+                        DtDue = DateTime.ParseExact(dbRow[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture),
+                        Amount = dbRow[TablePlansDAO.TBL_COL_AMT] != null ? Int64.Parse(dbRow[TablePlansDAO.TBL_COL_AMT]) / 100f : 0,
+                        Outcome = dbRow[TablePlansDAO.TBL_COL_OUTCOME],
+                        IsCharged = false
                     };
 
                     // and add to our list
-                    plans.Add(plan);
+                    plans.Add(plan.Id, plan);
+                }
+
+                // If we got any plans for which charges were made
+                if(chargedPlans != null && chargedPlans.Count > 0)
+                {
+                    // placeholder for bank details
+                    string[] bankDetails = null;
+
+                    // and go over each charged plans row to populate change information
+                    for (int rowInx = 0; rowInx < chargedPlans.Count; rowInx++)
+                    {
+                        // Get a plan we previously created for the current charged plan
+                        Plan plan = plans[Int64.Parse(chargedPlans[rowInx][TableChargesDAO.TBL_COL_FOR_ID])];
+
+                        // Get details of the charge
+                        var chargeDetails = chargeOrRefundDetails[chargedPlans[rowInx][TableChargesDAO.TBL_COL_CHARGE_ID]];
+
+                        // Get details for the bank charged (only if we already don't have it)
+                        if (bankDetails == null || bankDetails[TableUserBankAccountsDetailDAO.TBL_COL_BANK_TOKEN] != chargedPlans[rowInx][TableChargesDAO.TBL_COL_SOURCE_TOKEN])
+                            bankDetails = tableUserBankAccountsDetailDAO.GetDetails(chargedPlans[rowInx][TableChargesDAO.TBL_COL_SOURCE_TOKEN]);
+
+                        // and updates charges on plan
+                        plan.IsCharged = true;
+                        plan.ChargeId = chargedPlans[rowInx][TableChargesDAO.TBL_COL_CHARGE_ID];
+                        plan.ChargedBank = $" { bankDetails[TableUserBankAccountsDetailDAO.TBL_COL_BANK_NAME] } - XXXX{ bankDetails[TableUserBankAccountsDetailDAO.TBL_COL_ACCOUNT_NUM_LAST4] }";
+                        // Set charge status
+                        switch ((PaymentConstants.ChargeStatus)Enum.Parse(typeof(PaymentConstants.ChargeStatus), chargeDetails[TableChargesAndRefundsDetailDAO.TBL_COL_STATUS], ignoreCase: true))
+                        {
+                            case PaymentConstants.ChargeStatus.Succeeded: plan.ChargeStatus = "Received"; plan.ChargeDescription = $"We have received this amount from { plan.ChargedBank }."; break;
+                            case PaymentConstants.ChargeStatus.Pending: plan.ChargeStatus = "Requested"; plan.ChargeDescription = $"We have requested this amount from { plan.ChargedBank }."; break;
+                            case PaymentConstants.ChargeStatus.Failed: plan.ChargeStatus = "Failed"; plan.ChargeDescription = $"[{ plan.ChargedBank }] { chargeDetails[TableChargesAndRefundsDetailDAO.TBL_COL_FAILURE_REASON] }."; break;
+                        }
+                    }
                 }
             }
             // return what we built
-            return plans;
+            return plans.Values.ToList();
         }
     }
 }

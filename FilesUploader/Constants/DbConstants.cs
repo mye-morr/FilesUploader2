@@ -37,5 +37,9 @@ namespace FilesUploader.Constants
                                                                     "cursor", "rowversion", "hierarchyid", "uniqueidentifier", "sql_variant", "xml", "Spatial Geometry Types", "Spatial Geography Types", "table"
 
                                                                   };
+
+        public static string PLAN_OUTCOME_IN_PROGRESS = "In Progress";
+        public static string PLAN_OUTCOME_ACHIEVED = "Achieved";
+        public static string PLAN_OUTCOME_NOT_ACHIEVED = "Not Achieved";
     }
 }

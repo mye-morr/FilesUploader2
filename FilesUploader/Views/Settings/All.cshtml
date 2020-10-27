@@ -57,7 +57,7 @@
                                 <tr>
                                     <td class="text-muted" colspan="2">
                                         <span class="bank-account-name">@bankAccount.BankAccountName</span>
-                                        <span class="crumb @(GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus) ? "bc-red" : "bc-dgreen")">
+                                        <span class="crumb @(PaymentConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus) ? "bc-red" : "bc-dgreen")">
                                             <small class="bank-status text-capitalize">@bankAccount.BankVerificationStatus</small>
                                         </span>
                                     </td>
@@ -67,7 +67,7 @@
                                         <input type="text" class="bank-account-token d-none" value="@bankAccount.BankAccountToken" />
                                     </td>
                                 </tr>
-                                @if (GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus))
+                                @if (PaymentConstants.BANK_ACCOUNT_STATUS_NEW.Equals(bankAccount.BankVerificationStatus))
                                 {
                                     <tr>
                                         <td colspan="3" class="text-right">
@@ -166,7 +166,7 @@
                                         <tr>
                                             <td class="text-muted" colspan="2">
                                                 <span class="bank-account-name">Albert Pinto</span>
-                                                <span class="crumb @(GeneralConstants.BANK_ACCOUNT_STATUS_NEW.Equals("New") ? "bc-red" : "bc-dgreen")">
+                                                <span class="crumb @(PaymentConstants.BANK_ACCOUNT_STATUS_NEW.Equals("New") ? "bc-red" : "bc-dgreen")">
                                                     <small class="bank-status">New</small>
                                                 </span>
                                             </td>

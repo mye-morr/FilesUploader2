@@ -19,32 +19,33 @@ $(document).ready(function () {
         // the only init data table functionality
         if ($('#plansTable').find('tr').length > 1) {
             $('#plansTable').DataTable({
+                "order": [[2, "desc"]],
+                "columnDefs": [
+                    { "type": "date", "targets": 2 }
+                ],
                 'initComplete': function () {
                     var api = this.api();
 
                     // Populate a dataset for autocomplete functionality
                     // using data from first, second and third columns
-                    api.cells('tr', [0, 1, 2]).every(function () {
+                    api.cells('tr', [0, 1, 2, 3, 4]).every(function () {
                         // Get cell data as plain text
                         var data = $('<div>').html(this.data()).text();
+
+                        // If data is complex, pick only relevant
+                        if (this.data().toString().includes('complex-data')) {
+                            var div = document.createElement('div');
+                            div.innerHTML = this.data();
+                            data = div.children[0].innerHTML.trim();
+                        }
+
                         if (dataSrcAll.indexOf(data) === -1) {
                             dataSrcAll.push(data.trim());
                         }
                     });
 
-                    // Populate a dataset for autocomplete functionality
-                    // in Move Form using data from second (name) column only
-                    api.cells('tr', [1]).every(function () {
-                        // Get cell data as plain text
-                        var data = $('<div>').html(this.data()).text();
-                        if (dataSrc.indexOf(data) === -1) {
-                            dataSrc.push(data.trim());
-                        }
-                    });
-
                     // Sort datasets alphabetically
                     dataSrcAll.sort();
-                    dataSrc.sort();
                 }
             });
         }

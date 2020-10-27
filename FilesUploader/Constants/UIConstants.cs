@@ -12,7 +12,10 @@ namespace FilesUploader.Constants
                                                                 "Unauthorized: This number is not registered",
                                                                 "Error: Table not found",
                                                                 "Error: Invalid Command",
-                                                                "Error: Failed to insert row"
+                                                                "Error: Failed to insert row",
+                                                                "Error: Plan with specified name does not exist",
+                                                                "Error: Status can be updated for 'In Progress' plans only",
+                                                                "Error: Unknown error has occured, please try again."
                                                                };
 
         public static readonly string ADD_NEW_TOPIC = "Add New Topic";

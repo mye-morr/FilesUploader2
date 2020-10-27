@@ -25,12 +25,15 @@ namespace FilesUploader.Models
         /// Executes the command i.e. returns the colnames and datatypes
         /// for the given table
         /// </summary>
-        /// <param name="userTablesDAO">reference to DAO object</param>
+        /// <param name="dao">reference to DAO object</param>
         /// <returns>schema of table</returns>
-        public override string Execute(UserTablesDAO userTablesDAO)
+        public override string Execute(DAO.DAO dao)
         {
             // placeholder for response
             string response;
+
+            // get DAO object
+            UserTablesDAO userTablesDAO = dao as UserTablesDAO;
 
             // Get schema for this table
             List<string[]> schema = userTablesDAO.GetSchema(GetTablename());
