@@ -25,6 +25,6 @@ namespace FilesUploader.Constants
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
-        public const string APP_VERSION = "1.8";
+        public const string APP_VERSION = "1.81";
     }
 }

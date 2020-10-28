@@ -78,6 +78,8 @@ namespace FilesUploader.Utilities
                         DtDue = DateTime.ParseExact(dbRow[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture),
                         Amount = dbRow[TablePlansDAO.TBL_COL_AMT] != null ? Int64.Parse(dbRow[TablePlansDAO.TBL_COL_AMT]) / 100f : 0,
                         Outcome = dbRow[TablePlansDAO.TBL_COL_OUTCOME],
+                        NumTimesPlanned = Int32.Parse(dbRow[TablePlansDAO.TBL_COL_TIMES_PLANNED]),
+                        NumTimesAchieved = Int32.Parse(dbRow[TablePlansDAO.TBL_COL_TIMES_ACHIEVED]),
                         IsCharged = false
                     };
 

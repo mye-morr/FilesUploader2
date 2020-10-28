@@ -16,6 +16,9 @@ namespace FilesUploader.Models
         [Required(ErrorMessage = "Please enter date due.")]
         public string DtDue { get; set; }
 
+        [Display(Name = "Number of Times")]
+        public int NumTimes { get; set; } = 1;
+
         [Display(Name = "Amount")]
         [Required(ErrorMessage = "Please enter amount.")]
         public float Amount { get; set; }

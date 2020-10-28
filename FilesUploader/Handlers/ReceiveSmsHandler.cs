@@ -37,11 +37,11 @@ namespace FilesUploader.Handlers
         /// </summary>
         /// <param name="from">mobile number which sent the SMS</param>
         /// <param name="sms">content of the SMS</param>
-        /// <returns>response for this incoming SMS</returns>
+        /// <returns>response for this incoming SMS, only errors are transmitted back</returns>
         public string HandleRequest(string from, string sms)
         {
             // placeholder for response
-            string response;
+            string response = null;
 
             // STEP - 1 : Determine user of this number
             long userId = tableUserDevicesDAO.Select(from);
@@ -61,7 +61,7 @@ namespace FilesUploader.Handlers
                     command.SetUser(tableLoginInfoDAO.GetUserName(userId));
 
                     // STEP - 3 : and excute it
-                    response = command.Execute(GetDataSource(command.TYPE));
+                    command.Execute(GetDataSource(command.TYPE));
                 }
                 catch (Exception ex)
                 {

@@ -94,6 +94,18 @@ body {
     border: 1px solid #f0f4f5;
 }
 
+.bc-lightred {
+    background-color: #ffcccb;
+}
+
+.bc-lightgreen {
+    background-color: lightgreen;
+}
+
+.bc-lightyellow {
+    background-color: lightyellow;
+}
+
 /* --------------------------------------------------------------------- */
 /* --------------------- Height / Margin / Padding --------------------- */
 /* --------------------------------------------------------------------- */
@@ -120,6 +132,22 @@ body {
 
 .w-40 {
     width: 40% !important;
+}
+
+.mw-3r {
+    max-width: 3rem;
+}
+
+.min-width-3r {
+    min-width: 3rem;
+}
+
+.min-width-3pt5r {
+    min-width: 3.5rem;
+}
+
+.min-width-6r {
+    min-width: 6rem;
 }
 
 /* --------------------------------------------------------------------- */
@@ -169,6 +197,20 @@ body {
 
 .strike-text {
     text-decoration: line-through;
+}
+
+.fs-pt8r {
+    font-size: 0.8rem;
+}
+
+/* --------------------------------------------------------------------- */
+/* --------------------------- Small Shapes ---------------------------- */
+/* --------------------------------------------------------------------- */
+
+.bread-crumb-border-dashed {
+    display: block;
+    border-radius: 0.6rem !important;
+    border: 0.07rem dashed black !important;
 }
 
 /* --------------------------------------------------------------------- */

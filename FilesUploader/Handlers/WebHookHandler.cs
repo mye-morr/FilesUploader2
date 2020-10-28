@@ -59,7 +59,7 @@ namespace FilesUploader.Handlers
         public void UpdateOutcomeOfPlan(long planId, string outcome)
         {
             // update in database
-            tablePlansDAO.UpdateOutcome(planId, outcome);
+            tablePlansDAO.UpdateOutcome(planId, updateTimesAchieved: false, outcome);
         }
     }
 }

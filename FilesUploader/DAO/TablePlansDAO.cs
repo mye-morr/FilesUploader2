@@ -19,7 +19,9 @@ namespace FilesUploader.DAO
         public const int TBL_COL_USER_ID    = 3;
         public const int TBL_COL_AMT        = 4;
         public const int TBL_COL_OUTCOME    = 5;
-        public const int TBL_MAX_COLS       = 6;
+        public const int TBL_COL_TIMES_PLANNED  = 6;
+        public const int TBL_COL_TIMES_ACHIEVED = 7;
+        public const int TBL_MAX_COLS       = 8;
 
         // table name in database
         public const string TBL_NAME = "TblPlans";
@@ -30,7 +32,11 @@ namespace FilesUploader.DAO
         /// <returns>rows present in database</returns>
         public List<string[]> SelectAllExpired()
         {
-            return Select("SELECT * FROM " + TBL_NAME + " WHERE DtDue < CURRENT_TIMESTAMP AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS + "' ORDER BY UserId DESC", null);
+            return Select(" SELECT * FROM " + TBL_NAME + 
+                          " WHERE DtDue < CURRENT_TIMESTAMP " +  
+                          " AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS +
+                          " AND TimesAchieved < TimesPlanned " + 
+                          "' ORDER BY UserId DESC", null);
         }
 
         /// <summary>
@@ -68,18 +74,20 @@ namespace FilesUploader.DAO
         /// </summary>
         /// <param name="name">name for the plan</param>
         /// <param name="datetime">due date time for plan</param>
+        /// <param name="timesPlanned">number of times task is planned</param>
         /// <param name="userId">id of user for which plan is created</param>
         /// <param name="outcome">Outcome of the plan</param>
         /// <param name="amount">amount to be commited for this plan, 0 if not committed with money</param>
-        public void InsertRow(string name, DateTime datetime, long userId, string outcome, long amount = 0)
+        public void InsertRow(string name, DateTime datetime, int timesPlanned, long userId, string outcome, long amount = 0)
         {
             // query to fire
-            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, UserId, Outcome, {0} VALUES (@Name, @DtDue, @UserId, @Outcome, {1}";
+            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, TimesPlanned, UserId, Outcome, {0} VALUES (@Name, @DtDue, @TimesPlanned, @UserId, @Outcome, {1}";
 
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             sqlParams.Add("@Name", name);
             sqlParams.Add("@DtDue", datetime);
+            sqlParams.Add("@TimesPlanned", timesPlanned);
             sqlParams.Add("@Outcome", outcome);
             sqlParams.Add("@UserId", userId);
 
@@ -104,9 +112,10 @@ namespace FilesUploader.DAO
         /// Updates the outcome in database for a given plan id
         /// </summary>
         /// <param name="id">id of plan</param>
+        /// <param name="updateTimesAchieved">if times achieved is to be updated as times planned</param>
         /// <param name="outcome">outcome to be updated with</param>
         /// <param name="existingExpectedOutcome">outcome expected before updatation</param>
-        public int UpdateOutcome(long id, string outcome, string existingExpectedOutcome = null)
+        public int UpdateOutcome(long id, bool updateTimesAchieved, string outcome, string existingExpectedOutcome = null)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -120,8 +129,26 @@ namespace FilesUploader.DAO
             // fire via base
             return InsertUpdateRow("UPDATE " + TBL_NAME +
                                    " SET Outcome = @Outcome " +
+                                   (updateTimesAchieved ? ", TimesAchieved = TimesPlanned" : string.Empty) + 
                                    " WHERE Id = @Id " + 
                                    (!string.IsNullOrEmpty(existingExpectedOutcome) ? " AND Outcome = @ExistingOutcome" : "") + 
+                                   "", sqlParams);
+        }
+
+        /// <summary>
+        /// Increments the number of times achieved field by 1 for a given plan id
+        /// </summary>
+        /// <param name="id">id of plan</param>
+        public int IncrementTimesAchieved(long id)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Id", id);
+
+            // fire via base
+            return InsertUpdateRow("UPDATE " + TBL_NAME +
+                                   " SET TimesAchieved = TimesAchieved + 1 " +
+                                   " WHERE Id = @Id " +
                                    "", sqlParams);
         }
     }

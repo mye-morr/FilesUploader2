@@ -55,14 +55,36 @@ namespace FilesUploader.Models
                 // "Error: Status can be updated for 'In Progress' plans only"
                 throw new Exception(UIConstants.SMS_ERRORS[5]);
             }
-            
-            // Update the outcome if plan is in progress stage
-            var rowsUpdated = tablePlansDAO.UpdateOutcome(Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_ID]), 
-                                                            outcome: DbConstants.PLAN_OUTCOME_ACHIEVED, 
-                                                            existingExpectedOutcome: DbConstants.PLAN_OUTCOME_IN_PROGRESS);
+
+            // placeholder for rows updated in database
+            int rowsUpdated;
+            // id of the plan being updated
+            var planId = Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_ID]);
+
+            // If the difference between
+            // number of times a task was planned 
+            // and the number of times is achieved so far
+            // is one, this means with this SMS, task would be Achieved
+            if (Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_PLANNED]) -
+                Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_ACHIEVED]) == 1)
+            {
+
+                // Update the outcome if plan is in progress stage
+                rowsUpdated = tablePlansDAO.UpdateOutcome(id: planId,
+                                                          updateTimesAchieved: true,
+                                                          outcome: DbConstants.PLAN_OUTCOME_ACHIEVED,
+                                                          existingExpectedOutcome: DbConstants.PLAN_OUTCOME_IN_PROGRESS);
+            }
+            // otherwise user is informing us
+            // that he/she has achieved a plan one (more) time
+            // so increment the times achieved field
+            else
+            {
+                rowsUpdated = tablePlansDAO.IncrementTimesAchieved(id: planId);
+            }
 
             // If update didn't happen
-            if(rowsUpdated != 1)
+            if (rowsUpdated != 1)
             {
                 // "Error: Unknown error has occured, please try again."
                 throw new Exception(UIConstants.SMS_ERRORS[6]);

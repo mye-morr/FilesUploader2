@@ -118,7 +118,7 @@ namespace FilesUploader.Controllers
                 {
                     // invoke handler funtion to do the job
                     planHandler.CreatePlan(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
-                        createPlan.Name, createPlan.DtDue, createPlan.Amount);
+                        createPlan.Name, createPlan.DtDue, createPlan.NumTimes, createPlan.Amount);
 
                     // redirect to plans page
                     return RedirectToAction("Plans");
