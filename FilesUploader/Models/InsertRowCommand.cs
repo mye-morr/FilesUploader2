@@ -87,7 +87,7 @@ namespace FilesUploader.Models
                 }
 
                 // response to user
-                returnValue = tablename + ": Row inserted sucessfully";
+                // No response to be sent in case of success
             }
 
             // return what we found

@@ -14,7 +14,7 @@ namespace FilesUploader.Models
         public string planName;
 
         // Regular expression for this command
-        public const string REGEX = @"#{1}([A-za-z])+\s+(([A-zA-z0-9,\s*])+([;])*)+";
+        public const string REGEX = @"#(plans)\s[A-Za-z0-9\s]+";
 
         /// <summary>
         /// Construtor
@@ -91,7 +91,8 @@ namespace FilesUploader.Models
             }
 
             // return the status
-            return "Congratulations on achieving " + planName;
+            // No response to be sent on success
+            return null;
         }
     }
 }

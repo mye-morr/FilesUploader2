@@ -61,7 +61,7 @@ namespace FilesUploader.Handlers
                     command.SetUser(tableLoginInfoDAO.GetUserName(userId));
 
                     // STEP - 3 : and excute it
-                    command.Execute(GetDataSource(command.TYPE));
+                    response = command.Execute(GetDataSource(command.TYPE));
                 }
                 catch (Exception ex)
                 {
