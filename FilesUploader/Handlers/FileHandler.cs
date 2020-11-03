@@ -70,7 +70,8 @@ namespace FilesUploader.Handlers
                 }
 
                 // Dispose the stream
-                uploadedFile.InputStream.Dispose(); 
+                if (uploadedFile.InputStream != null)
+                    uploadedFile.InputStream.Dispose(); 
             }
         }
 

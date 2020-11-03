@@ -33,10 +33,10 @@ namespace FilesUploader.DAO
         public List<string[]> SelectAllExpired()
         {
             return Select(" SELECT * FROM " + TBL_NAME + 
-                          " WHERE DtDue < CURRENT_TIMESTAMP " +  
-                          " AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS +
-                          " AND TimesAchieved < TimesPlanned " + 
-                          "' ORDER BY UserId DESC", null);
+                          " WHERE DtDue < CURRENT_TIMESTAMP " +
+                          " AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS + "'" +
+                          " AND TimesAchieved < TimesPlanned " +
+                          " ORDER BY UserId DESC", null);
         }
 
         /// <summary>

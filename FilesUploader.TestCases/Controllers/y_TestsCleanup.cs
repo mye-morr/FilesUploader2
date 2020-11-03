@@ -1,0 +1,346 @@
+﻿using FilesUploader.DAO;
+using FilesUploader.TestCases.Constants;
+using FilesUploader.TestCases.Utilities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Xunit;
+using System.IO;
+
+namespace FilesUploader.TestCases.Controllers
+{
+    /// <summary>
+    /// Contains test cases which are to be run 
+    /// at the end of the all test cases
+    /// </summary>
+    [Collection("Sequential")]
+    [TestCaseOrderer("FilesUploader.TestCases.Utilities.AlphabeticalOrderer", "FilesUploader.TestCases")]
+    public class y_TestsCleanup
+    {
+        /// <summary>
+        /// Deletes files in Physical Storage
+        /// </summary>
+        [Fact]
+        public void a_DeleteData_Files()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // get path to storage
+            var storagePath = Utils.GetStorageDirectory();
+            DirectoryInfo di = new DirectoryInfo($"{ storagePath }\\Temp");
+            // and delete files in temp
+            foreach (FileInfo file in di.GetFiles())
+                file.Delete();
+            foreach (DirectoryInfo dir in di.GetDirectories())
+                dir.Delete(true);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all TblFiles data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void b_DeleteData_TblFiles()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete files for user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_FILES } WHERE UserId = { accountId }", null);
+
+            // which must be deleted - total 3 files will be deleted
+            Assert.Equal(3, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes table created by user which was created in test cases
+        /// </summary>
+        [Fact]
+        public void f_DeleteData_Tables()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var username = account[0][TableLoginInfoDAO.TBL_COL_USERNAME];
+
+            // Delete table for user
+            var deleted = genericDAO.InsertUpdateRow($"DROP TABLE { username }_{ TestConstants.TEST_TABLE_NAME }", null);
+
+            // which must be deleted - just one table was there
+            Assert.Equal(-1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all TblChargesAndRefundsDetail data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void g_DeleteData_TblChargesAndRefundsDetail()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Get charges for this user
+            List<string[]> charges = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_CHARGES } WHERE UserId = { accountId }", null);
+
+            // We must get charges
+            Assert.NotNull(charges);
+
+            // and only one charge
+            Assert.Single(charges);
+
+            // Get Id of this charges
+            var chargeId = charges[0][TableChargesDAO.TBL_COL_CHARGE_ID];
+
+            // Delete charge details
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES_REFUNDS_DETAIL } WHERE Id = '{ chargeId }'", null);
+
+            // which must be deleted - just one charge was there
+            Assert.Equal(1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all TblCharges data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void h_DeleteData_TblCharges()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete charges for user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES } WHERE UserId = { accountId }", null);
+
+            // which must be deleted - just one charge was there
+            Assert.Equal(1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all TblPlans data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void i_DeleteData_TblPlans()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete files for user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId }", null);
+
+            // which must be deleted - just two plans were there
+            Assert.Equal(2, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        [Fact]
+        public void p_DeleteData_TblUserBankAccountsDetail()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Get Id For this user
+            List<string[]> bankAccount = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_USER_BANK_ACCOUNTS } WHERE UserId = { accountId }", null);
+
+            // We must get bank account
+            Assert.NotNull(bankAccount);
+
+            // and only one bank account
+            Assert.Single(bankAccount);
+
+            // Get BankToken of this bank account
+            var bankToken = bankAccount[0][TableUserBankAccountsDAO.TBL_COL_BANK_TOKEN];
+
+            // Delete details of this bank account
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_BANK_ACCOUNTS_DETAIL } WHERE BankToken = '{ bankToken }'", null);
+
+            // which must be deleted - just one account detail deleted
+            Assert.Equal(1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        [Fact]
+        public void q_DeleteData_TblUserBankAccounts()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete bank account of user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_BANK_ACCOUNTS } WHERE UserId = { accountId }", null);
+
+            // which must be deleted - just one account deleted
+            Assert.Equal(1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all the TblLoginInfo data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void z_DeleteData_TblLoginInfo()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete Roles for user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_ROLE_INFO } WHERE UserId = { accountId }", null);
+
+            // must be deleted
+            Assert.Equal(1, deleted);
+
+            // Delete devices of user
+            deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_DEVICES } WHERE UserId = { accountId }", null);
+
+            // must be deleted
+            Assert.Equal(1, deleted);
+
+            // Delete user
+            deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_LOGIN_INFO } WHERE Id = { accountId }", null);
+
+            // must be deleted
+            Assert.Equal(1, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+    }
+}

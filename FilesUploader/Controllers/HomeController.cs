@@ -226,7 +226,7 @@ namespace FilesUploader.Controllers
                     string fileName = Path.GetFileName(filePath);
                     string folderName = FileUtilities.GetUniqueFolderName(filePath);
                     string contentType = FileUtilities.GetFileType(filePath);
-                    string filePathOnServer = Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER + folderName + "\\" + fileName);
+                    string filePathOnServer = Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER) + folderName + "\\" + fileName;
                     return File(filePathOnServer, contentType, FileUtilities.GetOriginalFileName(fileName));
                 }
             }

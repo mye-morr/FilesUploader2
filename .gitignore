@@ -2,3 +2,6 @@
 /FilesUploader/obj/
 /FilesUploader/Uploads/
 /.vs/FilesUploader/
+/FilesUploader.TestCases/bin/
+/FilesUploader.TestCases/obj/
+.vs/FilesUploader/

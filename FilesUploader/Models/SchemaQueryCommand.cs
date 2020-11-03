@@ -10,7 +10,7 @@ namespace FilesUploader.Models
     public class SchemaQueryCommand : SmsCommand
     {
         // Regular expression for this command
-        public const string REGEX = @"([a-z]|[A-Z])+\s+[?]";
+        public const string REGEX = @"#([a-z]|[A-Z])+\s+[?]";
 
         /// <summary>
         /// Construtor
