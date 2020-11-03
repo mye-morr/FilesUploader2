@@ -81,7 +81,7 @@ namespace FilesUploader.DAO
         public void InsertRow(string name, DateTime datetime, int timesPlanned, long userId, string outcome, long amount = 0)
         {
             // query to fire
-            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, TimesPlanned, UserId, Outcome, {0} VALUES (@Name, @DtDue, @TimesPlanned, @UserId, @Outcome, {1}";
+            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, TimesPlanned, UserId, Outcome {0} VALUES (@Name, @DtDue, @TimesPlanned, @UserId, @Outcome {1}";
 
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -96,7 +96,7 @@ namespace FilesUploader.DAO
             {
                 // add it to query and params
                 sqlParams.Add("@Amount", amount);
-                query = string.Format(query, "Amount)", "@Amount)");
+                query = string.Format(query, ",Amount)", ",@Amount)");
             }
             else
             {
