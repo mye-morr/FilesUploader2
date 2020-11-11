@@ -167,6 +167,7 @@
     <Compile Include="DAO\TableChargesDAO.cs" />
     <Compile Include="DAO\TableChargesAndRefundsDetailDAO.cs" />
     <Compile Include="DAO\TableErrorsDAO.cs" />
+    <Compile Include="DAO\TableEventsDAO.cs" />
     <Compile Include="DAO\TableFilesDAO.cs" />
     <Compile Include="DAO\TableLoginInfoDAO.cs" />
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
@@ -181,6 +182,7 @@
     </Compile>
     <Compile Include="Handlers\BankHandler.cs" />
     <Compile Include="Handlers\CustomerHandler.cs" />
+    <Compile Include="Handlers\EventsHandler.cs" />
     <Compile Include="Handlers\FileHandler.cs" />
     <Compile Include="Handlers\PaymentHandler.cs" />
     <Compile Include="Handlers\PlanHandler.cs" />
@@ -198,6 +200,8 @@
     <Compile Include="Models\CreatePlan.cs" />
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
+    <Compile Include="Models\InsertEventCommand.cs" />
+    <Compile Include="Models\EventModel.cs" />
     <Compile Include="Models\HomeModel.cs" />
     <Compile Include="Models\InsertRowCommand.cs" />
     <Compile Include="Models\LoginModel.cs" />
@@ -205,6 +209,7 @@
     <Compile Include="Models\PaymentModel.cs" />
     <Compile Include="Models\Plan.cs" />
     <Compile Include="Models\PlansModel.cs" />
+    <Compile Include="Models\RemainingPlanCommand.cs" />
     <Compile Include="Models\SchemaQueryCommand.cs" />
     <Compile Include="Models\SettingsModel.cs" />
     <Compile Include="Models\Sms.cs" />
@@ -219,6 +224,7 @@
     <Compile Include="Models\VerifyBankAccountForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilities\BankAccountsGridBuilder.cs" />
+    <Compile Include="Utilities\EventsGridBuilder.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
@@ -241,6 +247,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Css\common.css" />
     <Content Include="Content\Css\account_create.css" />
+    <Content Include="Content\Css\home_events.css" />
     <Content Include="Content\Css\home_plans.css" />
     <Content Include="Content\Css\home_tables.css" />
     <Content Include="Content\Css\home_topics.css" />
@@ -407,6 +414,7 @@
     <Content Include="Content\DataTables\swf\flashExport.swf" />
     <Content Include="Content\font-awesome.css" />
     <Content Include="Content\fontawesome-webfont.svg" />
+    <Content Include="Content\FullCalendar\main.min.css" />
     <Content Include="Content\Icons\bank.svg" />
     <Content Include="Content\Icons\flaticon-freepik-cloud-computing.png" />
     <Content Include="Content\Icons\pdf_icon_64_64.png" />
@@ -423,7 +431,10 @@
     <Content Include="Scripts\bootstrap.bundle.min.js" />
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\FullCalendar\locales-all.min.js" />
+    <Content Include="Scripts\FullCalendar\main.min.js" />
     <Content Include="Scripts\Js\account_create.js" />
+    <Content Include="Scripts\Js\home_events.js" />
     <Content Include="Scripts\Js\home_tables.js" />
     <Content Include="Scripts\Js\home_topics.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.js" />
@@ -586,6 +597,7 @@
     <Content Include="Views\Home\Tables.cshtml" />
     <Content Include="Views\Shared\_LayoutNavUserHamburger.cshtml" />
     <Content Include="Views\Settings\All.cshtml" />
+    <Content Include="Views\Home\Events.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

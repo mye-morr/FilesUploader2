@@ -3,9 +3,6 @@ using FilesUploader.TestCases.Constants;
 using FilesUploader.TestCases.Utilities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 using System.IO;
 
@@ -70,6 +67,40 @@ namespace FilesUploader.TestCases.Controllers
 
             // which must be deleted - total 3 files will be deleted
             Assert.Equal(3, deleted);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Deletes all TblEvents data which was created in test cases
+        /// </summary>
+        [Fact]
+        public void c_DeleteData_TblEvents()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Instantitate DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // Get Id For this user
+            List<string[]> account = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = '{ TestConstants.TEST_ACCOUNT_NAME }'", null);
+
+            // We must get account
+            Assert.NotNull(account);
+
+            // and only one account
+            Assert.Single(account);
+
+            // Get Id of this account
+            var accountId = account[0][TableLoginInfoDAO.TBL_COL_ID];
+
+            // Delete files for user
+            var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_EVENTS } WHERE UserId = { accountId }", null);
+
+            // nothing will be deleted as we already deleted event
+            Assert.Equal(2, deleted);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

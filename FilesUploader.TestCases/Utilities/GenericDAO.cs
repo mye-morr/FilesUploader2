@@ -27,5 +27,10 @@ namespace FilesUploader.TestCases.Utilities
         {
             return base.CreateTable(query, sqlParams);
         }
+
+        internal object Select(string v)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

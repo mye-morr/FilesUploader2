@@ -23,10 +23,10 @@ namespace FilesUploader.DAO
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
-            sqlParams.Add("@TableName", tablename);
+            sqlParams.Add("@TableName", tablename.ToLower());
 
             // and fire
-            return Select("SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = @TableName", sqlParams);
+            return Select("SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE lower(TABLE_NAME) = @TableName", sqlParams);
         }
 
         /// <summary>

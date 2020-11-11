@@ -302,34 +302,34 @@
                     <div class="col-12 w-50">
                         <p class="mt-2 font-weight-bold">Request schema information for a particular table:</p>
                         <div class="alert-info pt-2 pb-2 pl-2 mb-2">
-                            <span>#[table name] ?</span>
+                            <span>what [tablename]</span>
                         </div>
                         <p>For example:</p>
                         <div class="alert-info pt-2 pb-2 pl-2 mb-2">
                             @if (ViewBag.Tables != null && ViewBag.Tables.Length > 0)
                             {
-                                <span>#@ViewBag.Tables[0] ?</span>
+                                <span>what @ViewBag.Tables[0] ?</span>
                             }
                             else
                             {
-                                <span>#foo ?</span>
+                                <span>what foo</span>
                             }
                         </div>
                     </div>
                     <div class="col-12 w-50">
                         <p class="font-weight-bold">Insert a row into a particular table:</p>
                         <div class="alert-info pt-2 pb-2 pl-2 mb-2">
-                            <span>#[table name] column value 1; column value 2; column value n</span>
+                            <span>add [table name] column value 1, column value 2, column value n</span>
                         </div>
                         <p>For example:</p>
                         <div class="alert-info pt-2 pb-2 pl-2">
                             @if (ViewBag.Tables != null && ViewBag.Tables.Length > 0)
                             {
-                                <span>#@ViewBag.Tables[0] inserting value with spaces; value in next column</span>
+                                <span>add @ViewBag.Tables[0] inserting value with spaces, value in next column</span>
                             }
                             else
                             {
-                                <span>#foo value for column; inserting value with spaces; value in next column</span>
+                                <span>add foo value for column; inserting value with spaces, value in next column</span>
                             }
                         </div>
                     </div>

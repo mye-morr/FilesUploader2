@@ -31,7 +31,7 @@ namespace FilesUploader.Utilities
             if (commandRegex.IsMatch(command))
             {
                 // return the object of that command
-                return new AchievePlanCommand(command.Substring(6).Trim());
+                return new AchievePlanCommand(command.Substring("done".Length).Trim());
             }
 
             // Check if this is Schema Query Command
@@ -39,7 +39,7 @@ namespace FilesUploader.Utilities
             if (commandRegex.IsMatch(command))
             {
                 // return the object of that command
-                return new SchemaQueryCommand(GetTableName(command));
+                return new SchemaQueryCommand(command.Substring("what".Length).Trim());
             }
 
             // Check if this is Insert Row Command
@@ -47,28 +47,30 @@ namespace FilesUploader.Utilities
             if (commandRegex.IsMatch(command))
             {
                 // Get the name of table specified in command
-                string tablename = GetTableName(command);
+                string tablename = command.Split(' ')[1].Trim();
 
                 // extract values to be inserted
-                string[] valuesToInsert = command.Substring(tablename.Length + 1).Trim().Split(';');
+                string[] valuesToInsert = command.Substring(command.IndexOf(tablename) + tablename.Length).Trim().Trim().Split(',');
 
                 // return object of this command
                 return new InsertRowCommand(tablename, valuesToInsert);
             }
 
-            // If we reach here, the command is not valid, so throw exception
-            throw new Exception(UIConstants.SMS_ERRORS[2]);
-        }
+            // Check if this is Remaining Plan Command
+            commandRegex = new Regex(RemainingPlanCommand.REGEX);
+            if(commandRegex.IsMatch(command))
+            {
+                // return the object of that command
+                return new RemainingPlanCommand(command.Substring("remaining".Length).Trim());
+            }
 
-        /// <summary>
-        /// Gets a table name form the command
-        /// </summary>
-        /// <param name="command">command as given by user</param>
-        /// <returns>table name from command</returns>
-        private static string GetTableName(string command)
-        {
-            // extract table name from the command i.e. after #
-            return new Regex(SmsCommand.REGEX_TABLE_NAME).Match(command).Value.Substring(1).Trim();
+            // If we reach here, means nothing is matching
+            // so insert the command data in events table
+            return new InsertEventCommand(command.Trim().Split(','));
+
+            // This is no longer a valid case
+            // If we reach here, the command is not valid, so throw exception
+            // throw new Exception(UIConstants.SMS_ERRORS[2]);
         }
     }
 }

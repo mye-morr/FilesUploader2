@@ -18,13 +18,20 @@ namespace FilesUploader.Constants
         // Indicates that (atleast one) bank account of user is verified
         public const string SESSION_VAR_BANK_ACCOUNT_VERIFIED = "BankAccountVerified";
 
+        // possible actions
+        public const string ACTION_EVENT_ADD        = "Add";
+        public const string ACTION_EVENT_DELETE     = "Delete";
+        public const string ACTION_EVENT_RENAME     = "Rename";
+        public const string ACTION_EVENT_RESCHEDULE = "Reschedule";
+
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
+        public const string DATE_FORMAT_EVENTS = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
 
         public const string DEFAULT_TOPIC = "Home";
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
-        public const string APP_VERSION = "1.82";
+        public const string APP_VERSION = "1.9";
     }
 }

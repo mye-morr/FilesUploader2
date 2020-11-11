@@ -32,7 +32,7 @@
     <!-- Requried for typeahead functionality in search box event handling -->
     <script src="~/Scripts/typeahead.bundle.js"></script>
     <!-- Custom JS events / functions -->
-    <script type="module" src="~/Scripts/Js/common.js?version=2"></script>
+    <script type="module" src="~/Scripts/Js/common.js?version=3"></script>
 
 </head>
 <body>
@@ -82,6 +82,10 @@
         <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Plans" ? "selected-nav-item font-weight-bold" : "")">
             <i class="fa fa-clock-o margin-right-10 c-green"></i>
             @Html.ActionLink("Plans", "Plans", "Home", null, null)
+        </div>
+        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Events" ? "selected-nav-item font-weight-bold" : "")">
+            <i class="fa fa-calendar margin-right-10 c-green"></i>
+            @Html.ActionLink("Events", "Events", "Home", null, null)
         </div>
 
         @if (ViewBag.Topics != null)
@@ -167,7 +171,7 @@
     @RenderBody()
 
     <!-- Footer -->
-    <div class="container">
+    <div id="page-footer" class="container">
         <div class="row justify-content-center mt-5">
             <p class="text-muted text-center"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved. | <a href="#" class="text-muted" data-toggle="modal" data-target="#attributionsModalCenter">Attributions</a></small></p>
         </div>

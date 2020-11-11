@@ -1,0 +1,223 @@
+﻿@using FilesUploader.Constants;
+@using FilesUploader.Models;
+@{
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<!-- ======== [SCRIPTS   SECTION] ====== -->
+<!-- Required for bootstrap datetimepicker framework -->
+<script src="~/Scripts/moment.min.js"></script>
+<script src="~/Scripts/bootstrap-datetimepicker.min.js"></script>
+<link rel="stylesheet" href="~/Content/bootstrap-datetimepicker.min.css" />
+<link rel="stylesheet" href="~/Content/bootstrap-datetimepicker-standalone.css" />
+<!-- JS and CSS for calendar -->
+<link href="~/Content/FullCalendar/main.min.css" rel="stylesheet" />
+<script src="~/Scripts/FullCalendar/main.min.js"></script>
+<!-- CSS for customizations for look feel -->
+<link rel="stylesheet" href="~/Content/Css/home_events.css?version=1" />
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/home_events.js?version=1"></script>
+
+<div class="page">
+    <div class="left-events">
+        <table class="w-100">
+            <tr>
+                <td><h5 class="ml-3">Day at a glance</h5></td>
+                <td class="pb-2 d-md-none d-block">
+                    <i class="fa fa-angle-up toggle-day-events"></i>
+                </td>
+            </tr>
+        </table>
+        <div class="dropdown-divider mb-0"></div>
+        <div id="eventsOfDay">
+            <ul>
+            </ul>
+            <div class="mt-4 mb-4 ml-3 mr-3 pl-3 pr-3 pt-3 pb-3 alert-info">
+                <span>No events planned.</span><br />
+                <span><small>Click on the timeline to add an event for today.</small></span>
+            </div>
+        </div>
+        <div id="unsavedChangesBarSmall" class="save-changes-dialog d-none pb-3">
+            <div class="card mt-3 ml-md-3 ml-3 mr-3">
+                <div class="card-body pt-2 pb-2">
+                    <table class="w-100">
+                        <tr>
+                            <td class="small"><strong>You have unsaved changes</strong></td>
+                            <td class="text-right" style="width: 80px">
+                                <button class="btn btn-outline-dark btn-sm">
+                                    Discard
+                                </button>
+                            </td>
+                            <td class="text-right" style="width: 80px">
+                                <button class="btn btn-primary btn-sm">
+                                    Submit
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="right-calendar">
+        @if (ViewBag.Message != null)
+        {
+            <div id="alerts" class="text-center p-1 alert" style="background-color: antiquewhite;">
+                <div>
+                    @ViewBag.Message
+                </div>
+            </div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger alert-dismissible text-center">
+                <i class="fa fa-times-circle c-red margin-right-10"></i>
+                @ViewBag.Error
+            </div>
+        }
+        <div id="calendar" class="w-100">
+        </div>
+        <div id="unsavedChangesBarBig" class="save-changes-dialog d-none">
+            <div class="card w-100 mt-3">
+                <div class="card-body pt-2 pb-2">
+                    <table class="w-100">
+                        <tr>
+                            <td><strong>You have unsaved changes</strong></td>
+                            <td class="text-right" style="width: 100px">
+                                <button class="btn btn-outline-dark">
+                                    Discard
+                                </button>
+                            </td>
+                            <td class="text-right" style="width: 100px">
+                                <button class="btn btn-primary">
+                                    Submit
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div>
+            <!-- Footer -->
+            <p class="text-muted text-center mt-3 mb-0"><small>Files Uploader | Version @GeneralConstants.APP_VERSION | Copyright © 2020-21. All rights reserved.</small></p>
+        </div>
+    </div>
+</div>
+
+<!-- Add New Event Modal -->
+<div class="modal fade" id="addNewEventModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Event</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Event Name</label>
+                    <input type="text" class="form-control requires-validation" id="eventName" placeholder="Enter name of the event">
+                    <small class="form-text text-muted">This will appear on the calendar timeline</small>
+                    <span class="field-validation-valid error-field text-danger"></span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-8">
+                        <label class="control-label">Date / Time</label>
+                        <div class="input-group" id="date-picker">
+                            <input type="text" class="form-control requires-validation" id="eventDate" placeholder="Date of the event">
+                            <div class="input-group-addon">
+                                <div class="calender-append">
+                                    <span class="fa fa-calendar"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <small class="form-text text-muted">Date / Time from when the event is planned.</small>
+                        <span class="field-validation-valid error-field text-danger"></span>
+                    </div>
+                    <div class="form-row col-md-4 col-12">
+                        <div class="form-group col-md-6 col-6">
+                            <label class="control-label">Hours</label>
+                            <input type="number" class="form-control requires-validation" id="eventHrs" min="0" max="23">
+                            <small class="form-text text-muted"></small>
+                            <span class="field-validation-valid error-field text-danger"></span>
+                        </div>
+                        <div class="form-group col-md-6 col-6">
+                            <label class="control-label">Minutes</label>
+                            <input type="number" class="form-control requires-validation" id="eventMins" min="0" max="55">
+                            <small class="form-text text-muted"></small>
+                            <span class="field-validation-valid error-field text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group d-none">
+                    <input type="text" id="eventId" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa fa-close"></i>
+                    Discard
+                </button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fa fa-calendar-plus-o margin-right-10"></i>
+                    <span>Add</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Event Modal -->
+<div class="modal fade" id="deleteEventModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Event</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete <span class="font-weight-bold">Event name</span> ?
+                <br />
+                <small class="text-muted">This action cannot be undone.</small>
+                <div class="form-group d-none">
+                    <input type="text" class="form-control d-none" id="delEventId">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                    <i class="fa fa-close"></i>
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary">
+                    <i class="fa fa-trash margin-right-10"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Context Menu on right click on a particular file -->
+<div class="dropdown-menu dropdown-menu-sm" id="eventContextMenu">
+    <a class="dropdown-item link-simple"><i class="fa fa-remove margin-right-10 c-red"></i>Delete</a>
+    <a class="dropdown-item link-simple"><i class="fa fa-edit fa-xs margin-right-10 c-blue"></i>Recategorize</a>
+</div>
+
+<!-- Form for submission -->
+<div class="d-none">
+    @using (Html.BeginForm("Events", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+    {
+        @Html.AntiForgeryToken()
+        <div id="pendingActions">
+            <!-- All pending actions to be saved to database will be added here-->
+        </div>
+        <input type="submit" value="Submit">
+    }
+</div>
+
+

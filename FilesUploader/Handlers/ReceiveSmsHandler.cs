@@ -87,6 +87,7 @@ namespace FilesUploader.Handlers
         {
             switch(commandType)
             {
+                case SmsCommand.TYPE_REMAINING_PLAN:
                 case SmsCommand.TYPE_ACHIEVE_PLAN: return tablePlansDAO;
                 default: return userTablesDAO;
             }

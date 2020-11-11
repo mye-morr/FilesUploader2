@@ -33,6 +33,9 @@ namespace FilesUploader.Controllers
         // Handler for the custom tables of users
         private TablesHandler tablesHandler = null;
 
+        // Handler for the events
+        private EventsHandler eventsHandler = null;
+
         // Reference to Database
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
@@ -41,6 +44,7 @@ namespace FilesUploader.Controllers
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
         private TableChargesDAO tableChargesDAO = null;
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
+        private TableEventsDAO tableEventsDAO = null;
 
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
@@ -50,6 +54,9 @@ namespace FilesUploader.Controllers
 
         // builder utility for custom user tables
         UserTableGridBuilder userTableGridBuilder = null;
+
+        // builder for events
+        EventsGridBuilder eventsGridBuilder = null;
 
         /// <summary>
         /// Constructor
@@ -64,16 +71,19 @@ namespace FilesUploader.Controllers
             tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
             tableChargesDAO = new TableChargesDAO();
             tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
+            tableEventsDAO = new TableEventsDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
             planHandler = new PlanHandler(tablePlansDAO);
             tablesHandler = new TablesHandler(userTablesDAO);
+            eventsHandler = new EventsHandler(tableEventsDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
             plansGridBuilder = new PlansGridBuilder(tablePlansDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUserBankAccountsDetailDAO);
             userTableGridBuilder = new UserTableGridBuilder(userTablesDAO);
+            eventsGridBuilder = new EventsGridBuilder(tableEventsDAO);
         }
 
         /// <summary>
@@ -477,6 +487,83 @@ namespace FilesUploader.Controllers
 
             // else return the model back to same page view
             return View(userTablesModel);
+        }
+
+        /**************************************************************************
+         * 
+         *             A C T I O N    F O R    E V E N T S    V I E W 
+         * 
+         **************************************************************************/
+
+        /// <summary>
+        /// Gets events of logged in user
+        /// </summary>
+        /// <param name="start">start datetime from when events are needed</param>
+        /// <param name="end">end datetime until when events are needed</param>
+        /// <returns></returns>
+        [HttpGet]
+        public string GetEvents(DateTime start, DateTime end)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                return eventsGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), start.Date);
+            }
+
+            // nothing to return 
+            return null;
+        }
+
+        /// <summary>
+        /// Invoked on call to /Home/Events
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult Events()
+        {
+            ViewBag.Message = TempData["Message"];
+            ViewBag.Error = TempData["Error"];
+            ViewBag.Title = "Events";
+
+            // Populate common view bag data
+            PopulateViewBag("Events");
+
+            return View();
+        }
+
+        /// <summary>
+        /// Invoked for adding, renaming and deleting events
+        /// </summary>
+        /// <param name="events"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult Events(List<EventModel> events)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If the session is established
+                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                {
+                    try
+                    {
+                        // process events using handler
+                        eventsHandler.ProcessEvents(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), events);
+
+                        // show success
+                        TempData["Message"] = "Changes saved on server";
+                    }
+                    catch(Exception ex)
+                    {
+                        TempData["Error"] = ex.Message;
+                    }
+
+                    // redirect to plans page
+                    return RedirectToAction("Events");
+                }
+            }
+
+            // return to Events page
+            return View("Events");
         }
 
         /// <summary>

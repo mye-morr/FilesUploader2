@@ -1,0 +1,152 @@
+﻿body {
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------- */
+/* - ------------- Functionality: Page division into columns ----------- */
+/* --------------------------------------------------------------------- */
+
+.page {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: calc(100vh - 3.5rem);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.left-events {
+    display: flex;
+    flex-direction: column;
+    min-width: 30vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1rem 0rem;
+    border-right: 1px dashed #343a40;
+}
+
+.right-calendar {
+    display: flex;
+    flex-direction: column;
+    min-width: 70vw;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1rem 3rem;
+}
+
+.calender-append {
+    display: flex;
+    align-items: center;
+    padding: .375rem .75rem;
+    margin-bottom: 0;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    text-align: center;
+    white-space: nowrap;
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+}
+
+/* --------------------------------------------------------------------- */
+/* ------------------ Functionality: Day at a glance ------------------- */
+/* --------------------------------------------------------------------- */
+#eventsOfDay {
+    transition: visibility 0s linear 300ms, opacity 300ms;
+}
+
+#eventsOfDay ul {
+    list-style-type: none;
+}
+
+#eventsOfDay ul li {
+    background-color: #fafafa;
+    margin-left: -40px;
+    padding: 0.3rem 0.7rem 0.8rem 0.7rem;
+    border-bottom: 0.5px dashed darkgray;
+    border-left: 0.5rem solid rgb(55, 136, 216);
+}
+
+.event-rename {
+    position: absolute;
+    top: 100px;
+    left: 100px;
+    z-index: 100;
+    width: 500px;
+}
+
+#page-footer {
+    display: none;
+    visibility: hidden;
+}
+
+.save-changes-dialog .card {
+    box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.1);
+    -webkit-box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.1);
+    -moz-box-shadow: 0px 2px 2px rgba(0, 0, 0, 0.1);
+}
+
+.fc-next-button,
+.fc-prev-button {
+    background-color: #343a40 !important;
+    border-color: #343a40;
+}
+
+/*****************************************************
+
+               S T Y L E    S H E E T 
+
+         F O R   M O B I L E   D E V I C E S
+
+******************************************************/
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+    body {
+        overflow: auto;
+    }
+
+    .right-calender {
+        padding: 0.8rem 0.8rem;
+    }
+
+    #calendar .fc-view-harness {
+        height: 100vh;
+        flex-shrink: 0;
+    }
+
+    #calendar .fc-toolbar-title {
+        font-size: 1.2rem !important;
+    }
+
+    #calendar .fc-view-harness {
+        min-height: 1000px;
+    }
+
+    .page {
+        flex-direction: column;
+        width: 100%;
+        height: 150vh;
+        overflow: unset;
+        box-sizing: border-box;
+    }
+
+    .left-events {
+        display: flex;
+        flex-direction: column;
+        min-width: 100vw;
+        overflow: unset;
+        padding: 1rem 0 0 0;
+        border-right: 0;
+        border-bottom: 1px dashed #343a40;
+    }
+
+    .right-calendar {
+        display: flex;
+        flex-direction: column;
+        width: 100vw;
+        height: auto;
+        overflow: unset;
+        padding: 1rem 1rem;
+        flex-shrink: 0;
+    }
+}

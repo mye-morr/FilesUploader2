@@ -12,9 +12,8 @@ namespace FilesUploader.Models
         // placeholder for values to insert
         public string[] values;
 
-        // Regular expression for this command
-        //public const string REGEX = @"[#]([a-z]|[A-Z])+\s+([A-Za-z0-9+-,;]+\s)+";
-        public const string REGEX = @"#{1}([A-za-z])+\s+(([A-zA-z0-9,\s*])+([;])*)+";
+        // Regular expression for this commandd
+        public const string REGEX = @"(add)\s[\w\d]+\s([\w\d\s]+(,)*)+";
 
         /// <summary>
         /// Construtor
@@ -69,6 +68,9 @@ namespace FilesUploader.Models
 
                     // append name to cols value string
                     valsInsertStr += "@" + colnames[colInx] + ",";
+
+                    // trim the value
+                    values[valueInx] = values[valueInx].Trim();
                 }
 
                 // remove last comma

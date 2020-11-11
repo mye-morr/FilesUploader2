@@ -52,6 +52,7 @@ $(function () {
         closeMenu("#file-context-menu"); // Invoked on right click on file icon
         closeMenu("#topics-menu");      // invoked from Hamburger on Home/Index
         closeMenu("#user-menu");        // Invoked from User-name on Home/Index
+        closeMenu("#eventContextMenu")  // Invoked from Event-box on Home/Events
     };
 
     /* -----------------------------------------------------------------------------------

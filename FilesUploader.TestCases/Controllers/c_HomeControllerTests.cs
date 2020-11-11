@@ -15,6 +15,7 @@ using System.Web.Mvc;
 using Xunit;
 using System.IO;
 using FilesUploader.TestCases.Constants;
+using Newtonsoft.Json;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -706,6 +707,319 @@ namespace FilesUploader.TestCases.Controllers
 
             // and no rows at the moment
             Assert.Null(model.DataRows);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/Events
+        /// </summary>
+        [Fact]
+        public void h01_Events_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get view
+            var view = homeController.Events() as ViewResult;
+
+            // it should not be null
+            Assert.NotNull(view);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/Events
+        /// </summary>
+        [Fact]
+        public void h02_Events_Action_Add_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // create events for user
+            var redirect = homeController.Events(new List<EventModel>() { 
+                new EventModel() { 
+                                   Action = GeneralConstants.ACTION_EVENT_ADD, Name = TestConstants.TEST_MEETING_1_NAME, 
+                                   StartDateTime = TestConstants.TEST_MEETING_1_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS, 
+                                   DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS 
+                                 }
+            }) as RedirectToRouteResult;
+
+            // it should not be null
+            Assert.NotNull(redirect);
+
+            // and redirect URL should match
+            Assert.Equal("Events", redirect.RouteValues["action"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/GetEvents
+        /// </summary>
+        [Fact]
+        public void h03_GetEvents_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // verify result
+            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, events[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_START_DATE_TIME_T, events[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_END_DATE_TIME_T, events[0].end);
+            Assert.Equal(2, events[0].classNames.Length);
+            Assert.Equal("has-menu", events[0].classNames[0]);
+            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/Events - Reschedule
+        /// </summary>
+        [Fact]
+        public void h04_Events_Action_Reschedule_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // reschedule event for user
+            var redirect = homeController.Events(new List<EventModel>() {
+                new EventModel() {
+                                   Id = events[0].id,
+                                   Action = GeneralConstants.ACTION_EVENT_RESCHEDULE, Name = TestConstants.TEST_MEETING_1_NAME,
+                                   StartDateTime = TestConstants.TEST_MEETING_1_R_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS,
+                                   DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS
+                                 }
+            }) as RedirectToRouteResult;
+
+            // it should not be null
+            Assert.NotNull(redirect);
+
+            // and redirect URL should match
+            Assert.Equal("Events", redirect.RouteValues["action"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/GetEvents - Post Reschedule
+        /// </summary>
+        [Fact]
+        public void h05_GetEvents_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // verify result
+            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, events[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, events[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, events[0].end);
+            Assert.Equal(2, events[0].classNames.Length);
+            Assert.Equal("has-menu", events[0].classNames[0]);
+            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/Events - Rename
+        /// </summary>
+        [Fact]
+        public void h06_Events_Action_Rename_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // rename event of user
+            var redirect = homeController.Events(new List<EventModel>() {
+                new EventModel() {
+                                   Id = events[0].id,
+                                   Action = GeneralConstants.ACTION_EVENT_RENAME, Name = TestConstants.TEST_MEETING_1_R_NAME,
+                                   StartDateTime = TestConstants.TEST_MEETING_1_R_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS,
+                                   DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS
+                                 }
+            }) as RedirectToRouteResult;
+
+            // it should not be null
+            Assert.NotNull(redirect);
+
+            // and redirect URL should match
+            Assert.Equal("Events", redirect.RouteValues["action"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/GetEvents - Post Rename
+        /// </summary>
+        [Fact]
+        public void h07_GetEvents_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // verify result
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_NAME, events[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, events[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, events[0].end);
+            Assert.Equal(2, events[0].classNames.Length);
+            Assert.Equal("has-menu", events[0].classNames[0]);
+            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/Events - Delete
+        /// </summary>
+        [Fact]
+        public void h08_Events_Action_Delete_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            // De-Serialize
+            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // and we have single event for user
+            Assert.Single(events);
+
+            // rename event of user
+            var redirect = homeController.Events(new List<EventModel>() {
+                new EventModel() {
+                                   Id = events[0].id,
+                                   Action = GeneralConstants.ACTION_EVENT_DELETE
+                                 }
+            }) as RedirectToRouteResult;
+
+            // it should not be null
+            Assert.NotNull(redirect);
+
+            // and redirect URL should match
+            Assert.Equal("Events", redirect.RouteValues["action"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/GetEvents - Post Delete
+        /// </summary>
+        [Fact]
+        public void h09_GetEvents_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+
+            // it will be null as we have deleted events
+            Assert.Null(eventsJson);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

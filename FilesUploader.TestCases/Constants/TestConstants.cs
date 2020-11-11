@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FilesUploader.Constants;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -21,6 +22,7 @@ namespace FilesUploader.TestCases.Constants
         public const string TBL_PLANS                       = "TblPlans";
         public const string TBL_ROLE_INFO                   = "TblRoleInfo";
         public const string TBL_USER_DEVICES                = "TblUserDevices";
+        public const string TBL_EVENTS                      = "TblEvents";
 
         // Test account
         public const string TEST_ACCOUNT_NAME           = "testaccount";
@@ -32,11 +34,33 @@ namespace FilesUploader.TestCases.Constants
         public const  float TEST_ACCOUNT_BANK_MICRO_DEP_1 = 0.32f;
         public const  float TEST_ACCOUNT_BANK_MICRO_DEP_2 = 0.45f;
         public const string TEST_TABLE_NAME             = "testtable";
+        public const string TEST_TABLE_SCEHMA           = "testtable: TestCol1(varchar), TestCol2(int)";
+        public const string TEST_TABLE_COL_1_VALUE      = "Valid Value 1";
+        public const    int TEST_TABLE_COL_2_VALUE      = 345;
         public const string TEST_PLAN_1                 = "Clean my garage";
         public const    int TEST_PLAN_1_TIMES           = 2;
         public const  float TEST_PLAN_1_AMT             = 2.5f;
         public const string TEST_PLAN_2                 = "Do laundry";
         public const    int TEST_PLAN_2_TIMES           = 1;
         public const  float TEST_PLAN_2_AMT             = 1.5f;
+
+        // Test meeting
+        // R means used in Reschedule
+        public           const string TEST_MEETING_1_NAME                 = "Meeting with Dave (Official)";
+        public           const string TEST_MEETING_1_R_NAME               = "Meeting with David (Official)";
+        public static readonly string TEST_MEETING_1_START_DATE_TIME      = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_GUI);//"09-11-2020 10:00:00 AM";
+        public static readonly string TEST_MEETING_1_START_DATE_TIME_T    = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS); // "2020-11-09T10:00:00";
+        public static readonly string TEST_MEETING_1_END_DATE_TIME_T      = DateTime.Now.AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T11:10:00";
+        public static readonly string TEST_MEETING_1_R_START_DATE_TIME    = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_GUI); //"09-11-2020 11:30:00 AM";
+        public static readonly string TEST_MEETING_1_R_START_DATE_TIME_T  = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T11:30:00";
+        public static readonly string TEST_MEETING_1_R_END_DATE_TIME_T    = DateTime.Now.AddHours(1).AddMinutes(30).AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T12:40:00";
+        public           const    int TEST_MEETING_1_DURATION_HRS         = 1;
+        public           const    int TEST_MEETING_1_DURATION_MINS        = 10;
+        public           const string TEST_MEETING_2_NAME                 = "Meeting with John";
+        public           const string TEST_MEETING_2_CATEGORY             = "Official";
+        public           const    int TEST_MEETING_2_DURATION_TOTAL_MINS  = 65;
+        public           const string TEST_MEETING_3_NAME                 = "Presentation on Azure";
+        public           const string TEST_MEETING_3_CATEGORY             = "AlphaQ";
+        public           const    int TEST_MEETING_3_DURATION_TOTAL_MINS  = 115;
     }
 }

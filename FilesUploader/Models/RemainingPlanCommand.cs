@@ -1,0 +1,76 @@
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+
+namespace FilesUploader.Models
+{
+    /// <summary>
+    /// SMS Command to find out remaining details for a plan
+    /// remaining [name of plan] => returns due date and [num_times_planned] - [num_times_achieved]
+    /// </summary>
+    public class RemainingPlanCommand : SmsCommand
+    {
+        // placeholder for plan to update as achieved
+        public string planName;
+
+        // Regular expression for this command
+        public const string REGEX = @"(remaining)\s[\w\d]+\s[\w\d\s]+";
+
+        /// <summary>
+        /// Construtor
+        /// </summary>
+        /// <param name="planName">name of plan to update as achieved</param>
+        public RemainingPlanCommand(string planName) : base(TYPE_REMAINING_PLAN)
+        {
+            this.tablename = TablePlansDAO.TBL_NAME;
+            this.planName = planName;
+        }
+
+        /// <summary>
+        /// Executes command to get plan remaining details for a plan
+        /// </summary>
+        /// <param name="dao">reference to dao</param>
+        /// <returns>due date and [num_times_planned] - [num_times_achieved]</returns>
+        public override string Execute(DAO.DAO dao)
+        {
+            // placeholder for what command will return
+            var commandReturnTxt = "";
+
+            // get DAO object
+            TablePlansDAO tablePlansDAO = dao as TablePlansDAO;
+
+            // Select a plan from dao
+            var planInDb = tablePlansDAO.Select(userId, planName);
+
+            // If we didnt get a plan for current user with this name
+            // or if we got it, but the count is not just one
+            if (planInDb == null || planInDb.Count != 1)
+            {
+                // then throw
+                // "Error: Plan with specified name does not exist"
+                throw new Exception(UIConstants.SMS_ERRORS[4]);
+            }
+
+            // if plan status is in progress
+            if (planInDb[0][TablePlansDAO.TBL_COL_OUTCOME].Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+            {
+                // find times remaining
+                var timesRemaining = (Int32.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_PLANNED]) - Int32.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_ACHIEVED]));
+
+                commandReturnTxt = $"Due { timesRemaining } " +
+                                    $"{ (timesRemaining > 1 ? "times" : "once") } until { DateTime.ParseExact(planInDb[0][TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, System.Globalization.CultureInfo.InvariantCulture).ToString(GeneralConstants.DATE_FORMAT_GUI) }";
+            }
+            else
+            {
+                commandReturnTxt = $"Achieved { Int32.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_ACHIEVED]) } of { Int32.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_PLANNED]) }" +
+                                    $" times until { DateTime.ParseExact(planInDb[0][TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, System.Globalization.CultureInfo.InvariantCulture).ToString(GeneralConstants.DATE_FORMAT_GUI) }";
+            }
+
+            // return what we decided
+            return commandReturnTxt;
+        }
+    }
+}

@@ -65,6 +65,18 @@ namespace FilesUploader
                 defaults: new { controller = "Home", action = "Plan" }
             );
 
+            routes.MapRoute(
+                name: "Home_Events",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Home", action = "Events" }
+            );
+
+            routes.MapRoute(
+                name: "Home_GetEvents",
+                url: "{controller}/{action}/{start}/{end}",
+                defaults: new { controller = "Home", action = "GetEvents" }
+            );
+
             /*****************************************
              *             ACCOUNT CONTROLLER
              ******************************************/

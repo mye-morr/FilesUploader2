@@ -16,6 +16,8 @@ namespace FilesUploader.Models
         public const string TYPE_INSERT_ROW = "Insert";
         public const string TYPE_SCHEMA_QUERY = "SchemaQuery";
         public const string TYPE_ACHIEVE_PLAN = "AchievePlan";
+        public const string TYPE_REMAINING_PLAN = "RemainingPlan";
+        public const string TYPE_INSERT_EVENT = "InsertEvent";
 
         // Command Regex
         public const string REGEX_TABLE_NAME = @"[#]([a-z]|[A-Z])+";

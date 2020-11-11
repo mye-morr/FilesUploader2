@@ -1,0 +1,130 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace FilesUploader.DAO
+{
+    /// <summary>
+    /// Programmatic representation of the physical table
+    /// in database - TblEvents
+    /// </summary>
+    public class TableEventsDAO : DAO
+    {
+        // Database Table column numbers
+        public const int TBL_COL_ID          = 0;             // id
+        public const int TBL_COL_DESC        = 1;             // desc
+        public const int TBL_COL_APPROX_TIME = 2;             // approxTim
+        public const int TBL_COL_CATEGORY    = 3;             // cat      
+        public const int TBL_COL_DATE        = 4;             // dat
+        public const int TBL_COL_TIME        = 5;             // tim
+        public const int TBL_COL_USER_ID     = 6;             // UserId
+        public const int TBL_MAX_COLS        = 7;
+
+        // table name in database
+        public const string TBL_NAME = "TblEvents";
+
+        // column name to number mapping
+        private Dictionary<int, string> COL_NAMES 
+            = new Dictionary<int, string>() {
+                                                { TBL_COL_ID            , "id" },
+                                                { TBL_COL_DESC          , "desc" },
+                                                { TBL_COL_APPROX_TIME   , "approxTim" },
+                                                { TBL_COL_CATEGORY      , "cat" },
+                                                { TBL_COL_DATE          , "dat" },
+                                                { TBL_COL_TIME          , "tim" },
+                                                { TBL_COL_USER_ID       , "UserId" },
+                                            };
+
+
+        /// <summary>
+        /// Selects all events for given user
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="start">date on which events are to be fetched</param>
+        /// <returns></returns>
+        public List<string[]> SelectAll(long userId, DateTime start)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", start.Date);
+
+            return Select($"SELECT * FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_DATE] } = @{ COL_NAMES[TBL_COL_DATE] } AND { COL_NAMES[TBL_COL_USER_ID]  } = @{ COL_NAMES[TBL_COL_USER_ID]  }", sqlParams);
+        }
+
+        /// <summary>
+        /// Inserts an entry into the table
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="description">description/name of the event</param>
+        /// <param name="approxDuration">total duration for which event lasts</param>
+        /// <param name="category">category of the event</param>
+        /// <param name="date">date of event</param>
+        /// <param name="time">time of event</param>
+        public void Insert(long userId, string description, int approxDuration, string category, DateTime date, DateTime time)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DESC]  }"          , description);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_APPROX_TIME]  }"   , approxDuration);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY]  }"      , category);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE]  }"          , date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TIME]  }"          , time.TimeOfDay);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }"       , userId);
+
+            InsertUpdateRow($"INSERT INTO { TBL_NAME } ([{ COL_NAMES[TBL_COL_DESC] }], { COL_NAMES[TBL_COL_APPROX_TIME] }, " +
+                                        $"{ COL_NAMES[TBL_COL_CATEGORY] }, { COL_NAMES[TBL_COL_DATE] }, " +
+                                        $"{ COL_NAMES[TBL_COL_TIME] }, { COL_NAMES[TBL_COL_USER_ID] }) " +
+                              $"VALUES (@{ COL_NAMES[TBL_COL_DESC] }, @{ COL_NAMES[TBL_COL_APPROX_TIME] }, " +
+                                        $"@{ COL_NAMES[TBL_COL_CATEGORY] }, @{ COL_NAMES[TBL_COL_DATE] }, " +
+                                        $"@{ COL_NAMES[TBL_COL_TIME] }, @{ COL_NAMES[TBL_COL_USER_ID] })", sqlParams);
+        }
+
+        /// <summary>
+        /// Updates an entry in the table
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="eventId">id of event to be updated</param>
+        /// <param name="description">description/name of the event</param>
+        /// <param name="approxDuration">total duration for which event lasts</param>
+        /// <param name="category">category of the event</param>
+        /// <param name="date">date of event</param>
+        /// <param name="time">time of event</param>
+        public void Update(long userId, long eventId, string description, int approxDuration, string category, DateTime date, DateTime time)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID]  }", eventId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DESC] }", description);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_APPROX_TIME] }", approxDuration);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", category);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TIME] }", time.TimeOfDay);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+
+            InsertUpdateRow($"UPDATE { TBL_NAME } " +
+                $"SET [{ COL_NAMES[TBL_COL_DESC] }] = @{ COL_NAMES[TBL_COL_DESC] }, " +
+                $"{ COL_NAMES[TBL_COL_APPROX_TIME] } = @{ COL_NAMES[TBL_COL_APPROX_TIME] }, " +
+                $"{ COL_NAMES[TBL_COL_CATEGORY] } = @{ COL_NAMES[TBL_COL_CATEGORY] }, " +
+                $"{ COL_NAMES[TBL_COL_DATE] } = @{ COL_NAMES[TBL_COL_DATE] }, " +
+                $"{ COL_NAMES[TBL_COL_TIME] } = @{ COL_NAMES[TBL_COL_TIME] } " +
+                $"WHERE { COL_NAMES[TBL_COL_ID] } = @{ COL_NAMES[TBL_COL_ID] } " +
+                $"AND { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] } ", sqlParams);
+        }
+
+        /// <summary>
+        /// Deletes event from table
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="eventId">id of event to be deleted</param>
+        public void Delete(long userId, long eventId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID]  }"     , eventId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+
+            // fire query
+            InsertUpdateRow($"DELETE FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] } AND { COL_NAMES[TBL_COL_ID] } = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
+        }
+    }
+}
