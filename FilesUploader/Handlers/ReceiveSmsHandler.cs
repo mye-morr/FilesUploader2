@@ -51,16 +51,22 @@ namespace FilesUploader.Handlers
             {
                 try
                 {
-                    // STEP - 2 : Parse a command
-                    SmsCommand command = SmsCommandParser.Parse(sms);
+                    // STEP - 2: Find username for this userid
+                    string username = tableLoginInfoDAO.GetUserName(userId);
+
+                    // STEP - 3: Get custom tables for this user
+                    string[] userTables = userTablesDAO.GetTables(username);
+
+                    // STEP - 4 : Parse a command
+                    SmsCommand command = SmsCommandParser.Parse(sms, userTables);
 
                     // set userId for it
                     command.SetUserId(userId);
 
                     // set user for it
-                    command.SetUser(tableLoginInfoDAO.GetUserName(userId));
+                    command.SetUser(username);
 
-                    // STEP - 3 : and excute it
+                    // STEP - 5 : and excute it
                     response = command.Execute(GetDataSource(command.TYPE));
                 }
                 catch (Exception ex)

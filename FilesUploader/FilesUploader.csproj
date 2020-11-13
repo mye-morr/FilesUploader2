@@ -173,6 +173,7 @@
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
     <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
+    <Compile Include="DAO\TableScheduleDAO.cs" />
     <Compile Include="DAO\TableUserBankAccountsDAO.cs" />
     <Compile Include="DAO\TableUserBankAccountsDetailDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
@@ -182,7 +183,7 @@
     </Compile>
     <Compile Include="Handlers\BankHandler.cs" />
     <Compile Include="Handlers\CustomerHandler.cs" />
-    <Compile Include="Handlers\EventsHandler.cs" />
+    <Compile Include="Handlers\ScheduleHandler.cs" />
     <Compile Include="Handlers\FileHandler.cs" />
     <Compile Include="Handlers\PaymentHandler.cs" />
     <Compile Include="Handlers\PlanHandler.cs" />
@@ -201,7 +202,7 @@
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Models\InsertEventCommand.cs" />
-    <Compile Include="Models\EventModel.cs" />
+    <Compile Include="Models\ScheduleEventModel.cs" />
     <Compile Include="Models\HomeModel.cs" />
     <Compile Include="Models\InsertRowCommand.cs" />
     <Compile Include="Models\LoginModel.cs" />
@@ -231,6 +232,7 @@
     <Compile Include="Utilities\ImageUtilities.cs" />
     <Compile Include="Utilities\Logger.cs" />
     <Compile Include="Utilities\PlansGridBuilder.cs" />
+    <Compile Include="Utilities\ScheduleGridBuilder.cs" />
     <Compile Include="Utilities\SmsCommandParser.cs" />
     <Compile Include="Utilities\TempDataStore.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
@@ -247,7 +249,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Css\common.css" />
     <Content Include="Content\Css\account_create.css" />
-    <Content Include="Content\Css\home_events.css" />
+    <Content Include="Content\Css\home_schedule.css" />
     <Content Include="Content\Css\home_plans.css" />
     <Content Include="Content\Css\home_tables.css" />
     <Content Include="Content\Css\home_topics.css" />
@@ -434,7 +436,7 @@
     <Content Include="Scripts\FullCalendar\locales-all.min.js" />
     <Content Include="Scripts\FullCalendar\main.min.js" />
     <Content Include="Scripts\Js\account_create.js" />
-    <Content Include="Scripts\Js\home_events.js" />
+    <Content Include="Scripts\Js\home_schedule.js" />
     <Content Include="Scripts\Js\home_tables.js" />
     <Content Include="Scripts\Js\home_topics.js" />
     <Content Include="Scripts\DataTables\autoFill.bootstrap.js" />
@@ -597,7 +599,7 @@
     <Content Include="Views\Home\Tables.cshtml" />
     <Content Include="Views\Shared\_LayoutNavUserHamburger.cshtml" />
     <Content Include="Views\Settings\All.cshtml" />
-    <Content Include="Views\Home\Events.cshtml" />
+    <Content Include="Views\Home\Schedule.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

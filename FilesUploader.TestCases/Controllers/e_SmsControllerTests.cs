@@ -112,7 +112,7 @@ namespace FilesUploader.TestCases.Controllers
             var response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"add { TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_COL_1_VALUE }, { TestConstants.TEST_TABLE_COL_2_VALUE }"
+                Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_COL_1_VALUE }, { TestConstants.TEST_TABLE_COL_2_VALUE }"
             }) as TwiMLResult;
 
             // We will get response
@@ -214,7 +214,7 @@ namespace FilesUploader.TestCases.Controllers
             var response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = "done non existent plan"
+                Body = "complete non existent plan"
             }) as TwiMLResult;
 
             // We will get response
@@ -229,7 +229,7 @@ namespace FilesUploader.TestCases.Controllers
             response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"done { TestConstants.TEST_PLAN_1 }"
+                Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
 
             // We will get response
@@ -270,7 +270,7 @@ namespace FilesUploader.TestCases.Controllers
             response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"done { TestConstants.TEST_PLAN_1 }"
+                Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
 
             // We will get response

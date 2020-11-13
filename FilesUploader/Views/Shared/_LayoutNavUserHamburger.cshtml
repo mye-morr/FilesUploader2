@@ -83,9 +83,9 @@
             <i class="fa fa-clock-o margin-right-10 c-green"></i>
             @Html.ActionLink("Plans", "Plans", "Home", null, null)
         </div>
-        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Events" ? "selected-nav-item font-weight-bold" : "")">
+        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Schedule" ? "selected-nav-item font-weight-bold" : "")">
             <i class="fa fa-calendar margin-right-10 c-green"></i>
-            @Html.ActionLink("Events", "Events", "Home", null, null)
+            @Html.ActionLink("Schedule", "Schedule", "Home", null, null)
         </div>
 
         @if (ViewBag.Topics != null)

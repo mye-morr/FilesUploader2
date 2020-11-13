@@ -713,10 +713,10 @@ namespace FilesUploader.TestCases.Controllers
         }
 
         /// <summary>
-        /// Tests GET on /Home/Events
+        /// Tests GET on /Home/Schedule
         /// </summary>
         [Fact]
-        public void h01_Events_GetTest()
+        public void h01_Schedule_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -725,7 +725,7 @@ namespace FilesUploader.TestCases.Controllers
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
             // invoke the get view
-            var view = homeController.Events() as ViewResult;
+            var view = homeController.Schedule() as ViewResult;
 
             // it should not be null
             Assert.NotNull(view);
@@ -735,10 +735,10 @@ namespace FilesUploader.TestCases.Controllers
         }
 
         /// <summary>
-        /// Tests POST on /Home/Events
+        /// Tests POST on /Home/Schedule
         /// </summary>
         [Fact]
-        public void h02_Events_Action_Add_PostTest()
+        public void h02_Schedule_Action_Add_PostTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -747,9 +747,9 @@ namespace FilesUploader.TestCases.Controllers
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
             // create events for user
-            var redirect = homeController.Events(new List<EventModel>() { 
-                new EventModel() { 
-                                   Action = GeneralConstants.ACTION_EVENT_ADD, Name = TestConstants.TEST_MEETING_1_NAME, 
+            var redirect = homeController.Schedule(new List<ScheduleEventModel>() { 
+                new ScheduleEventModel() { 
+                                   Action = GeneralConstants.ACTION_SCHEDULE_ADD, Name = TestConstants.TEST_MEETING_1_NAME, 
                                    StartDateTime = TestConstants.TEST_MEETING_1_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS, 
                                    DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS 
                                  }
@@ -759,17 +759,17 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(redirect);
 
             // and redirect URL should match
-            Assert.Equal("Events", redirect.RouteValues["action"]);
+            Assert.Equal("Schedule", redirect.RouteValues["action"]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests GET on /Home/GetEvents
+        /// Tests GET on /Home/GetSchedule
         /// </summary>
         [Fact]
-        public void h03_GetEvents_GetTest()
+        public void h03_GetSchedule_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -778,34 +778,34 @@ namespace FilesUploader.TestCases.Controllers
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
             // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
-            Assert.NotNull(eventsJson);
+            Assert.NotNull(scheduleJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(scheduleJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // verify result
-            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, events[0].title);
-            Assert.Equal(TestConstants.TEST_MEETING_1_START_DATE_TIME_T, events[0].start);
-            Assert.Equal(TestConstants.TEST_MEETING_1_END_DATE_TIME_T, events[0].end);
-            Assert.Equal(2, events[0].classNames.Length);
-            Assert.Equal("has-menu", events[0].classNames[0]);
-            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, schedule[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_START_DATE_TIME_T, schedule[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_END_DATE_TIME_T, schedule[0].end);
+            Assert.Equal(2, schedule[0].classNames.Length);
+            Assert.Equal("has-menu", schedule[0].classNames[0]);
+            Assert.StartsWith("data-schedule-" + schedule[0].id, schedule[0].classNames[1]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests POST on /Home/Events - Reschedule
+        /// Tests POST on /Home/Schedule - Reschedule
         /// </summary>
         [Fact]
-        public void h04_Events_Action_Reschedule_PostTest()
+        public void h04_Schedule_Action_Reschedule_PostTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -813,23 +813,23 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var eventsJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
             Assert.NotNull(eventsJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(eventsJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // reschedule event for user
-            var redirect = homeController.Events(new List<EventModel>() {
-                new EventModel() {
-                                   Id = events[0].id,
-                                   Action = GeneralConstants.ACTION_EVENT_RESCHEDULE, Name = TestConstants.TEST_MEETING_1_NAME,
+            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+                new ScheduleEventModel() {
+                                   Id = schedule[0].id,
+                                   Action = GeneralConstants.ACTION_SCHEDULE_RESCHEDULE, Name = TestConstants.TEST_MEETING_1_NAME,
                                    StartDateTime = TestConstants.TEST_MEETING_1_R_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS,
                                    DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS
                                  }
@@ -839,17 +839,17 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(redirect);
 
             // and redirect URL should match
-            Assert.Equal("Events", redirect.RouteValues["action"]);
+            Assert.Equal("Schedule", redirect.RouteValues["action"]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests GET on /Home/GetEvents - Post Reschedule
+        /// Tests GET on /Home/GetSchedule - Post Reschedule
         /// </summary>
         [Fact]
-        public void h05_GetEvents_GetTest()
+        public void h05_GetSchedule_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -857,35 +857,35 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
-            Assert.NotNull(eventsJson);
+            Assert.NotNull(scheduleJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(scheduleJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // verify result
-            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, events[0].title);
-            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, events[0].start);
-            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, events[0].end);
-            Assert.Equal(2, events[0].classNames.Length);
-            Assert.Equal("has-menu", events[0].classNames[0]);
-            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+            Assert.Equal(TestConstants.TEST_MEETING_1_NAME, schedule[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, schedule[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, schedule[0].end);
+            Assert.Equal(2, schedule[0].classNames.Length);
+            Assert.Equal("has-menu", schedule[0].classNames[0]);
+            Assert.StartsWith("data-schedule-" + schedule[0].id, schedule[0].classNames[1]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests POST on /Home/Events - Rename
+        /// Tests POST on /Home/Schedule - Rename
         /// </summary>
         [Fact]
-        public void h06_Events_Action_Rename_PostTest()
+        public void h06_Schedule_Action_Rename_PostTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -893,23 +893,23 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
-            Assert.NotNull(eventsJson);
+            Assert.NotNull(scheduleJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(scheduleJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // rename event of user
-            var redirect = homeController.Events(new List<EventModel>() {
-                new EventModel() {
-                                   Id = events[0].id,
-                                   Action = GeneralConstants.ACTION_EVENT_RENAME, Name = TestConstants.TEST_MEETING_1_R_NAME,
+            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+                new ScheduleEventModel() {
+                                   Id = schedule[0].id,
+                                   Action = GeneralConstants.ACTION_SCHEDULE_RENAME, Name = TestConstants.TEST_MEETING_1_R_NAME,
                                    StartDateTime = TestConstants.TEST_MEETING_1_R_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS,
                                    DurationMins = TestConstants.TEST_MEETING_1_DURATION_MINS
                                  }
@@ -919,17 +919,17 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(redirect);
 
             // and redirect URL should match
-            Assert.Equal("Events", redirect.RouteValues["action"]);
+            Assert.Equal("Schedule", redirect.RouteValues["action"]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests GET on /Home/GetEvents - Post Rename
+        /// Tests GET on /Home/GetSchedule - Post Rename
         /// </summary>
         [Fact]
-        public void h07_GetEvents_GetTest()
+        public void h07_GetSchedule_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -937,35 +937,35 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
-            Assert.NotNull(eventsJson);
+            Assert.NotNull(scheduleJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(scheduleJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // verify result
-            Assert.Equal(TestConstants.TEST_MEETING_1_R_NAME, events[0].title);
-            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, events[0].start);
-            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, events[0].end);
-            Assert.Equal(2, events[0].classNames.Length);
-            Assert.Equal("has-menu", events[0].classNames[0]);
-            Assert.StartsWith("data-event-" + events[0].id, events[0].classNames[1]);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_NAME, schedule[0].title);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_START_DATE_TIME_T, schedule[0].start);
+            Assert.Equal(TestConstants.TEST_MEETING_1_R_END_DATE_TIME_T, schedule[0].end);
+            Assert.Equal(2, schedule[0].classNames.Length);
+            Assert.Equal("has-menu", schedule[0].classNames[0]);
+            Assert.StartsWith("data-schedule-" + schedule[0].id, schedule[0].classNames[1]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests POST on /Home/Events - Delete
+        /// Tests POST on /Home/Schedule - Delete
         /// </summary>
         [Fact]
-        public void h08_Events_Action_Delete_PostTest()
+        public void h08_Schedule_Action_Delete_PostTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -973,23 +973,23 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
             // it should not be null
-            Assert.NotNull(eventsJson);
+            Assert.NotNull(scheduleJson);
 
             // De-Serialize
-            var events = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+            var schedule = JsonConvert.DeserializeObject<List<ScheduleJson>>(scheduleJson);
 
-            // and we have single event for user
-            Assert.Single(events);
+            // and we have single schedule for user
+            Assert.Single(schedule);
 
             // rename event of user
-            var redirect = homeController.Events(new List<EventModel>() {
-                new EventModel() {
-                                   Id = events[0].id,
-                                   Action = GeneralConstants.ACTION_EVENT_DELETE
+            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+                new ScheduleEventModel() {
+                                   Id = schedule[0].id,
+                                   Action = GeneralConstants.ACTION_SCHEDULE_DELETE
                                  }
             }) as RedirectToRouteResult;
 
@@ -997,17 +997,17 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(redirect);
 
             // and redirect URL should match
-            Assert.Equal("Events", redirect.RouteValues["action"]);
+            Assert.Equal("Schedule", redirect.RouteValues["action"]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
 
         /// <summary>
-        /// Tests GET on /Home/GetEvents - Post Delete
+        /// Tests GET on /Home/GetSchedule - Post Delete
         /// </summary>
         [Fact]
-        public void h09_GetEvents_GetTest()
+        public void h09_GetSchedule_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -1015,11 +1015,11 @@ namespace FilesUploader.TestCases.Controllers
             // Get mock controller which looks as if user logged in
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
-            // invoke the get to fetch events
-            var eventsJson = homeController.GetEvents(DateTime.Now, DateTime.Now);
+            // invoke the get to fetch schedule
+            var scheduleJson = homeController.GetSchedule(DateTime.Now, DateTime.Now);
 
-            // it will be null as we have deleted events
-            Assert.Null(eventsJson);
+            // it will be null as we have deleted schedule
+            Assert.Null(scheduleJson);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

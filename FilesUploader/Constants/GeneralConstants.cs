@@ -19,10 +19,10 @@ namespace FilesUploader.Constants
         public const string SESSION_VAR_BANK_ACCOUNT_VERIFIED = "BankAccountVerified";
 
         // possible actions
-        public const string ACTION_EVENT_ADD        = "Add";
-        public const string ACTION_EVENT_DELETE     = "Delete";
-        public const string ACTION_EVENT_RENAME     = "Rename";
-        public const string ACTION_EVENT_RESCHEDULE = "Reschedule";
+        public const string ACTION_SCHEDULE_ADD        = "Add";
+        public const string ACTION_SCHEDULE_DELETE     = "Delete";
+        public const string ACTION_SCHEDULE_RENAME     = "Rename";
+        public const string ACTION_SCHEDULE_RESCHEDULE = "Reschedule";
 
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
@@ -32,6 +32,6 @@ namespace FilesUploader.Constants
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
-        public const string APP_VERSION = "1.9";
+        public const string APP_VERSION = "1.91";
     }
 }

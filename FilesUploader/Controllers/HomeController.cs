@@ -34,7 +34,7 @@ namespace FilesUploader.Controllers
         private TablesHandler tablesHandler = null;
 
         // Handler for the events
-        private EventsHandler eventsHandler = null;
+        private ScheduleHandler scheduleHandler = null;
 
         // Reference to Database
         private TableFilesDAO tableFilesDAO = null;
@@ -45,6 +45,7 @@ namespace FilesUploader.Controllers
         private TableChargesDAO tableChargesDAO = null;
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
         private TableEventsDAO tableEventsDAO = null;
+        private TableScheduleDAO tableScheduleDAO = null;
 
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
@@ -54,6 +55,9 @@ namespace FilesUploader.Controllers
 
         // builder utility for custom user tables
         UserTableGridBuilder userTableGridBuilder = null;
+
+        // builder for schedule
+        ScheduleGridBuilder scheduleGridBuilder = null;
 
         // builder for events
         EventsGridBuilder eventsGridBuilder = null;
@@ -72,18 +76,20 @@ namespace FilesUploader.Controllers
             tableChargesDAO = new TableChargesDAO();
             tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
             tableEventsDAO = new TableEventsDAO();
+            tableScheduleDAO = new TableScheduleDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
             planHandler = new PlanHandler(tablePlansDAO);
             tablesHandler = new TablesHandler(userTablesDAO);
-            eventsHandler = new EventsHandler(tableEventsDAO);
+            scheduleHandler = new ScheduleHandler(tableScheduleDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
             plansGridBuilder = new PlansGridBuilder(tablePlansDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUserBankAccountsDetailDAO);
             userTableGridBuilder = new UserTableGridBuilder(userTablesDAO);
             eventsGridBuilder = new EventsGridBuilder(tableEventsDAO);
+            scheduleGridBuilder = new ScheduleGridBuilder(tableScheduleDAO);
         }
 
         /// <summary>
@@ -496,13 +502,31 @@ namespace FilesUploader.Controllers
          **************************************************************************/
 
         /// <summary>
-        /// Gets events of logged in user
+        /// Gets schedule of logged in user
         /// </summary>
-        /// <param name="start">start datetime from when events are needed</param>
-        /// <param name="end">end datetime until when events are needed</param>
+        /// <param name="start">start datetime from when schedule are needed</param>
+        /// <param name="end">end datetime until when schedule are needed</param>
         /// <returns></returns>
         [HttpGet]
-        public string GetEvents(DateTime start, DateTime end)
+        public string GetSchedule(DateTime start, DateTime end)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                return scheduleGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), start.Date);
+            }
+
+            // nothing to return 
+            return null;
+        }
+
+        /// <summary>
+        /// Gets schedule of logged in user
+        /// </summary>
+        /// <param name="start">start datetime from when events are needed</param>
+        /// <returns></returns>
+        [HttpGet]
+        public string GetEvents(DateTime start)
         {
             // If the session is established
             if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
@@ -515,28 +539,28 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
-        /// Invoked on call to /Home/Events
+        /// Invoked on call to /Home/Schedule
         /// </summary>
         /// <returns></returns>
-        public ActionResult Events()
+        public ActionResult Schedule()
         {
             ViewBag.Message = TempData["Message"];
             ViewBag.Error = TempData["Error"];
-            ViewBag.Title = "Events";
+            ViewBag.Title = "Schedule";
 
             // Populate common view bag data
-            PopulateViewBag("Events");
+            PopulateViewBag("Schedule");
 
             return View();
         }
 
         /// <summary>
-        /// Invoked for adding, renaming and deleting events
+        /// Invoked for adding, renaming and deleting schedule
         /// </summary>
-        /// <param name="events"></param>
+        /// <param name="schedule"></param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Events(List<EventModel> events)
+        public ActionResult Schedule(List<ScheduleEventModel> schedule)
         {
             // If our model has a valid state
             if (ModelState.IsValid)
@@ -546,8 +570,8 @@ namespace FilesUploader.Controllers
                 {
                     try
                     {
-                        // process events using handler
-                        eventsHandler.ProcessEvents(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), events);
+                        // process schedule using handler
+                        scheduleHandler.ProcessSchedule(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), schedule);
 
                         // show success
                         TempData["Message"] = "Changes saved on server";
@@ -558,12 +582,12 @@ namespace FilesUploader.Controllers
                     }
 
                     // redirect to plans page
-                    return RedirectToAction("Events");
+                    return RedirectToAction("Schedule");
                 }
             }
 
             // return to Events page
-            return View("Events");
+            return View("Schedule");
         }
 
         /// <summary>

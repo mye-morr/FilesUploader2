@@ -6,9 +6,9 @@ using System.Web;
 namespace FilesUploader.Models
 {
     /// <summary>
-    /// This model is used for add, rename and delete events
+    /// This model is used for add, rename and delete Schedule
     /// </summary>
-    public class EventModel
+    public class ScheduleEventModel
     {
         public long Id { get; set; }
         public string Name { get; set; }

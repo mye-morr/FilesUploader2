@@ -4,7 +4,7 @@
 *
 *                                          F O R
 *
-*                                       HOME/EVENTS
+*                                       HOME/SCHEDULE
 *
 **************************************************************************************/
 
@@ -165,7 +165,6 @@ $(document).ready(function () {
 
             // go over each input
             for (var inpInx = 0; inpInx < inputs.length; inpInx++) {
-                //console.log(/^[\w\d\s]+[\(]{1}[\w\d\s]+[\)]{1}$/.test('m(Official)'));
                 // if an input is empty
                 if (inputs[inpInx].value == '') {
                     showError(inputs[inpInx], inputErrors[inpInx]);
@@ -173,14 +172,17 @@ $(document).ready(function () {
                 }
             }
 
+            /*
+             * Commented as Category is optional on UI
             // A name of an event must have category in brackets
             // Meeting with Dave (Official)
             if (inputs[0].value != null && inputs[0].value != '' && /^[\w\d\s]+[\(]{1}[\w\d\s]+[\)]{1}$/.test(inputs[0].value) == false) {
                 showError(inputs[0], 'Name must contain category in single round brackets.');
                 hasError = true;
             }
+            */
 
-            // Minimum meeting time should be 1 minute
+            // Minimum meeting time should be 1 minute atleast
             if (inputs[1].value != null && inputs[1].value != '' && inputs[2].value + inputs[3].value < 1) {
                 showError(inputs[1], 'Meeting cannot be less than a minute.');
             }
@@ -212,7 +214,7 @@ $(document).ready(function () {
 
         //Go over each class list to determine id
         for (var inx = 0; inx < classList.length; inx++) {
-            if (classList[inx].startsWith('data-event')) {
+            if (classList[inx].startsWith('data-schedule')) {
                 id = classList[inx].split('-')[2];
             }
         }
@@ -270,8 +272,8 @@ $(document).ready(function () {
                pad(twelveHrFormat(event.end.getHours())) + ":" + pad(event.end.getMinutes()) + " " + ampm(event.end.getHours());
     };
 
-    // Adds an event to day at a glance
-    var addEventToDayAtAGlance = function (event) {
+    // Adds an event to planned eventsx
+    var addEventToPlannedEvents = function (event) {
 
         // get reference to the DOM item where event is to be added
         var eventsOfDay = $('#eventsOfDay ul');
@@ -287,12 +289,12 @@ $(document).ready(function () {
     };
 
     // removes all li items from the day at a glance list
-    var clearDayAtAGlance = function () {
+    var clearPlannedEvents = function () {
         $('#eventsOfDay ul').empty();
     }
 
     // shows/hides the div which contains text that no events for the day
-    var toggleNoEventsForDay = function (show) {
+    var toggleNoPlannedEventsForDay = function (show) {
 
         // get reference to div
         var eventsOfDayNoEventsDiv = $('#eventsOfDay div');
@@ -305,23 +307,23 @@ $(document).ready(function () {
     }
 
     // Adds events to day at a glance section
-    var populateDayAtAGlance = function (events) {
+    var populatePlannedEvents = function (events) {
 
         // clear all items currently in ul list
-        clearDayAtAGlance();
+        clearPlannedEvents();
 
         // If we got no events
         if (!Array.isArray(events) || events.length == 0) {
 
             // show message to user on left side
-            toggleNoEventsForDay(true);
+            toggleNoPlannedEventsForDay(true);
 
             // don't move ahead
             return;
         }
 
         // hide message that we have no events
-        toggleNoEventsForDay(false);
+        toggleNoPlannedEventsForDay(false);
 
         // sort this array by start time
         events.sort(function (event1, event2) {
@@ -332,7 +334,7 @@ $(document).ready(function () {
         for (var eventInx = 0; eventInx < events.length; eventInx++) {
 
             // and add this event to view
-            addEventToDayAtAGlance(events[eventInx]);
+            addEventToPlannedEvents(events[eventInx]);
         }
     }
 
@@ -412,40 +414,23 @@ $(document).ready(function () {
         // set calender title as date / day
         setCalenderTitle(start);
 
-        // get all events in calendar
-        var events = calendar.getEvents(); 
+        // Fetch events
+        getEvents('/Home/GetEvents', calendar.getDate())
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (eventsOfDay) {
 
-        // list which holds all events of current day
-        var eventsOfDay = [];
+                // go over each index
+                for (var eventInx = 0; eventInx < eventsOfDay.length; eventInx++) {
+                    // set date object in event
+                    eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
+                    eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
+                }
 
-        // go over each index
-        for (var eventInx = 0; eventInx < events.length; eventInx++) {
-
-            // get an event
-            var event = events[eventInx];
-
-            // if event belongs to current date
-            if (start.getDate() == event.start.getDate() &&
-                start.getMonth() == event.start.getMonth() && 
-                start.getFullYear() == event.start.getFullYear()) {
-
-                // add it to our list
-                eventsOfDay.push(event);
-            }
-        }
-
-        // pass to function to populate this into view
-        populateDayAtAGlance(eventsOfDay);
-
-        // if there are any events for this day
-        if (eventsOfDay.length > 0) {
-
-            // find out scroll to time
-            var scrollTime = moment(eventsOfDay[0].startStr).subtract(1, 'hours').format("HH") + ":00:00";
-
-            // scroll calender to first event minus 1 hour
-            calendar.scrollToTime(scrollTime)
-        }
+                // pass to function to populate this into view
+                populatePlannedEvents(eventsOfDay);
+            });
     };
 
     //
@@ -474,9 +459,17 @@ $(document).ready(function () {
         // nothing to do
     });
 
-    // Gets events from the server
-    var onGetEvents = function () {
-        return document.baseURI + '/Home/GetEvents';
+    // Gets schedule from the server
+    var onGetSchedule = function () {
+        return document.baseURI + '/Home/GetSchedule';
+    };
+
+    // Fetches user's events from the user
+    var getEvents = function (url, date) {
+        // fetch from server
+        return fetch(document.baseURI + url + '?start=' + date.toDateString(), {
+            method: "GET"
+        });
     };
 
     /*************************************************************************************
@@ -508,7 +501,7 @@ $(document).ready(function () {
                 end: 'next'
             },
             // Function to returns events for calendar
-            events: onGetEvents(),
+            events: onGetSchedule(),
             // Triggered when events are set
             eventsSet   : function (events)             { onDatesSet(calendar.getDate()) },
             // Triggered when time slot is selected
@@ -769,7 +762,7 @@ $(document).ready(function () {
             title: eventName,
             start: eventStartDateTimeStr,
             end: eventEndDateTimeStr,
-            classNames: ['has-menu', 'data-event-' + eventId]
+            classNames: ['has-menu', 'data-schedule-' + eventId]
         });
     };
 
@@ -1205,7 +1198,7 @@ $(document).ready(function () {
         togglePreNextButtons();
 
         // toggle no events dialog
-        toggleNoEventsForDay();
+        toggleNoPlannedEventsForDay();
 
         // all good
         return true;

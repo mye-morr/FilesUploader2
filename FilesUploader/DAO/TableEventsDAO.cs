@@ -6,17 +6,19 @@ namespace FilesUploader.DAO
     /// <summary>
     /// Programmatic representation of the physical table
     /// in database - TblEvents
+    /// This table stores all events of different users which are 
+    /// created using SMS Command
     /// </summary>
     public class TableEventsDAO : DAO
     {
         // Database Table column numbers
         public const int TBL_COL_ID          = 0;             // id
-        public const int TBL_COL_DESC        = 1;             // desc
-        public const int TBL_COL_APPROX_TIME = 2;             // approxTim
-        public const int TBL_COL_CATEGORY    = 3;             // cat      
-        public const int TBL_COL_DATE        = 4;             // dat
-        public const int TBL_COL_TIME        = 5;             // tim
-        public const int TBL_COL_USER_ID     = 6;             // UserId
+        public const int TBL_COL_USER_ID     = 1;             // UserId
+        public const int TBL_COL_DESC        = 2;             // desc
+        public const int TBL_COL_APPROX_TIME = 3;             // approxTim
+        public const int TBL_COL_CATEGORY    = 4;             // cat      
+        public const int TBL_COL_DATE        = 5;             // dat
+        public const int TBL_COL_TIME        = 6;             // tim
         public const int TBL_MAX_COLS        = 7;
 
         // table name in database
@@ -26,12 +28,12 @@ namespace FilesUploader.DAO
         private Dictionary<int, string> COL_NAMES 
             = new Dictionary<int, string>() {
                                                 { TBL_COL_ID            , "id" },
-                                                { TBL_COL_DESC          , "desc" },
+                                                { TBL_COL_USER_ID       , "UserId" },
+                                                { TBL_COL_DESC          , "descr" },
                                                 { TBL_COL_APPROX_TIME   , "approxTim" },
                                                 { TBL_COL_CATEGORY      , "cat" },
                                                 { TBL_COL_DATE          , "dat" },
-                                                { TBL_COL_TIME          , "tim" },
-                                                { TBL_COL_USER_ID       , "UserId" },
+                                                { TBL_COL_TIME          , "tim" },                                                
                                             };
 
 

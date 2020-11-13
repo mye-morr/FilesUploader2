@@ -1,5 +1,6 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Models;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System;
@@ -10,8 +11,7 @@ using System.Web;
 namespace FilesUploader.Utilities
 {
     /// <summary>
-    /// Builds an array of JSON result
-    /// for events which is requried by FullCalendar
+    /// Builds a list of events stored in database
     /// </summary>
     public class EventsGridBuilder
     {
@@ -49,19 +49,16 @@ namespace FilesUploader.Utilities
                     {
                         // Retrieve a row at this index
                         string[] dbRow = dbRows[rowInx];
-
-                        // add event to list
                         eventsList.Add(new EventJson() { 
                             id = Int64.Parse(dbRow[TableEventsDAO.TBL_COL_ID]),
                             title = GetTitle(dbRow[TableEventsDAO.TBL_COL_DESC], dbRow[TableEventsDAO.TBL_COL_CATEGORY]),
                             start = GetStartDate(dbRow[TableEventsDAO.TBL_COL_DATE], dbRow[TableEventsDAO.TBL_COL_TIME]),
-                            end = GetEndDate(dbRow[TableEventsDAO.TBL_COL_DATE], dbRow[TableEventsDAO.TBL_COL_TIME], Int32.Parse(dbRow[TableEventsDAO.TBL_COL_APPROX_TIME])),
-                            classNames = new string[] { "has-menu", "data-event-" + dbRow[TableEventsDAO.TBL_COL_ID] }
+                            end = GetEndDate(dbRow[TableEventsDAO.TBL_COL_DATE], dbRow[TableEventsDAO.TBL_COL_TIME], Int32.Parse(dbRow[TableEventsDAO.TBL_COL_APPROX_TIME]))
                         });
                     }
                 }
 
-                // return JSON
+                // return list that we built
                 return JsonConvert.SerializeObject(eventsList);
             }
 
@@ -94,39 +91,59 @@ namespace FilesUploader.Utilities
         }
 
         /// <summary>
-        /// Converts date string in format
-        /// Format '2020-11-05T12:30:00'
+        /// Gets start date from date and time
         /// </summary>
         /// <param name="dateStr">date in string form</param>
         /// <param name="timeStr">time part of date</param>
         /// <returns></returns>
-        public string GetStartDate(string dateStr, string timeStr)
+        public DateTime GetStartDate(string dateStr, string timeStr)
         {
-            return GetDate(dateStr, timeStr).ToString(GeneralConstants.DATE_FORMAT_EVENTS);
+            return GetDate(dateStr, timeStr);
         }
 
         /// <summary>
-        /// Converts date string in format after adding time
-        /// Format '2020-11-05T12:30:00'
+        /// Gets end date from date and time and approx time
         /// </summary>
         /// <param name="dateStr">date in string form</param>
         /// <param name="timeStr">time part of date</param>
         /// <param name="approxTime">time in minutes</param>
         /// <returns></returns>
-        public string GetEndDate(string dateStr, string timeStr, int approxTime)
+        public DateTime GetEndDate(string dateStr, string timeStr, int approxTime)
         {
-            return GetDate(dateStr, timeStr).AddMinutes(approxTime).ToString(GeneralConstants.DATE_FORMAT_EVENTS);
+            return GetDate(dateStr, timeStr).AddMinutes(approxTime);
+        }
+
+        /// <summary>
+        /// Get integer hours from the minutes
+        /// </summary>
+        /// <param name="approxTime">time in minutes</param>
+        /// <returns></returns>
+        public int GetHours(int approxTime)
+        {
+            return approxTime % 60;
+        }
+
+        /// <summary>
+        /// Get integer minutes from the minutes
+        /// </summary>
+        /// <param name="approxTime">time in minutes</param>
+        /// <returns></returns>
+        public int GetMins(int approxTime)
+        {
+            return approxTime - ((approxTime % 60)*60);
         }
     }
 
     /// <summary>
-    /// JSON needed by Full Calendar
+    /// JSON representation of event
     /// </summary>
-    public class EventJson {
+    public class EventJson
+    {
         public long id { get; set; }
         public string title { get; set; }
-        public string start { get; set; }
-        public string end { get; set; }
-        public string[] classNames { get; set; }
+        public string startStr { get { return start.ToString(); }}
+        public string endStr { get { return end.ToString(); }}
+        public DateTime start { get; set; }
+        public DateTime end { get; set; }
     }
 }

@@ -14,15 +14,15 @@
 <link href="~/Content/FullCalendar/main.min.css" rel="stylesheet" />
 <script src="~/Scripts/FullCalendar/main.min.js"></script>
 <!-- CSS for customizations for look feel -->
-<link rel="stylesheet" href="~/Content/Css/home_events.css?version=1" />
+<link rel="stylesheet" href="~/Content/Css/home_schedule.css?version=103" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_events.js?version=1"></script>
+<script type="module" src="~/Scripts/Js/home_schedule.js?version=103"></script>
 
 <div class="page">
     <div class="left-events">
         <table class="w-100">
             <tr>
-                <td><h5 class="ml-3">Day at a glance</h5></td>
+                <td><h5 class="ml-3">Planned Events</h5></td>
                 <td class="pb-2 d-md-none d-block">
                     <i class="fa fa-angle-up toggle-day-events"></i>
                 </td>
@@ -210,7 +210,7 @@
 
 <!-- Form for submission -->
 <div class="d-none">
-    @using (Html.BeginForm("Events", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+    @using (Html.BeginForm("Schedule", "Home", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
     {
         @Html.AntiForgeryToken()
         <div id="pendingActions">

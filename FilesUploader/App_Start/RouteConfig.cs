@@ -66,14 +66,20 @@ namespace FilesUploader
             );
 
             routes.MapRoute(
-                name: "Home_Events",
+                name: "Home_Schedule",
                 url: "{controller}/{action}",
-                defaults: new { controller = "Home", action = "Events" }
+                defaults: new { controller = "Home", action = "Schedule" }
+            );
+
+            routes.MapRoute(
+                name: "Home_GetSchedule",
+                url: "{controller}/{action}/{start}/{end}",
+                defaults: new { controller = "Home", action = "GetSchedule" }
             );
 
             routes.MapRoute(
                 name: "Home_GetEvents",
-                url: "{controller}/{action}/{start}/{end}",
+                url: "{controller}/{action}/{start}",
                 defaults: new { controller = "Home", action = "GetEvents" }
             );
 

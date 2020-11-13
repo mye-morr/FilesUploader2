@@ -57,6 +57,9 @@ namespace FilesUploader.Models
                 // placeholder for insert query col names
                 string colsInsertStr = string.Empty;
 
+                // add userId to values
+                values.Insert(0, userId.ToString());
+
                 // go over each column, value of this table, skip first column
                 for (int valueInx = 0, colInx = 1; valueInx < values.Count; valueInx++, colInx++)
                 {
@@ -70,10 +73,9 @@ namespace FilesUploader.Models
                     values[valueInx] = values[valueInx].Trim();
                 }
 
-                // Insert UserId in the command and in values
-                colsInsertStr += "[" + "UserId" + "]";
-                valsInsertStr += "@" + "UserId";
-                values.Add(userId.ToString());
+                // remove last comma
+                valsInsertStr = valsInsertStr.Trim(',');
+                colsInsertStr = colsInsertStr.Trim(',');
 
                 // and fire it
                 int rowsInserted = userTablesDAO.Insert(tablename, colsInsertStr, valsInsertStr, values.ToArray<string>());

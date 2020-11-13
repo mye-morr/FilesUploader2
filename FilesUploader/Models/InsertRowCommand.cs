@@ -13,7 +13,7 @@ namespace FilesUploader.Models
         public string[] values;
 
         // Regular expression for this commandd
-        public const string REGEX = @"(add)\s[\w\d]+\s([\w\d\s]+(,)*)+";
+        public static string REGEX = @"(TBL)\s([\w\d\s]+(,)*)+";
 
         /// <summary>
         /// Construtor
