@@ -49,19 +49,22 @@ namespace FilesUploader.TestCases.Constants
         // R means used in Reschedule
         public           const string TEST_MEETING_1_NAME                 = "Meeting with Dave (Official)";
         public           const string TEST_MEETING_1_R_NAME               = "Meeting with David (Official)";
-        public static readonly string TEST_MEETING_1_START_DATE_TIME      = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_GUI);//"09-11-2020 10:00:00 AM";
+        public static readonly string TEST_MEETING_1_START_DATE_TIME      = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"09-11-2020 10:00:00 AM"; // "2020-11-15T14:30:00+05:30"
         public static readonly string TEST_MEETING_1_START_DATE_TIME_T    = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS); // "2020-11-09T10:00:00";
         public static readonly string TEST_MEETING_1_END_DATE_TIME_T      = DateTime.Now.AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T11:10:00";
-        public static readonly string TEST_MEETING_1_R_START_DATE_TIME    = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_GUI); //"09-11-2020 11:30:00 AM";
+        public static readonly string TEST_MEETING_1_R_START_DATE_TIME    = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_EVENTS); //"09-11-2020 11:30:00 AM";
         public static readonly string TEST_MEETING_1_R_START_DATE_TIME_T  = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T11:30:00";
         public static readonly string TEST_MEETING_1_R_END_DATE_TIME_T    = DateTime.Now.AddHours(1).AddMinutes(30).AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS);//"2020-11-09T12:40:00";
         public           const    int TEST_MEETING_1_DURATION_HRS         = 1;
         public           const    int TEST_MEETING_1_DURATION_MINS        = 10;
         public           const string TEST_MEETING_2_NAME                 = "Meeting with John";
         public           const string TEST_MEETING_2_CATEGORY             = "Official";
-        public           const    int TEST_MEETING_2_DURATION_TOTAL_MINS  = 65;
-        public           const string TEST_MEETING_3_NAME                 = "Presentation on Azure";
-        public           const string TEST_MEETING_3_CATEGORY             = "AlphaQ";
-        public           const    int TEST_MEETING_3_DURATION_TOTAL_MINS  = 115;
+        public           const    int TEST_MEETING_2_DURATION_TOTAL_MINS  = 0;
+        public           const string TEST_MEETING_3_NAME                 = "Meeting with Sam";
+        public           const string TEST_MEETING_3_CATEGORY             = "Official";
+        public           const    int TEST_MEETING_3_DURATION_TOTAL_MINS  = 65;
+        public           const string TEST_MEETING_4_NAME                 = "Presentation on Azure";
+        public           const string TEST_MEETING_4_CATEGORY             = "AlphaQ";
+        public           const    int TEST_MEETING_4_DURATION_TOTAL_MINS  = 115;
     }
 }

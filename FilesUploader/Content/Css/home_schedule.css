@@ -93,6 +93,60 @@
     border-color: #343a40;
 }
 
+/* --------------------------------------------------------------------- */
+/* --------------- Functionality: Event rename div/input --------------- */
+/* --------------------------------------------------------------------- */
+
+.rename-div {
+    position: relative;
+    width: 100%;
+}
+
+.rename-input {
+    font-family: inherit;
+    width: 100%;
+    border: 0;
+    outline: 0;
+    font-size: 0.85rem;
+    color: #fff;
+    background: transparent;
+    color: cyan;
+    transition: border-color 0.2s;
+}
+
+.rename-input::placeholder {
+   color: cyan;
+}
+
+.rename-input:placeholder-shown ~ .form__label {
+   font-size: 0.85rem;
+   cursor: text;
+}
+
+.rename-input:focus ~ .form__label {
+   position: absolute;
+   top: 0;
+   display: block;
+   transition: 0.2s;
+   font-size: 0.85rem;
+   color: #11998e;
+   font-weight: 700;
+}
+
+.rename-input:required, .rename-input:invalid {
+    box-shadow: none;
+}
+
+.event-rename-close-btn {
+    position: absolute;
+    top: -2px;
+    right: 0.2rem;
+    width: 1rem;
+    font-weight: 100;
+    font-size: 1.1rem;
+    color: cyan;
+}
+
 /*****************************************************
 
                S T Y L E    S H E E T 

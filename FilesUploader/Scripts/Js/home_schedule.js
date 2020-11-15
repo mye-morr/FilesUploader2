@@ -289,12 +289,12 @@ $(document).ready(function () {
     };
 
     // removes all li items from the day at a glance list
-    var clearPlannedEvents = function () {
+    var clearLoggedEvents = function () {
         $('#eventsOfDay ul').empty();
     }
 
-    // shows/hides the div which contains text that no events for the day
-    var toggleNoPlannedEventsForDay = function (show) {
+    // shows/hides the div which contains text that no logged events for the day
+    var toggleNoLoggedEventsForDay = function (show) {
 
         // get reference to div
         var eventsOfDayNoEventsDiv = $('#eventsOfDay div');
@@ -306,24 +306,24 @@ $(document).ready(function () {
             eventsOfDayNoEventsDiv.addClass('d-none');
     }
 
-    // Adds events to day at a glance section
-    var populatePlannedEvents = function (events) {
+    // Adds events to logged events section
+    var populateLoggedEvents = function (events) {
 
         // clear all items currently in ul list
-        clearPlannedEvents();
+        clearLoggedEvents();
 
         // If we got no events
         if (!Array.isArray(events) || events.length == 0) {
 
             // show message to user on left side
-            toggleNoPlannedEventsForDay(true);
+            toggleNoLoggedEventsForDay(true);
 
             // don't move ahead
             return;
         }
 
         // hide message that we have no events
-        toggleNoPlannedEventsForDay(false);
+        toggleNoLoggedEventsForDay(false);
 
         // sort this array by start time
         events.sort(function (event1, event2) {
@@ -367,8 +367,9 @@ $(document).ready(function () {
     // Ref: https://fullcalendar.io/docs/select-callback
     //
     var onSelect = function (selectionInfo) {
-        // show modal to user
-        showAddEventModal(selectionInfo.startStr);
+
+        // process this event
+        doProcessEvent(EVENT_ACTION_ADD, null, [selectionInfo.startStr, null]);
         calendar.unselect();
     };
 
@@ -378,8 +379,8 @@ $(document).ready(function () {
     // Ref: https://fullcalendar.io/docs/eventClick
     //
     var onEventClick = function (eventClickInfo) {
-        // show rename event modal
-        showRenameEventModal(eventClickInfo.event.title, eventClickInfo.event.startStr, eventClickInfo.event.endStr, eventClickInfo.event.id);
+        hideRenameBox();  // hide any old rename box in other event
+        showRenameEventBox(eventClickInfo.event);
     };
 
     //
@@ -390,7 +391,7 @@ $(document).ready(function () {
     var onEventDrop = function (eventDropInfo) {
 
         // process this event
-        doProcessEvent(EVENT_ACTION_RESCHEDULE, eventDropInfo.event);
+        doProcessEvent(EVENT_ACTION_RESCHEDULE, eventDropInfo.event, eventDropInfo.event.title);
     };
 
     //
@@ -416,20 +417,27 @@ $(document).ready(function () {
 
         // Fetch events
         getEvents('/Home/GetEvents', calendar.getDate())
-            .then(function (response) {
-                return response.json();
+            .then(response => response.text())
+            .then(function (responseText) {
+                if (responseText != '')
+                    return JSON.parse(responseText);
+                else
+                    return null;
             })
             .then(function (eventsOfDay) {
 
-                // go over each index
-                for (var eventInx = 0; eventInx < eventsOfDay.length; eventInx++) {
-                    // set date object in event
-                    eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
-                    eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
-                }
+                // if we got events
+                if (eventsOfDay != null) {
+                    // go over each index
+                    for (var eventInx = 0; eventInx < eventsOfDay.length; eventInx++) {
+                        // set date object in event
+                        eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
+                        eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
+                    }
 
-                // pass to function to populate this into view
-                populatePlannedEvents(eventsOfDay);
+                    // pass to function to populate this into view
+                    populateLoggedEvents(eventsOfDay);
+                }
             });
     };
 
@@ -447,10 +455,8 @@ $(document).ready(function () {
         // find out the event which is clicked
         var event = calendar.getEventById(getDataId(classList));
 
-        // prepare modal for recategorize
-        prepareRecategorizeEventModal(event.title, event.startStr, event.endStr, event.id);
-        // prepare modal for delete
-        prepareDeleteModelToShow(event.title, event.id);
+        // set event id in temp space
+        $('#tempEventId').val(event.id);
 
         // show context menu
         showContextMenu(e);
@@ -519,7 +525,8 @@ $(document).ready(function () {
             selectLongPressDelay: 100,
             editable    : true,
             nowIndicator: true,
-            scrollTime  : scrollTime
+            scrollTime  : scrollTime,
+            slotDuration: '00:30:00' 
         });
 
         // and finally render
@@ -582,169 +589,41 @@ $(document).ready(function () {
     $("#eventContextMenu a").on("click", function () {
         $(this).parent().hide();
 
+        // get event id from temp saved area
+        var eventId = $('#tempEventId').val();
+
         // handle based on menu item type
         switch ($(this).text().trim()) {
-            case MENU_ITEM_DELETE: showDeleteModal(); break;
+            case MENU_ITEM_DELETE: doProcessEvent(EVENT_ACTION_DELETE, null, eventId); break;
             case MENU_ITEM_RECATEGORIZE:
-                showRecategorizeEventModal();
+                hideRenameBox(); // hide rename box in any other event
+                showRenameEventBox(calendar.getEventById(eventId));
                 break;
         }
     });
 
-    /*************************************************************************************
-    *
-    *                          MODAL FOR ADD / RENAME / DELETE EVENT
-    *
-    **************************************************************************************/
-
-    var MODAL_TITLE_ADD_EVENT           = 'Add New Event';
-    var MODAL_TITLE_RENAME_EVENT        = 'Rename Event';
-    var MODAL_TITLE_RECATEGORIZE_EVENT  = 'Recategorize Event';
-    var MODAL_BTN_ADD_TO_CALENDAR       = 'Add to Calendar';
-    var MODAL_BTN_RENAME                = 'Rename';
-    var MODAL_BTN_RECATEGORIZE          = 'Recategorize';
-    var MODAL_BTN_DELETE                = 'Delete';
-    var NEW_EVENT_ID_PREFIX             = "N";
+    var NEW_EVENT_ID_PREFIX = "N";
 
     // generates ID for new events
     var newId = function (inx) {
         return NEW_EVENT_ID_PREFIX + inx;
     }
 
-    // Populates various values in delete modal, but doesn't show
-    var prepareDeleteModelToShow = function (title, eventId) {
-        // set event title in modal
-        $('#deleteEventModal .modal-body span.font-weight-bold').html(title);
+    // Hides event rename box
+    window.hideRenameBox = function () {
 
-        // set event id in modal
-        $('#deleteEventModal .modal-body #delEventId').val(eventId);
-    };
+        var element = $('.fc-event-title-container input').parentsUntil('.has-menu').parent()[0];
+        if (element != undefined) {
 
-    // Shows delete modal on screen
-    var showDeleteModal = function () {
-        $('#deleteEventModal').modal('show');
-    };
+            // get Id of the event
+            var eventId = getDataId($('.fc-event-title-container input').parentsUntil('.has-menu').parent()[0].classList);
 
-    // Populates various values in add/rename modal, but doesn't show
-    var prepareAddRenameModelToShow = function (modalTitle, title, date, hrs, min, eventId, readonlyTitle, readonlyDateTime, btnTxt) {
-        // get all inputs in the modal
-        var inputs = $('#addNewEventModal input.requires-validation');
+            // get existing event from calendar
+            var event = calendar.getEventById(eventId);
 
-        // clear any existing errors on the inputs
-        clearErrors(inputs);
-
-        // go over each input
-        for (var inpInx = 0; inpInx < inputs.length; inpInx++) {
-            // clear error field
-            clearError(inputs[inpInx]);
-            // clear input field
-            inputs[inpInx].value = '';
+            event.setProp('title', event.title);
+            $($('.fc-event-title-container input')).parentsUntil('.fc-event-title-container').html('');
         }
-
-        // clear hidden input fields
-        $('#addNewEventModal .modal-title').html(modalTitle);
-
-        // Set modal title
-        $('#addNewEventModal #eventName').val(title);
-
-        // Set Event name Field
-        if (title != null) {
-            $('#addNewEventModal #eventName').val(title);
-        }
-
-        // Set Date Field
-        if (date != null) {
-            $('#addNewEventModal #eventDate').val(date);
-            // Calender module shown in modal
-            $('#date-picker').datetimepicker({
-                format: 'DD-MM-YYYY h:mm:ss A',
-                useCurrent: false,
-                defaultDate: moment(date, 'DD-MM-YYYY hh:mm:ss A').toDate(),
-                // Icons as Bootstrap 4 is not using Glyphicons anymore
-                icons: {
-                    time: 'fa fa-clock-o',
-                    date: 'fa fa-calendar',
-                    up: 'fa fa-chevron-up',
-                    down: 'fa fa-chevron-down',
-                    previous: 'fa fa-chevron-left',
-                    next: 'fa fa-chevron-right',
-                    today: 'fa fa-check',
-                    clear: 'fa fa-trash',
-                    close: 'fa fa-times'
-                }
-            });
-        }
-
-        // Set Hour Field
-        if (hrs != null) {
-            $('#addNewEventModal #eventHrs').val(hrs);
-        }
-
-        // Set Minutes Field
-        if (min != null) {
-            $('#addNewEventModal #eventMins').val(min);
-        }
-
-        // Set event Id
-        if (eventId != null) {
-            $('#addNewEventModal #eventId').val(eventId);
-        }
-
-        // Set title to readonly if true
-        $('#addNewEventModal #eventName').attr("readonly", readonlyTitle);
-        // Set date time to readonly if true
-        $('#addNewEventModal #eventDate').attr("readonly", readonlyDateTime);
-        $('#addNewEventModal #eventHrs').attr("readonly", readonlyDateTime);
-        $('#addNewEventModal #eventMins').attr("readonly", readonlyDateTime);
-
-        // rename button
-        $('#addNewEventModal .modal-footer button.btn-primary span').html(btnTxt);
-    };
-
-    // Prepares rename event modal
-    var prepareRecategorizeEventModal = function (title, startStr, endStr, eventId) {
-
-        // find hours and minutes of meeting
-        var hrsMins = diffHrsMins(startStr, endStr);
-
-        // show modal
-        _showAddEventModal(true, false, MODAL_TITLE_RECATEGORIZE_EVENT, title, getDateStr(new Date(startStr)), hrsMins[0], hrsMins[1], eventId, false, true, MODAL_BTN_RECATEGORIZE);
-    };
-
-    // Show pre-prepared rename event modal
-    var showRecategorizeEventModal = function () {
-
-        // show the modal
-        _showAddEventModal(false, true);
-    };
-
-    // Shows rename event modal
-    var showRenameEventModal = function (title, startStr, endStr, eventId) {
-
-        // find hours and minutes of meeting
-        var hrsMins = diffHrsMins(startStr, endStr);
-
-        // show modal
-        _showAddEventModal(true, true, MODAL_TITLE_RENAME_EVENT, title, getDateStr(new Date(startStr)), hrsMins[0], hrsMins[1], eventId, false, true, MODAL_BTN_RENAME);
-    };
-
-    // Shows add event modal
-    var showAddEventModal = function (dateStr) {
-
-        // show modal
-        _showAddEventModal(true, true, MODAL_TITLE_ADD_EVENT, '', getDateStr(new Date(dateStr)), 1, 0, null, false, false, MODAL_BTN_ADD_TO_CALENDAR);
-    };
-
-    // Shows modal on screen
-    var _showAddEventModal = function (prepare, show, modalTitle, title, date, hrs, min, eventId, readonlyTitle, readonlyDateTime, btnTxt) {
-
-        // populate values
-        if (prepare)
-            prepareAddRenameModelToShow(modalTitle, title, date, hrs, min, eventId, readonlyTitle, readonlyDateTime, btnTxt);
-
-        // finally show modal on screen
-        if(show)
-            $('#addNewEventModal').modal('show');
     };
 
     /*************************************************************************************
@@ -834,6 +713,31 @@ $(document).ready(function () {
         // remove from the list
         $('form #pendingActions #' + eventId).remove();
 
+        // reset the pending list Ids based on index
+        resetPendingListIds();
+    };
+
+    // Reorders elements in the pending list to match the 
+    // Ids with indexes
+    var resetPendingListIds = function () {
+
+        // get divs in pending list
+        var divs = $('#pendingActions div');
+
+        // go over each div
+        for (var divInx = 0; divInx < divs.length; divInx++) {
+
+            // get all inputs in this div
+            var inputs = $('#pendingActions #' + divs[divInx].id + ' input');
+
+            // go over each input
+            for (var inx = 0; inx < inputs.length; inx++) {
+                // get id of this element
+                var inpId = inputs[inx].id;
+                inputs[inx].id = '[' + divInx + ']' + inpId.substring(inpId.indexOf('.'));
+                inputs[inx].name = inputs[inx].id;
+            }
+        }
     };
 
     // Checks if the event is a newly created 
@@ -925,6 +829,11 @@ $(document).ready(function () {
         _addEventToPendingList(EVENT_ACTION_DELETE, eventId);
     };
 
+    // Adds event to be rescheduled to pending list
+    var addRescheduleEventToPendingList = function (eventId, name, eventStartDateTime, eventDurationHrs, eventDurationMins) {
+        _addEventToPendingList(EVENT_ACTION_RENAME, eventId, name, eventStartDateTime, eventDurationHrs, eventDurationMins);
+    };
+
     // Adds event to be renamed to pending list
     var addRenameEventToPendingList = function (eventId, newName, eventStartDateTime, eventDurationHrs, eventDurationMins) {
         _addEventToPendingList(EVENT_ACTION_RENAME, eventId, newName, eventStartDateTime, eventDurationHrs, eventDurationMins);
@@ -934,21 +843,6 @@ $(document).ready(function () {
     var addNewEventToPendingList = function (eventName, eventStartDateTime, eventDurationHrs, eventDurationMins) {
         return _addEventToPendingList(EVENT_ACTION_ADD, null, eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
     };
-
-    // Adds event to be reschedules to pending list
-    var addRescheduleEventToPendingList = function (eventId, eventName, eventStartDateTime, eventDurationHrs, eventDurationMins) {
-        return  _addEventToPendingList(EVENT_ACTION_RESCHEDULE, eventId, eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
-    };
-
-    // 
-    // Event handler for button on Add New Event Modal for buttons 
-    // 'Add to Calender' / 'Rename' / 'Recategorize'
-    //
-    $('.modal-footer button.btn-primary').on('click', function (e) {
-
-        // process event via handler by sending button text which caused this event
-        doProcessEvent($(this).text().trim(), null, this);
-    });
 
     // 
     // Event handler for button Submit on the save changes dialog
@@ -960,8 +854,32 @@ $(document).ready(function () {
         doProcessEvent($(this).text().trim(), null, null);
     });
 
+    // Shows in-place rename box
+    var showRenameEventBox = function (event) {
+
+        // create input div with input text box
+        var inputDiv = '<div class="rename-div field">' +
+            '<div class="event-rename-close-btn"><a onclick="hideRenameBox()"><i class="fa fa-times-circle-o"></i></a></div>' +
+            '<input type="input" value="' + event.title + '" class="rename-input" placeholder="Enter Name" required />' +
+            '</div >';
+
+        $('.data-schedule-' + event.id + ' .fc-event-title-container').html(inputDiv)
+        var currVal = $('.' + event.classNames[1] + ' .fc-event-title-container input').val();
+        $('.' + event.classNames[1] + ' .fc-event-title-container input').focus();
+        $('.' + event.classNames[1] + ' .fc-event-title-container input').val('');
+
+        // Move cursor to end of input if this is not a New event
+        if (currVal != 'New Event') {    
+            $('.' + event.classNames[1] + ' .fc-event-title-container input').val(currVal);
+        }
+    };
+
     // Processes and event
-    var doProcessEvent = function (eventType, event, thisRef) {
+    // where:
+    //  params are
+    //      startDateTimeStr, endDateTimeStr in cae of Add event
+    //      new name in case of rename
+    var doProcessEvent = function (eventType, event, params) {
 
         // assume processing will happen
         var couldProcess = true;
@@ -969,13 +887,13 @@ $(document).ready(function () {
         // perform action depending upon the event type
         switch (eventType) {
 
-            case MODAL_BTN_ADD_TO_CALENDAR  : couldProcess = handleAddNewEvent();          break;
-            case MODAL_BTN_RECATEGORIZE     :
-            case MODAL_BTN_RENAME           : couldProcess = handleRenameEvent();          break;
-            case MODAL_BTN_DELETE           : couldProcess = handleDeleteEvent();          break;
-            case EVENT_ACTION_RESCHEDULE    : couldProcess = handleRescheduleEvent(event); break;
-            case BTN_SUBMIT_CHANGES         : couldProcess = handleSubmitChanges();        break;
-            case BTN_DISCARD_CHANGES        : couldProcess = handleDiscardChanges();       break;
+            case EVENT_ACTION_ADD           : couldProcess = handleAddNewEvent(params[0], params[1]);   break;
+            case MENU_ITEM_RECATEGORIZE:
+            case EVENT_ACTION_RENAME        : couldProcess = handleRenameEvent(event, params);          break;
+            case EVENT_ACTION_DELETE        : couldProcess = handleDeleteEvent(params);                 break;
+            case EVENT_ACTION_RESCHEDULE    : couldProcess = handleRescheduleEvent(event);              break;
+            case BTN_SUBMIT_CHANGES         : couldProcess = handleSubmitChanges();                     break;
+            case BTN_DISCARD_CHANGES        : couldProcess = handleDiscardChanges();                    break;
         }
 
         // if we couldprocess the event, do things further
@@ -987,9 +905,6 @@ $(document).ready(function () {
             // toggle prev next buttons
             togglePreNextButtons();
 
-            // hide the modal
-            $(thisRef).parentsUntil('div.modal').parent().modal('hide');
-
             // update day at a glance
             onDatesSet(calendar.getDate());
         }
@@ -998,39 +913,27 @@ $(document).ready(function () {
     //
     // Event handler for add new event
     //
-    var handleAddNewEvent = function () {
+    var handleAddNewEvent = function (startStr, endStr, eventName = "New Event") {
 
-        // placeholer for all input errors
-        var inputErrors = [
-            "Please provide event name",
-            "Please provde Date/Time",
-            "*",
-            "*"
-        ];
+        var eventStartDateTimeDt    = new Date(startStr);
+        var eventStartDateTimeStr = dateToISO(eventStartDateTimeDt);
+        var eventEndDateTimeStr;
+        var hrsMins;
 
-        // get all inputs in the modal
-        var inputs = $('#addNewEventModal input.requires-validation');
+        if (endStr == null) {
+            eventEndDateTimeStr = dateToISO(eventStartDateTimeDt.addHours(1));
+            hrsMins = [1, 0];
+        }
+        else {
+            eventEndDateTimeStr = dateToISO(new Date(endStr));
 
-        // validate inputs
-        var hasError = validateInputs(inputs, inputErrors);
-
-        // if we have error, don't go further
-        if (hasError)
-            return false; // indicate we could not process
-
-        // Now that things are validated, pick the things we need
-        var eventName           = $('#addNewEventModal #eventName').val();
-        var eventStartDateTime  = $('#addNewEventModal #eventDate').val();
-        var eventDurationHrs    = $('#addNewEventModal #eventHrs').val();
-        var eventDurationMins   = $('#addNewEventModal #eventMins').val();
-
-        var eventStartDateTimeDt    = date(eventStartDateTime);
-        var eventStartDateTimeStr   = dateToISO(eventStartDateTimeDt);
-        var eventEndDateTimeStr     = dateToISO(eventStartDateTimeDt.addHours(eventDurationHrs).addMins(eventDurationMins));
+            // find hours and minutes of meeting
+            hrsMins = diffHrsMins(startStr, endStr);
+        }
 
         // add it as pending action to be sent to server on submit button
-        var eventId = addNewEventToPendingList(eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
-
+        var eventId = addNewEventToPendingList(eventName, startStr, hrsMins[0], hrsMins[1]);
+        
         // Add event to full calendar
         fcAddEvent(eventId, eventName, eventStartDateTimeStr, eventEndDateTimeStr);
 
@@ -1041,32 +944,19 @@ $(document).ready(function () {
     //
     // Event handler for rename / recategorize event
     //
-    var handleRenameEvent = function () {
+    var handleRenameEvent = function (event, newName) {
 
-        // placeholer for all input errors
-        var inputErrors = [
-            "Please provide event name",
-            "Please provde Date/Time",
-            "*",
-            "*"
-        ];
+        // get value
+        var valToSet = newName;
 
-        // get all inputs in the modal
-        var inputs = $('#addNewEventModal input.requires-validation');
+        if (valToSet == undefined || valToSet.trim() == '')
+            valToSet = event.title;
 
-        // validate inputs
-        var hasError = validateInputs(inputs, inputErrors);
+        // and set new title
+        event.setProp('title', valToSet);
 
-        // if we have error, don't go further
-        if (hasError)
-            return false; // indicate we could not process
-
-        // Now that things are validated, pick the things we need
-        var eventId             = $('#addNewEventModal #eventId').val();
-        var eventName           = $('#addNewEventModal #eventName').val();
-        var eventStartDateTime  = $('#addNewEventModal #eventDate').val();
-        var eventDurationHrs    = $('#addNewEventModal #eventHrs').val();
-        var eventDurationMins   = $('#addNewEventModal #eventMins').val();
+        // get id of event
+        var eventId = event.id;
 
         // delete existing pending action
         _deleteFromPendingList(eventId);
@@ -1078,15 +968,18 @@ $(document).ready(function () {
             fcDeleteEvent(eventId);
 
             // and treat as add new event
-            handleAddNewEvent();
+            handleAddNewEvent(event.startStr, event.endStr, event.title);
         }
         else {
 
             // Rename event in full calendar
-            fcRenameEvent(eventId, eventName);
+            fcRenameEvent(eventId, event.title);
+
+            // find hours and minutes of meeting
+            var hrsMins = diffHrsMins(event.startStr, event.endStr);
 
             // add it as pending action to be sent to server on submit button
-            addRenameEventToPendingList(eventId, eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
+            addRenameEventToPendingList(eventId, event.title, dateToISO(new Date(event.startStr)), hrsMins[0], hrsMins[1]);
         }
 
         // all good
@@ -1098,42 +991,28 @@ $(document).ready(function () {
     //
     var handleRescheduleEvent = function (event) {
 
-        // Now that things are validated, pick the things we need
+        // get id of event
         var eventId = event.id;
-        var eventName = event.title;
-        var eventStartDateTime = getDateStr(new Date(event.startStr));
-
-        // find difference in hours
-        var diffHrs = diffHours(new Date(event.startStr), new Date(event.endStr));
-
-        // calculate hrs and minutes
-        var eventDurationHrs = Math.floor(diffHrs);
-        var eventDurationMins = diffMins(new Date(event.startStr), new Date(event.endStr)) - eventDurationHrs*60; //Math.ceil((diffHrs - eventDurationHrs) * 60);
-
-        var eventStartDateTimeDt    = date(eventStartDateTime);
-        var eventStartDateTimeStr   = dateToISO(eventStartDateTimeDt);
-        var eventEndDateTimeStr     = dateToISO(eventStartDateTimeDt.addHours(eventDurationHrs).addMins(eventDurationMins));
 
         // delete existing pending action
         _deleteFromPendingList(eventId);
 
-        // If event is new one i.e recently added but 
-        // not committed to database
+        // If event is new one
         if (isNewEvent(eventId)) {
 
-            // delete from pending actions
+            // delete from calendar
             fcDeleteEvent(eventId);
 
-            // add it as pending action to be sent to server on submit button
-            eventId = addNewEventToPendingList(eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
-
-            // Add event to full calendar
-            fcAddEvent(eventId, eventName, eventStartDateTimeStr, eventEndDateTimeStr);
+            // and treat as add new event
+            handleAddNewEvent(event.startStr, event.endStr, event.title);
         }
         else {
 
-            // otherwise add for rescheduling
-            addRescheduleEventToPendingList(eventId, eventName, eventStartDateTime, eventDurationHrs, eventDurationMins);
+            // find hours and minutes of meeting
+            var hrsMins = diffHrsMins(event.startStr, event.endStr);
+
+            // add it as pending action to be sent to server on submit button
+            addRescheduleEventToPendingList(eventId, event.title, dateToISO(new Date(event.startStr)), hrsMins[0], hrsMins[1]);
         }
 
         // all good
@@ -1143,10 +1022,7 @@ $(document).ready(function () {
     //
     // Event handler for delete event
     //
-    var handleDeleteEvent = function () {
-
-        // Pick the things we need
-        var eventId = $('#deleteEventModal #delEventId').val();
+    var handleDeleteEvent = function (eventId) {
 
         // Delete event from full calendar
         fcDeleteEvent(eventId);
@@ -1169,8 +1045,8 @@ $(document).ready(function () {
     // Event handler for submitting changes to server
     //
     var handleSubmitChanges = function () {
+
         // submit the form
-        //document.getElementsByTagName("form").submit();
         $('form').submit();
 
         // all good
@@ -1197,13 +1073,9 @@ $(document).ready(function () {
         // toggle prev next buttons
         togglePreNextButtons();
 
-        // toggle no events dialog
-        toggleNoPlannedEventsForDay();
-
         // all good
         return true;
     };
-
 
     // Invoked on clicking arrow in front of Day at a glance
     $('.toggle-day-events').click(function () {
@@ -1221,4 +1093,44 @@ $(document).ready(function () {
             $(this).addClass('fa-angle-up');
         }
     });
+
+    //
+    // Invoked when user presses enter key when renaming event title
+    //
+    $(document).on('keyup', '.fc-event-title-container input', function (e) {
+        // get Id of the event
+        var eventId = getDataId($(this).parentsUntil('.has-menu').parent()[0].classList)
+
+        // get existing event from calendar
+        var event = calendar.getEventById(eventId);
+
+        // Enter Key
+        if (e.keyCode === 13) {
+
+            // process via handler
+            doProcessEvent(EVENT_ACTION_RENAME, event, $(this).val());
+            
+            $(this).parentsUntil('.fc-event-title-container').html('');
+        }
+        // Escape
+        else if (e.keyCode === 27) {
+            // and old  title
+            event.setProp('title', event.title);
+            $(this).parentsUntil('.fc-event-title-container').html('');
+        }
+    });
+
+     /*************************************************************************************
+    *
+    *                                 DEBUG FUNCTIONS
+    *
+    **************************************************************************************/
+
+    window.printPendingActions = function () {
+
+        var inputs = $('#pendingActions input');
+        for (var inx = 0; inx < inputs.length; inx++) {
+            console.log(inputs[inx].name + ' --> ' + inputs[inx].value);
+        }
+    };
 });

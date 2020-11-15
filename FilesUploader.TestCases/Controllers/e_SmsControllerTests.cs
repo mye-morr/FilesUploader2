@@ -3,7 +3,10 @@ using FilesUploader.Controllers;
 using FilesUploader.DAO;
 using FilesUploader.TestCases.Constants;
 using FilesUploader.TestCases.Utilities;
+using FilesUploader.Utilities;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using Twilio.AspNet.Common;
 using Twilio.AspNet.Mvc;
 using Twilio.TwiML;
@@ -375,28 +378,13 @@ namespace FilesUploader.TestCases.Controllers
             // instantiate the controller
             var smsController = new SmsController();
 
-            #region Insert Event - Fail Scenraio - Meeting name, duration not provided
+            #region Insert Event - Just Meeting name
 
             // Send an SMS for Event - Insert Event - Meeting name
             var response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_2_NAME }"
-            }) as TwiMLResult;
-
-            // We will get response
-            Assert.NotNull(response);
-            Assert.Equal(UIConstants.SMS_ERRORS[7], response.Data.Document.Element("Response").Value.Trim());
-
-            #endregion
-
-            #region Insert Event - Meeting name, duration
-
-            // Send an SMS for Event - Insert Event - Meeting name, duration
-            response = smsController.ReceiveSms(new SmsRequest()
-            {
-                From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"{ TestConstants.TEST_MEETING_2_NAME }, { TestConstants.TEST_MEETING_2_DURATION_TOTAL_MINS }"
             }) as TwiMLResult;
 
             // We will get response
@@ -425,13 +413,13 @@ namespace FilesUploader.TestCases.Controllers
 
             #endregion
 
-            #region Insert Event - Meeting name, duration, category
+            #region Insert Event - Meeting name, duration
 
-            // Insert Event - Meeting name, duration, category
+            // Send an SMS for Event - Insert Event - Meeting name, duration
             response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }, { TestConstants.TEST_MEETING_3_CATEGORY }"
+                Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }"
             }) as TwiMLResult;
 
             // We will get response
@@ -441,7 +429,7 @@ namespace FilesUploader.TestCases.Controllers
             // query database to get events
             events = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_EVENTS } WHERE UserId = { accountId } ", null);
 
-            // we must get two
+            // we must get one
             Assert.NotNull(events);
             Assert.Equal(2, events.Count);
 
@@ -452,9 +440,52 @@ namespace FilesUploader.TestCases.Controllers
             // Verify data
             Assert.Equal(TestConstants.TEST_MEETING_3_NAME, events[inx][TableEventsDAO.TBL_COL_DESC]);
             Assert.Equal(TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS, Int32.Parse(events[inx][TableEventsDAO.TBL_COL_APPROX_TIME]));
-            Assert.Equal(TestConstants.TEST_MEETING_3_CATEGORY, events[inx][TableEventsDAO.TBL_COL_CATEGORY]);
+            Assert.Null(events[inx][TableEventsDAO.TBL_COL_CATEGORY]);
             Assert.NotNull(events[inx][TableEventsDAO.TBL_COL_DATE]);
             Assert.NotNull(events[inx][TableEventsDAO.TBL_COL_TIME]);
+
+            #endregion
+
+            #region Insert Event - Meeting name, duration, category
+
+            // Insert Event - Meeting name, duration, category
+            response = smsController.ReceiveSms(new SmsRequest()
+            {
+                From = TestConstants.TEST_ACCOUNT_MOBILE,
+                Body = $"{ TestConstants.TEST_MEETING_4_NAME }, { TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS }, { TestConstants.TEST_MEETING_4_CATEGORY }"
+            }) as TwiMLResult;
+
+            // We will get response
+            Assert.NotNull(response);
+            Assert.Equal(string.Empty, response.Data.Document.Element("Response").Value.Trim());
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get to fetch events
+            var eventsJson = homeController.GetEvents(DateTime.Now);
+
+            // it should not be null
+            Assert.NotNull(eventsJson);
+
+            var eventsList = JsonConvert.DeserializeObject<List<EventJson>>(eventsJson);
+
+            // it should not be null
+            Assert.NotNull(eventsList);
+            // and it must have three items
+            Assert.Equal(3, eventsList.Count);
+
+            // get event at index 2 (i.e. third event in list)
+            var ev = eventsList[2];
+
+            // Verify data
+            Assert.Equal($"{TestConstants.TEST_MEETING_4_NAME } ({TestConstants.TEST_MEETING_4_CATEGORY})", ev.title);
+            Assert.True(ev.id > 0);
+            Assert.NotNull(ev.startStr);
+            Assert.NotNull(ev.endStr);
+            Assert.True((ev.start - DateTime.Now).TotalMinutes < 1);
+            Assert.True((ev.end - DateTime.Now).TotalMinutes < TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS + 1);
+            Assert.True(Math.Abs((ev.start - ev.end).TotalMinutes) == TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS);
 
             #endregion
 

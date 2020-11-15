@@ -133,8 +133,8 @@ namespace FilesUploader.TestCases.Controllers
             // Delete events for user
             var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_EVENTS } WHERE UserId = { accountId }", null);
 
-            // two are expected to be deleted
-            Assert.Equal(2, deleted);
+            // three are expected to be deleted
+            Assert.Equal(3, deleted);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

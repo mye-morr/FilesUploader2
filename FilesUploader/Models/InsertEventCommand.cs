@@ -38,14 +38,6 @@ namespace FilesUploader.Models
                 // and values
                 (values != null && values.Count > 0))
             {
-                // we need minimum two values
-                if (values.Count == 1)
-                {
-                    // then set appropriate code
-                    // "Error: Event insert command requires minimum of event description and duration"
-                    throw new Exception(UIConstants.SMS_ERRORS[7]);
-                }
-
                 UserTablesDAO userTablesDAO = dao as UserTablesDAO;
 
                 // first get columns in this table
