@@ -132,8 +132,14 @@ namespace FilesUploader.TestCases.Utilities
             txtFile.Setup(x => x.InputStream).Returns(File.OpenRead(filesDir + "Text.txt"));
             txtFile.Setup(x => x.SaveAs(It.IsAny<string>())).Callback<string>((pathname) => File.Copy(filesDir + "Text.txt", pathname));
 
+            // Create mock PDF Form file
+            var pdfFormFile = new Mock<HttpPostedFileBase>();
+            pdfFormFile.Setup(x => x.FileName).Returns("Form File.pdf");
+            pdfFormFile.Setup(x => x.InputStream).Returns(File.OpenRead(filesDir + "Form File.pdf"));
+            pdfFormFile.Setup(x => x.SaveAs(It.IsAny<string>())).Callback<string>((pathname) => File.Copy(filesDir + "Form File.pdf", pathname));
+
             // return what we build
-            return new List<HttpPostedFileBase>() { pdfFile.Object, imageFile.Object, audioFile.Object, txtFile.Object };
+            return new List<HttpPostedFileBase>() { pdfFile.Object, imageFile.Object, audioFile.Object, txtFile.Object, pdfFormFile.Object };
         }
 
         /// <summary>

@@ -30,6 +30,12 @@ namespace FilesUploader
             );
 
             routes.MapRoute(
+                name: "Home_FormFile",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Home", action = "FormFile" }
+            );
+
+            routes.MapRoute(
                 name: "DownloadFiles",
                 url: "{controller}/{action}/{id}/{dirName}",
                 defaults: new { controller = "Home", action = "DownloadFiles", id = UrlParameter.Optional, dirName = UrlParameter.Optional }

@@ -406,4 +406,53 @@ $(document).ready(function () {
         hideError(elementRef);
     });
 
+    /*************************************************************************************
+    *
+    *                                  J A V A S C R I P T
+    *
+    *                                F O R    F E A T U R E
+    *
+    *                           U P L O A D    F O R M    F I L E
+    *
+    **************************************************************************************/
+
+    // Moves upload div to the new location
+    // which is top left of the table in the row
+    // of search box
+    var moveUploadDiv = function () {
+
+        // Get reference to the div containing show [10] items drop down
+        var entriesChoiceList = $('#userTable_wrapper .row:eq(0) div:eq(0)');
+
+        // and add / remove few css classes for better look
+        entriesChoiceList.removeClass('col-md-6');
+        entriesChoiceList.removeClass('col-sm-12');
+        entriesChoiceList.addClass('col-sm-6');
+        entriesChoiceList.addClass('col-md-4');
+        entriesChoiceList.addClass('col-7');
+        entriesChoiceList.addClass('d-flex');
+        entriesChoiceList.addClass('align-items-center');
+
+        // get refernce to search bxo
+        var searchBox = $('#userTable_wrapper .row:eq(0) div:eq(2)');
+        searchBox.addClass('d-flex');
+        searchBox.addClass('align-items-center');        
+
+        // and finally add our upload button in this div
+        var htmlToPrepend = $('#fileDiv').html();
+        $('#userTable_wrapper .row:eq(0)').prepend(htmlToPrepend);
+
+    }.apply();
+
+    // invoked on form file selection by Browse
+    function handleFileSelect(evt) {
+
+        // submit the form if we got files
+        var files = evt.target.files;
+        if (files != null)
+            $('form').submit();    
+    };
+
+    // Attach listener to the form file method
+    document.getElementById('FormFile').addEventListener('change', handleFileSelect, false);
 });

@@ -7,25 +7,50 @@
 
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- CSS for customizations for look feel -->
-<link rel="stylesheet" href="~/Content/Css/home_tables.css?version=7" />
+<link rel="stylesheet" href="~/Content/Css/home_tables.css?version=9" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_tables.js?version=10"></script>
+<script type="module" src="~/Scripts/Js/home_tables.js?version=36"></script>
 
 <!-- Error Message -->
 
 <div class="container mt-4 align-items-center">
     <div class="col-md-6 col mx-auto">
-        <div id="errorMsg" class="text-center c-red font-weight-bold">
-            @if (ViewBag.Error != null && !string.IsNullOrEmpty(ViewBag.Error))
-            {
+        @if (ViewBag.Error != null && !string.IsNullOrEmpty(ViewBag.Error))
+        {
+            <div id="errorMsg" class="text-center c-red font-weight-bold">
                 @ViewBag.Error
-            }
+            </div>
+        }
+        else
+        if (ViewBag.Message != null && !string.IsNullOrEmpty(ViewBag.Message))
+        {
+            <div id="errorMsg" class="text-center alert alert-info">
+                @ViewBag.Message
+            </div>
+        }
+    </div>
+</div>
+
+<!-- File Upload / Download Buttons -->
+<div id="fileDiv" class="d-none">
+    <div class="col-sm-6 col-5 col-md-2 md-0 mb-3">
+        <div class="btn-group @(ViewBag.FormFileName == null ? "d-none" : "")" role="group">
+            <a id ="btnDownloadFile" class="mt-2 btn btn-outline-primary" href="@Url.Action("FormFile", "Home", new { table = ViewBag.Title })">
+                Form File
+            </a>
+            <a class="mt-2 btn d-flex align-items-center btn-sm btn-outline-primary" href="@Url.Action("DeleteFormFile", "Home", new { table = ViewBag.Title })">
+                <i class="fa fa-remove"></i>
+            </a>
         </div>
+        <button id="btnUploadFile" onclick="FormFile.click()" class="mt-2 btn btn-primary @(ViewBag.FormFileName != null ? "d-none" : "")">
+            <i class="fa fa-upload margin-right-10"></i>
+            Upload Form
+        </button>
     </div>
 </div>
 
 <!-- Main Code for this page -->
-<div class="container mt-4 align-items-center">
+<div class="container mt-1 align-items-center">
     @if (ViewBag.Title != null)
     {
         <!-- Create New Table Form -->
@@ -124,6 +149,7 @@
                                 {
                                     <th scope="col" class="mw-10 @(columnName == DbConstants.USR_CUSTOM_TABLE_COL_ID ? "text-center" : "")">@columnName</th>
                                 }
+                                <th data-orderable="false" class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")" style="width: 30px;"></th>
                             </tr>
                         </thead>
                         @if (Model.DataRows != null && Model.DataRows.Count > 0)
@@ -136,6 +162,14 @@
                                         {
                                             <td class="@(colInx == 0 ? "font-weight-bold text-center" : "")">@row[colInx]</td>
                                         }
+
+                                        <!-- Filled Form Download Button for this row -->
+                                        <td class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")">
+                                            <a class="btn btn-outline-secondary btn-sm" title="Download form with row values"
+                                                    href="@Url.Action("DownloadForm", "Home", new { id = @row[0], table = ViewBag.Title })">
+                                                <i class="fa fa-download"></i>
+                                            </a>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
@@ -166,3 +200,14 @@
         }
     </tbody>
 </table>
+
+<!-- Form for uploading a file -->
+<div class="d-none">
+    @using (Html.BeginForm("FormFile", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="file" id="FormFile" name="FormFile" accept="@FileConstants.FileTypePdf.EXTENTION_PDF" />
+        <input type="text" name="table" value="@ViewBag.Title" /> 
+        <input type="submit" value="Submit">
+    }
+</div>

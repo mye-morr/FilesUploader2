@@ -19,5 +19,12 @@ namespace FilesUploader.Models
 
         // Model table for create table
         public CreateTableForm CreateTableForm { get; set;}
+
+        // PDF Form file for this table
+        public HttpPostedFileBase FormFile { get; set; }
+
+        // Indicates whether form file upload functionality is to be enabled for this table or not
+        // default is to enable for all custom tables
+        public bool FormFileUpload { get; set; } = true;
     }
 }

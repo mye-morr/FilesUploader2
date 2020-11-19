@@ -439,6 +439,9 @@ $(document).ready(function () {
                     populateLoggedEvents(eventsOfDay);
                 }
             });
+
+        // store current date in form for resetting view after POSTs
+        $('form #currentDate').val(calendar.getDate().toISOString());
     };
 
     //
@@ -526,7 +529,8 @@ $(document).ready(function () {
             editable    : true,
             nowIndicator: true,
             scrollTime  : scrollTime,
-            slotDuration: '00:30:00' 
+            slotDuration: '00:30:00',
+            initialDate : new Date($('form #currentDate').val())
         });
 
         // and finally render

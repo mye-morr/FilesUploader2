@@ -115,7 +115,7 @@ namespace FilesUploader.TestCases.Controllers
             var response = smsController.ReceiveSms(new SmsRequest()
             {
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_COL_1_VALUE }, { TestConstants.TEST_TABLE_COL_2_VALUE }"
+                Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE }"
             }) as TwiMLResult;
 
             // We will get response
@@ -129,12 +129,12 @@ namespace FilesUploader.TestCases.Controllers
             // get rows in this table
             var rows = genericDAO.Select($"SELECT * FROM {TestConstants.TEST_ACCOUNT_NAME }_{ TestConstants.TEST_TABLE_NAME }", null);
 
-            // we must get one
-            Assert.Single(rows);
+            // we must get two
+            Assert.Equal(2, rows.Count);
 
             // verify values
-            Assert.Equal(TestConstants.TEST_TABLE_COL_1_VALUE, rows[0][1]);
-            Assert.Equal(TestConstants.TEST_TABLE_COL_2_VALUE, Int32.Parse(rows[0][2]));
+            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE, rows[1][1]);
+            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE, Int32.Parse(rows[1][2]));
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

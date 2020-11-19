@@ -16,6 +16,8 @@ using Xunit;
 using System.IO;
 using FilesUploader.TestCases.Constants;
 using Newtonsoft.Json;
+using Twilio.AspNet.Common;
+using Twilio.AspNet.Mvc;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -659,7 +661,7 @@ namespace FilesUploader.TestCases.Controllers
             #region Success Scenario - Create a new table with two columns
 
             // Create a new table with two columns
-            redirect = homeController.Tables("testtable", new List<UserTableSchemaRow>()
+            redirect = homeController.Tables(TestConstants.TEST_TABLE_NAME, new List<UserTableSchemaRow>()
             {
                 new UserTableSchemaRow() { Name = "Id", DataType = "bigint" },
                 new UserTableSchemaRow() { Name = "TestCol1", DataType = "varchar(100)" },
@@ -691,7 +693,7 @@ namespace FilesUploader.TestCases.Controllers
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
             // invoke the get view
-            var view = homeController.Tables("testtable") as ViewResult;
+            var view = homeController.Tables(TestConstants.TEST_TABLE_NAME) as ViewResult;
 
             // it should not be null
             Assert.NotNull(view);
@@ -707,6 +709,128 @@ namespace FilesUploader.TestCases.Controllers
 
             // and no rows at the moment
             Assert.Null(model.DataRows);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/FormFile
+        /// </summary>
+        [Fact]
+        public void g03_Tables_FormFile_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the view to upload form file
+            var redirect = homeController.FormFile(TestConstants.TEST_TABLE_NAME, new UserTablesModel() {
+                FormFile = Utils.GetMockFiles().GetRange(4,1).ToArray<HttpPostedFileBase>()[0]
+            }) as RedirectToRouteResult;
+
+            // Redirect View must be not null
+            Assert.NotNull(redirect);
+
+            // we are rediected to table for which upload happened
+            Assert.Equal(TestConstants.TEST_TABLE_NAME, redirect.RouteValues["tablename"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/FormFile
+        /// </summary>
+        [Fact]
+        public void g04_Tables_FormFile_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the view to download form file
+            var filePathResult = homeController.FormFile(TestConstants.TEST_TABLE_NAME) as FilePathResult;
+
+            // Redirect View must be not null
+            Assert.NotNull(filePathResult);
+
+            // content type should be PDF
+            Assert.Equal(FileConstants.ContentTypes.PDF, filePathResult.ContentType);
+
+            // File name will be original
+            Assert.Equal("Form File.pdf", filePathResult.FileDownloadName);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/DownloadForm
+        /// </summary>
+        [Fact]
+        public void g05_Tables_DownloadForm_GetTest()
+        {
+            #region Insert Values in Test Table
+
+            // instantiate the controller
+            var smsController = new SmsController();
+
+            // Send an SMS for User Table - Insert New Row
+            smsController.ReceiveSms(new SmsRequest()
+            {
+                From = TestConstants.TEST_ACCOUNT_MOBILE,
+                Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_2_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_2_COL_2_VALUE }"
+            });
+
+            #endregion
+
+            #region Invoke GET to find id for insertion
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get view
+            var view = homeController.Tables(TestConstants.TEST_TABLE_NAME) as ViewResult;
+
+            // it should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            var model = view.Model as UserTablesModel;
+
+            // it should not be null
+            Assert.NotNull(model);
+
+            // and there are three columns in table
+            Assert.Equal(3, model.ColumnNames.Length);
+
+            // and one row at the moment
+            Assert.Single(model.DataRows);
+
+            // get id for the row
+            var id = Int64.Parse(model.DataRows[0][0]);
+
+            #endregion
+
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // invoke the view to upload form file
+            var filePathResult = homeController.DownloadForm(id, TestConstants.TEST_TABLE_NAME) as FilePathResult;
+
+            // Redirect View must be not null
+            Assert.NotNull(filePathResult);
+
+            // content type should be PDF
+            Assert.Equal(FileConstants.ContentTypes.PDF, filePathResult.ContentType);
+
+            // File name will be original prefixed with id
+            Assert.Equal($"{id}_Form File.pdf", filePathResult.FileDownloadName);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
@@ -729,6 +853,8 @@ namespace FilesUploader.TestCases.Controllers
 
             // it should not be null
             Assert.NotNull(view);
+            // we will get some view date as well
+            Assert.NotNull(view.ViewBag.ViewDate);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
@@ -747,7 +873,7 @@ namespace FilesUploader.TestCases.Controllers
             var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
 
             // create events for user
-            var redirect = homeController.Schedule(new List<ScheduleEventModel>() { 
+            var redirect = homeController.Schedule(DateTime.Now, new List<ScheduleEventModel>() { 
                 new ScheduleEventModel() { 
                                    Action = GeneralConstants.ACTION_SCHEDULE_ADD, Name = TestConstants.TEST_MEETING_1_NAME, 
                                    StartDateTime = TestConstants.TEST_MEETING_1_START_DATE_TIME, DurationHours = TestConstants.TEST_MEETING_1_DURATION_HRS, 
@@ -826,7 +952,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Single(schedule);
 
             // reschedule event for user
-            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+            var redirect = homeController.Schedule(DateTime.Now, new List<ScheduleEventModel>() {
                 new ScheduleEventModel() {
                                    Id = schedule[0].id,
                                    Action = GeneralConstants.ACTION_SCHEDULE_RESCHEDULE, Name = TestConstants.TEST_MEETING_1_NAME,
@@ -906,7 +1032,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Single(schedule);
 
             // rename event of user
-            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+            var redirect = homeController.Schedule(DateTime.Now, new List<ScheduleEventModel>() {
                 new ScheduleEventModel() {
                                    Id = schedule[0].id,
                                    Action = GeneralConstants.ACTION_SCHEDULE_RENAME, Name = TestConstants.TEST_MEETING_1_R_NAME,
@@ -986,7 +1112,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Single(schedule);
 
             // rename event of user
-            var redirect = homeController.Schedule(new List<ScheduleEventModel>() {
+            var redirect = homeController.Schedule(DateTime.Now, new List<ScheduleEventModel>() {
                 new ScheduleEventModel() {
                                    Id = schedule[0].id,
                                    Action = GeneralConstants.ACTION_SCHEDULE_DELETE

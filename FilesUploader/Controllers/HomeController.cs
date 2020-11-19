@@ -394,13 +394,15 @@ namespace FilesUploader.Controllers
                     if (tablename.Equals(DbConstants.NEW_TABLE))
                     {
                         // Populate model with default values
-                        UserTablesModel userTablesModel = new UserTablesModel() { 
-                                    CreateTableForm = new CreateTableForm() { 
-                                        SchemaRows = new List<UserTableSchemaRow>() {
+                        UserTablesModel userTablesModel = new UserTablesModel()
+                        {
+                            CreateTableForm = new CreateTableForm()
+                            {
+                                SchemaRows = new List<UserTableSchemaRow>() {
                                             new UserTableSchemaRow() { Name = DbConstants.USR_CUSTOM_TABLE_COL_ID, DataType = DbConstants.USR_CUSTOM_TABLE_COL_ID_DTYPE },
                                             new UserTableSchemaRow() { Name = string.Empty, DataType = string.Empty }
                                         }
-                                    } 
+                            }
                         };
 
                         // render view for create new table
@@ -417,6 +419,16 @@ namespace FilesUploader.Controllers
                         // Populate data into the model with the help of DAO / builders
                         userTablesModel.ColumnNames = userTablesDAO.GetColumns(fullTablename);
                         userTablesModel.DataRows = userTableGridBuilder.RetrieveData(fullTablename);
+
+                        // Set form file name if it exists
+                        ViewBag.FormFileName = tablesHandler.FormFileExists(uploadDir: Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                                                            table: ViewBag.Title,
+                                                                            username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString()) ? 
+                                                                            ViewBag.Title : null;
+
+                        // Set viewbag items
+                        ViewBag.Message = TempData["Message"];
+                        ViewBag.Error = TempData["Error"];
 
                         //  and pass to model view
                         return View(userTablesModel);
@@ -495,6 +507,134 @@ namespace FilesUploader.Controllers
             return View(userTablesModel);
         }
 
+        /// <summary>
+        /// Invoked on call to /Home/FormFile
+        /// Saves form file on disk
+        /// </summary>
+        /// <param name="topic">current topic</param>
+        /// <param name="model">model for form</param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult FormFile(string table, UserTablesModel model)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If the session is established
+                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                {
+                    try
+                    {
+                        // upload file using handler
+                        tablesHandler.UploadFormFile(uploadDir: Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                                     username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                     table: table,
+                                                     file: model.FormFile);
+
+                        TempData["Message"] = "File Uploaded Successfully";
+                    }
+                    catch (Exception e) {
+                        TempData["Error"] = e.Message;
+                    }
+
+                    // and return to the original view
+                    return RedirectToAction("Tables", "Home", new { tablename = table });
+                }
+
+                // else redirect user to login page
+                return RedirectToAction("Login", "Account", new { r = "auth" });
+            }
+
+            // nothing to do
+            return null;
+        }
+
+        /// <summary>
+        /// Gets a original form file for download
+        /// </summary>
+        /// <param name="table"></param>
+        /// <returns></returns>
+        [HttpGet]
+        public ActionResult FormFile(string table)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // Get path of the form file
+                var filePathOnServer = tablesHandler.GetFormFileNameWithPath(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                                                            Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                            table);
+                string filename = Path.GetFileName(filePathOnServer);
+                string contentType = FileUtilities.GetFileType(filename);
+
+                // and return the file for download with original name
+                return File(filePathOnServer, contentType, FileUtilities.GetOriginalFileName(filename));
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Deletes a form file from server disk
+        /// </summary>
+        /// <param name="table">name of table to which form file is associated</param>
+        /// <returns></returns>
+        public ActionResult DeleteFormFile(string table)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                try
+                {
+                    // Delete form file using handler
+                    tablesHandler.DeleteFormFile(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                                 Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                 table);
+
+                    TempData["Message"] = "Form File Deleted Successfully";
+                }
+                catch(Exception e)
+                {
+                    TempData["Error"] = e.Message;
+                }
+
+                // and return to the original view
+                return RedirectToAction("Tables", "Home", new { tablename = table });
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Fills the Form File with values of row with current Id
+        /// </summary>
+        /// <param name="id">id of the row whose values are to be populated</param>
+        /// <param name="table">table whose form file is to be referred for this purpose</param>
+        /// <returns></returns>
+        public ActionResult DownloadForm(long id, string table)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // Populate the form file using handler
+                string filledFormFilePath = tablesHandler.FillFormFile(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
+                                                                       Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                       table, 
+                                                                       id);
+
+                string filename = Path.GetFileName(filledFormFilePath);
+                string contentType = FileUtilities.GetFileType(filledFormFilePath);
+
+                // and return the file for download with original name preappened with id
+                return File(filledFormFilePath, contentType, id + "_" + FileUtilities.GetOriginalFileName(filename));
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
         /**************************************************************************
          * 
          *             A C T I O N    F O R    E V E N T S    V I E W 
@@ -546,6 +686,9 @@ namespace FilesUploader.Controllers
         {
             ViewBag.Message = TempData["Message"];
             ViewBag.Error = TempData["Error"];
+            ViewBag.ViewDate = TempData["ViewDate"];
+            if (ViewBag.ViewDate == null)
+                ViewBag.ViewDate = DateTime.Now;
             ViewBag.Title = "Schedule";
 
             // Populate common view bag data
@@ -557,11 +700,15 @@ namespace FilesUploader.Controllers
         /// <summary>
         /// Invoked for adding, renaming and deleting schedule
         /// </summary>
+        /// <param name="currentDate">Date which is currently viewed in calendar</param>
         /// <param name="schedule"></param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Schedule(List<ScheduleEventModel> schedule)
+        public ActionResult Schedule(DateTime currentDate, List<ScheduleEventModel> schedule)
         {
+            // set current date in temp data
+            TempData["ViewDate"] = currentDate;
+
             // If our model has a valid state
             if (ModelState.IsValid)
             {

@@ -34,10 +34,16 @@ namespace FilesUploader.TestCases.Constants
         public const string TEST_ACCOUNT_BANK_ROUTING   = "110000000";
         public const  float TEST_ACCOUNT_BANK_MICRO_DEP_1 = 0.32f;
         public const  float TEST_ACCOUNT_BANK_MICRO_DEP_2 = 0.45f;
-        public const string TEST_TABLE_NAME             = "testtable";
-        public const string TEST_TABLE_SCEHMA           = "testtable: TestCol1(varchar), TestCol2(int)";
-        public const string TEST_TABLE_COL_1_VALUE      = "Valid Value 1";
-        public const    int TEST_TABLE_COL_2_VALUE      = 345;
+
+        // Test Table
+        public const string TEST_TABLE_NAME                 = "testtable";
+        public const string TEST_TABLE_SCEHMA               = "testtable: TestCol1(varchar), TestCol2(int)";
+        public const string TEST_TABLE_INSERT_1_COL_1_VALUE = "Valid Value 1";
+        public const    int TEST_TABLE_INSERT_1_COL_2_VALUE = 345;
+        public const string TEST_TABLE_INSERT_2_COL_1_VALUE = "Valid Value 2";
+        public const    int TEST_TABLE_INSERT_2_COL_2_VALUE = 300;
+
+        // TestPlan
         public const string TEST_PLAN_1                 = "Clean my garage";
         public const    int TEST_PLAN_1_TIMES           = 2;
         public const  float TEST_PLAN_1_AMT             = 2.5f;

@@ -138,7 +138,23 @@ namespace FilesUploader.DAO
         /// <returns>rows present in database</returns>
         public List<string[]> SelectAll(string tablename)
         {
-            return Select("SELECT * FROM " + tablename, null);
+            return Select($"SELECT * FROM { tablename.Split(' ')[0] }", null);
+        }
+
+        /// <summary>
+        /// Gets the row with current id in this table. Since this table
+        /// is for a single user, so no need for userId
+        /// </summary>
+        /// <param name="tablename">table name to be queried</param>
+        /// <param name="id">id for row to be fetched</param>
+        /// <returns>rows present in database</returns>
+        public List<string[]> Select(string tablename, long id)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@id", id);
+
+            return Select($"SELECT * FROM { tablename.Split(' ')[0] } WHERE id = @id", sqlParams);
         }
 
         /// <summary>

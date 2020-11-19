@@ -110,10 +110,12 @@
 
 #userTable_filter {
     text-align: left;
+    width: 100%;
 }
 
 #userTable_filter label {
     width: 100%;
+    margin-bottom: 0 !important;
 }
 
 #userTable_filter label span {
@@ -149,5 +151,13 @@
     /* Align text of all columns to center */
     #userTable tbody tr td {
         text-align: center;
+    }
+
+
+    #btnUploadFile, #btnDownloadFile {
+        padding: .25rem .5rem;
+        font-size: .875rem;
+        line-height: 1.5;
+        border-radius: .2rem;
     }
 }
