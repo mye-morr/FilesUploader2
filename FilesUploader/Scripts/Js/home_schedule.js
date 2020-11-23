@@ -983,7 +983,7 @@ $(document).ready(function () {
             var hrsMins = diffHrsMins(event.startStr, event.endStr);
 
             // add it as pending action to be sent to server on submit button
-            addRenameEventToPendingList(eventId, event.title, dateToISO(new Date(event.startStr)), hrsMins[0], hrsMins[1]);
+            addRenameEventToPendingList(eventId, event.title, event.startStr, hrsMins[0], hrsMins[1]);
         }
 
         // all good
@@ -1016,7 +1016,7 @@ $(document).ready(function () {
             var hrsMins = diffHrsMins(event.startStr, event.endStr);
 
             // add it as pending action to be sent to server on submit button
-            addRescheduleEventToPendingList(eventId, event.title, dateToISO(new Date(event.startStr)), hrsMins[0], hrsMins[1]);
+            addRescheduleEventToPendingList(eventId, event.title, event.startStr, hrsMins[0], hrsMins[1]);
         }
 
         // all good

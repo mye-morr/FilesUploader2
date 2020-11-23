@@ -52,7 +52,9 @@ namespace FilesUploader.Handlers
         /// <param name="sch">schedule to add</param>
         private void ProcessScheduleAdd(long userId, ScheduleEventModel sch) {
 
-            DateTime dateTime = DateTime.Parse(sch.StartDateTime);
+            // parse date time considering offset
+            DateTime dateTime = DateTimeOffset.ParseExact(sch.StartDateTime, GeneralConstants.DATE_FORMAT_EVENTS_GUI, 
+                                                          CultureInfo.InvariantCulture).DateTime;
 
             // store schedule in database
             tableScheduleDAO.Insert(userId, GetName(sch.Name), GetDurationInMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);
@@ -65,7 +67,9 @@ namespace FilesUploader.Handlers
         /// <param name="sch">schedule to update</param>
         private void ProcessScheduleUpdate(long userId, ScheduleEventModel sch)
         {
-            DateTime dateTime = DateTime.Parse(sch.StartDateTime);
+            // parse date time considering offset
+            DateTime dateTime = DateTimeOffset.ParseExact(sch.StartDateTime, GeneralConstants.DATE_FORMAT_EVENTS_GUI,
+                                                          CultureInfo.InvariantCulture).DateTime;
 
             // store event in database
             tableScheduleDAO.Update(userId, sch.Id, GetName(sch.Name), GetDurationInMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);

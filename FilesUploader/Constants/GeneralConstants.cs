@@ -27,6 +27,7 @@ namespace FilesUploader.Constants
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
         public const string DATE_FORMAT_EVENTS = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
+        public const string DATE_FORMAT_EVENTS_GUI = "yyyy'-'MM'-'dd'T'HH':'mm':'sszzz";
 
         public const string DEFAULT_TOPIC = "Home";
 

@@ -103,7 +103,7 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public string GetStartDate(string dateStr, string timeStr)
         {
-            return GetDate(dateStr, timeStr).ToString(GeneralConstants.DATE_FORMAT_EVENTS);
+            return GetDate(dateStr, timeStr).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
         }
 
         /// <summary>
@@ -116,7 +116,7 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public string GetEndDate(string dateStr, string timeStr, int approxTime)
         {
-            return GetDate(dateStr, timeStr).AddMinutes(approxTime).ToString(GeneralConstants.DATE_FORMAT_EVENTS);
+            return GetDate(dateStr, timeStr).AddMinutes(approxTime).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
         }
     }
 
