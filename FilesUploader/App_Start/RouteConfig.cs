@@ -174,6 +174,13 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "WebHook", action = "CheckForExpiredPlans" }
             );
+
+            routes.MapRoute(
+                name: "WebHook_UploadSession",
+                url: "{controller}/{action}",
+                defaults: new { controller = "WebHook", action = "UploadSession" }
+            );
+            
         }
     }
 }

@@ -92,7 +92,10 @@ namespace FilesUploader.DAO
                 // and form sql params
                 for (int inx = 0; inx < sqlParamKeys.Length; inx++)
                 {
-                    sqlParams.Add(sqlParamKeys[inx], values[inx]);
+                    if(values[inx] == null)
+                        sqlParams.Add(sqlParamKeys[inx], DBNull.Value);
+                    else
+                        sqlParams.Add(sqlParamKeys[inx], values[inx]);
                 }
 
                 // and fire it

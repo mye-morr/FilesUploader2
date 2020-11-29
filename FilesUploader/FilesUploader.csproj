@@ -287,6 +287,7 @@
     <Compile Include="Models\PlansModel.cs" />
     <Compile Include="Models\RemainingPlanCommand.cs" />
     <Compile Include="Models\SchemaQueryCommand.cs" />
+    <Compile Include="Models\SessionR.cs" />
     <Compile Include="Models\SettingsModel.cs" />
     <Compile Include="Models\Sms.cs" />
     <Compile Include="Models\SmsCommand.cs" />

@@ -24,6 +24,8 @@ namespace FilesUploader.Constants
         public const string ACTION_SCHEDULE_RENAME     = "Rename";
         public const string ACTION_SCHEDULE_RESCHEDULE = "Reschedule";
 
+        public const string DT_FORMAT = "yyyy-MM-dd";
+        public const string TIME_FORMAT = @"hh\:mm\:ss";
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
         public const string DATE_FORMAT_EVENTS = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
@@ -33,6 +35,7 @@ namespace FilesUploader.Constants
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
-        public const string APP_VERSION = "2.0";
+        public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
+        public const string APP_VERSION = "2.2";
     }
 }

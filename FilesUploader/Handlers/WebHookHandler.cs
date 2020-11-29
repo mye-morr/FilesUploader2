@@ -1,4 +1,7 @@
-﻿using FilesUploader.DAO;
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Models;
+using Newtonsoft.Json;
 using Stripe;
 using System;
 using System.Collections.Generic;
@@ -12,12 +15,16 @@ namespace FilesUploader.Handlers
         // reference to DAO
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
         private TablePlansDAO tablePlansDAO;
+        private TableEventsDAO tableEventsDAO;
+        private UserTablesDAO userTablesDAO;
 
         // Constructor
-        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO)
+        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, UserTablesDAO userTablesDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
+            this.tableEventsDAO = tableEventsDAO;
+            this.userTablesDAO = userTablesDAO;
         }
 
         /// <summary>
@@ -60,6 +67,34 @@ namespace FilesUploader.Handlers
         {
             // update in database
             tablePlansDAO.UpdateOutcome(planId, updateTimesAchieved: false, outcome);
+        }
+
+        /// <summary>
+        /// Uploads a session to the database
+        /// </summary>
+        /// <param name="sessionJson"></param>
+        public int UploadSession(long userId, string sessionJson)
+        {
+            // deserialize the object into session object
+            SessionR session = JsonConvert.DeserializeObject<SessionR>(sessionJson, 
+                                                                        new JsonSerializerSettings { 
+                                                                            DateFormatString = GeneralConstants.DATE_FORMAT_EVENTS_GUI 
+                                                                        });
+
+            string[] values = new string[] { 
+                                             session.name, 
+                                             session.dur.ToString(), 
+                                             null,                                                          // category
+                                             session.start.Date.ToString(GeneralConstants.DT_FORMAT),
+                                             session.start.TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),
+                                            };
+
+            InsertEventCommand insertEventCommand = new InsertEventCommand(values);
+            insertEventCommand.SetUserId(userId);
+            insertEventCommand.Execute(userTablesDAO);
+
+            // meaning (1) session uploaded successfully
+            return 1;
         }
     }
 }

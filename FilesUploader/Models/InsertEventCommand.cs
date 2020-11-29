@@ -62,7 +62,8 @@ namespace FilesUploader.Models
                     valsInsertStr += "@" + colnames[colInx] + ",";
 
                     // trim value
-                    values[valueInx] = values[valueInx].Trim();
+                    if(values[valueInx] != null)
+                        values[valueInx] = values[valueInx].Trim();
                 }
 
                 // remove last comma

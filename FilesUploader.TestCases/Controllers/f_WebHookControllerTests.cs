@@ -11,6 +11,8 @@ using System.Net;
 using Xunit;
 using FilesUploader.Constants;
 using FilesUploader.DAO;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -65,6 +67,57 @@ namespace FilesUploader.TestCases.Controllers
 
             // we will not any plans with in progress status
             Assert.Null(plans);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests the GET on /WebHook/UploadSession
+        /// </summary>
+        [Fact]
+        public void b_UploadSession_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // instantiate the controller
+            var webhookController = new WebHookController();
+
+            // get id of test account 
+            var accountId = Utils.GetMockUserId();
+
+            // invoke the action to upload asession
+            var result = webhookController.UploadSession(accountId, TestConstants.TEST_SESSION_JSON, GeneralConstants.API_AUTH_KEY) as JsonResult;
+
+            // we must get result
+            Assert.NotNull(result);
+            Assert.NotNull(result.Data);
+            Assert.Equal("{ response = 1 }", result.Data.ToString());
+
+            // Create DAO
+            TableEventsDAO eventsDAO = new TableEventsDAO();
+
+            // Select all events from database
+            var events = eventsDAO.SelectAll(accountId, DateTime.Now);
+
+            // we must get them
+            Assert.NotNull(events);
+            Assert.Equal(4, events.Count);
+
+            // go over each one
+            foreach(var row in events)
+            {
+                // if we find recently inserted one
+                if(row[TableEventsDAO.TBL_COL_DESC] == TestConstants.TEST_SESSION_NAME)
+                {
+                    // match values
+                    Assert.Equal(Int32.Parse(row[TableEventsDAO.TBL_COL_APPROX_TIME]), TestConstants.TEST_SESSION_DUR);
+                    Assert.Equal(row[TableEventsDAO.TBL_COL_DATE], DateTime.Parse(TestConstants.TEST_SESSION_DATE).ToString());
+                    Assert.Equal(row[TableEventsDAO.TBL_COL_TIME], TestConstants.TEST_SESSION_TIME);
+                    Assert.Null(row[TableEventsDAO.TBL_COL_CATEGORY]);
+                }
+            }
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

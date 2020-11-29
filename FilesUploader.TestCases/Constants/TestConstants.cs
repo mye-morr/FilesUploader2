@@ -72,5 +72,13 @@ namespace FilesUploader.TestCases.Constants
         public           const string TEST_MEETING_4_NAME                 = "Presentation on Azure";
         public           const string TEST_MEETING_4_CATEGORY             = "AlphaQ";
         public           const    int TEST_MEETING_4_DURATION_TOTAL_MINS  = 115;
+
+        // Test session
+        public           const string TEST_SESSION_NAME                   = "Template Session";
+        public           const    int TEST_SESSION_DUR                    = 12;
+        public static readonly string TEST_SESSION_DATE                   = DateTime.Now.Date.ToString(GeneralConstants.DT_FORMAT);
+        public static readonly string TEST_SESSION_TIME                   = DateTime.Now.TimeOfDay.ToString(GeneralConstants.TIME_FORMAT);
+        public static readonly string TEST_SESSION_UTC_OFFSET             = ((TimeZone.CurrentTimeZone.GetUtcOffset(DateTime.Now) < TimeSpan.Zero) ? "-" : "+") + TimeZone.CurrentTimeZone.GetUtcOffset(DateTime.Now).ToString("hhmm");
+        public static readonly string TEST_SESSION_JSON                   = "{\"dur\":" + TEST_SESSION_DUR + ",\"name\":\""+ TEST_SESSION_NAME + "\",\"nxstep\":[],\"start\":\""+ TEST_SESSION_DATE + "T"+ TEST_SESSION_TIME + ""+ TEST_SESSION_UTC_OFFSET + "\",\"tread\":[]}";
     }
 }

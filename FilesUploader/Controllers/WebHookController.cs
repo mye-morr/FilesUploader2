@@ -8,6 +8,8 @@ using FilesUploader.Constants;
 using System.Collections.Generic;
 using FilesUploader.Utilities;
 using System.Reflection;
+using System.Net;
+using System.Web.Helpers;
 
 namespace FilesUploader.Controllers
 {
@@ -27,6 +29,8 @@ namespace FilesUploader.Controllers
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private TablePlansDAO tablePlansDAO;
         private TableChargesDAO tableChargesDAO;
+        private TableEventsDAO tableEventsDAO;
+        private UserTablesDAO userTablesDAO;
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
 
         // Stripe client needed for Stripe related operations
@@ -44,10 +48,12 @@ namespace FilesUploader.Controllers
             tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
             tablePlansDAO = new TablePlansDAO();
             tableChargesDAO = new TableChargesDAO();
+            tableEventsDAO = new TableEventsDAO();
+            userTablesDAO = new UserTablesDAO();
 
             // instantitate handler
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO);
-            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO);
+            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, tableEventsDAO, userTablesDAO);
         }
 
         /// <summary>
@@ -153,6 +159,32 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
+        /// Invoked on request to WebHook/UploadSession
+        /// and is used for uploading session from android application 
+        /// to WebApp. Session is expected to be in JSON string
+        /// </summary>
+        /// <param name="sessionJson"></param>
+        /// <returns></returns>
+        public ActionResult UploadSession(long userId, string sessionJson, string authKey)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                try
+                {
+                    // process via handler
+                    return Json(new { response = webHookHandler.UploadSession(userId, sessionJson) });
+                }
+                catch (Exception e)
+                {
+                    return Error(e.Message);
+                }
+            }
+
+            return Unauthorized();
+        }
+
+        /// <summary>
         /// Status Code for Okay
         /// </summary>
         /// <returns></returns>
@@ -167,7 +199,16 @@ namespace FilesUploader.Controllers
         /// <returns></returns>
         public ActionResult Error(string errorDescription)
         {
-            return new HttpStatusCodeResult(System.Net.HttpStatusCode.BadRequest, errorDescription);
+            return new HttpStatusCodeResult(HttpStatusCode.BadRequest, errorDescription);
+        }
+
+        /// <summary>
+        /// Status for informing that authorization is needed
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult Unauthorized()
+        {
+            return new HttpStatusCodeResult(HttpStatusCode.Unauthorized);
         }
     }    
 }
