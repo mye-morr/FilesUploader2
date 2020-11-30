@@ -85,8 +85,8 @@ namespace FilesUploader.Handlers
                                              session.name, 
                                              session.dur.ToString(), 
                                              null,                                                          // category
-                                             session.start.Date.ToString(GeneralConstants.DT_FORMAT),
-                                             session.start.TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),
+                                             session.start.ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT),          // to UTC
+                                             session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),   // to UTC
                                             };
 
             InsertEventCommand insertEventCommand = new InsertEventCommand(values);

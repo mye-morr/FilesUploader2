@@ -30,12 +30,13 @@ namespace FilesUploader.Constants
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
         public const string DATE_FORMAT_EVENTS = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
         public const string DATE_FORMAT_EVENTS_GUI = "yyyy'-'MM'-'dd'T'HH':'mm':'sszzz";
+        public const string DATE_FORMAT_UTC = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'";
 
         public const string DEFAULT_TOPIC = "Home";
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.2";
+        public const string APP_VERSION = "2.3";
     }
 }

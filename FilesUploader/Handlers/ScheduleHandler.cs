@@ -1,6 +1,7 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
 using FilesUploader.Models;
+using FilesUploader.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -52,12 +53,11 @@ namespace FilesUploader.Handlers
         /// <param name="sch">schedule to add</param>
         private void ProcessScheduleAdd(long userId, ScheduleEventModel sch) {
 
-            // parse date time considering offset
-            DateTime dateTime = DateTimeOffset.ParseExact(sch.StartDateTime, GeneralConstants.DATE_FORMAT_EVENTS_GUI, 
-                                                          CultureInfo.InvariantCulture).DateTime;
+            // parse date time to UTC
+            DateTime dateTime = DateTimeUtilities.TimeZoneToUtc(sch.StartDateTime);
 
             // store schedule in database
-            tableScheduleDAO.Insert(userId, GetName(sch.Name), GetDurationInMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);
+            tableScheduleDAO.Insert(userId, GetName(sch.Name), DateTimeUtilities.ToMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);
         }
 
         /// <summary>
@@ -67,12 +67,11 @@ namespace FilesUploader.Handlers
         /// <param name="sch">schedule to update</param>
         private void ProcessScheduleUpdate(long userId, ScheduleEventModel sch)
         {
-            // parse date time considering offset
-            DateTime dateTime = DateTimeOffset.ParseExact(sch.StartDateTime, GeneralConstants.DATE_FORMAT_EVENTS_GUI,
-                                                          CultureInfo.InvariantCulture).DateTime;
+            // parse date time to UTC
+            DateTime dateTime = DateTimeUtilities.TimeZoneToUtc(sch.StartDateTime);
 
             // store event in database
-            tableScheduleDAO.Update(userId, sch.Id, GetName(sch.Name), GetDurationInMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);
+            tableScheduleDAO.Update(userId, sch.Id, GetName(sch.Name), DateTimeUtilities.ToMins(sch.DurationHours, sch.DurationMins), GetCategory(sch.Name), dateTime, dateTime);
         }
 
         /// <summary>
@@ -114,17 +113,6 @@ namespace FilesUploader.Handlers
             {
                 return null;
             }
-        }
-
-        /// <summary>
-        /// Converts duration into minutes only
-        /// </summary>
-        /// <param name="hours">time in hours</param>
-        /// <param name="minutes">time in minutes</param>
-        /// <returns>minutes by adding hours in minutes</returns>
-        private int GetDurationInMins(int hours, int minutes)
-        {
-            return hours * 60 + minutes;
         }
     }
 }

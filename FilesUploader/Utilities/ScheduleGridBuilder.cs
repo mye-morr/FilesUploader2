@@ -55,15 +55,19 @@ namespace FilesUploader.Utilities
                         {
                             id = Int64.Parse(dbRow[TableScheduleDAO.TBL_COL_ID]),
                             title = GetTitle(dbRow[TableScheduleDAO.TBL_COL_DESC], dbRow[TableScheduleDAO.TBL_COL_CATEGORY]),
-                            start = GetStartDate(dbRow[TableScheduleDAO.TBL_COL_DATE], dbRow[TableScheduleDAO.TBL_COL_TIME]),
-                            end = GetEndDate(dbRow[TableScheduleDAO.TBL_COL_DATE], dbRow[TableScheduleDAO.TBL_COL_TIME], Int32.Parse(dbRow[TableScheduleDAO.TBL_COL_APPROX_TIME])),
+                            start = DateTimeUtilities.GetStartDate(dbRow[TableScheduleDAO.TBL_COL_DATE], dbRow[TableScheduleDAO.TBL_COL_TIME]).ToString(GeneralConstants.DATE_FORMAT_UTC),
+                            end = DateTimeUtilities.GetEndDate(dbRow[TableScheduleDAO.TBL_COL_DATE], dbRow[TableScheduleDAO.TBL_COL_TIME], Int32.Parse(dbRow[TableScheduleDAO.TBL_COL_APPROX_TIME])).ToString(GeneralConstants.DATE_FORMAT_UTC),
                             classNames = new string[] { "has-menu", "data-schedule-" + dbRow[TableScheduleDAO.TBL_COL_ID] }
                         });
                     }
                 }
 
                 // return JSON
-                return JsonConvert.SerializeObject(scheduleList);
+                return JsonConvert.SerializeObject(scheduleList,
+                                                    new JsonSerializerSettings
+                                                    {
+                                                        DateFormatString = GeneralConstants.DATE_FORMAT_UTC
+                                                    });
             }
 
             return null;
@@ -81,42 +85,6 @@ namespace FilesUploader.Utilities
                 return name;
             else
                 return $"{ name } ({ category })";
-        }
-
-        /// <summary>
-        /// Forms datetime object from date and time string
-        /// </summary>
-        /// <param name="date">date in string form</param>
-        /// <param name="time">time part of date</param>
-        /// <returns></returns>
-        private DateTime GetDate(string date, string time)
-        {
-            return DateTime.Parse(date).AddTicks(TimeSpan.Parse(time).Ticks);
-        }
-
-        /// <summary>
-        /// Converts date string in format
-        /// Format '2020-11-05T12:30:00'
-        /// </summary>
-        /// <param name="dateStr">date in string form</param>
-        /// <param name="timeStr">time part of date</param>
-        /// <returns></returns>
-        public string GetStartDate(string dateStr, string timeStr)
-        {
-            return GetDate(dateStr, timeStr).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
-        }
-
-        /// <summary>
-        /// Converts date string in format after adding time
-        /// Format '2020-11-05T12:30:00'
-        /// </summary>
-        /// <param name="dateStr">date in string form</param>
-        /// <param name="timeStr">time part of date</param>
-        /// <param name="approxTime">time in minutes</param>
-        /// <returns></returns>
-        public string GetEndDate(string dateStr, string timeStr, int approxTime)
-        {
-            return GetDate(dateStr, timeStr).AddMinutes(approxTime).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
         }
     }
 

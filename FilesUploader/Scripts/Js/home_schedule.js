@@ -433,11 +433,11 @@ $(document).ready(function () {
                         // set date object in event
                         eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
                         eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
-                    }
-
-                    // pass to function to populate this into view
-                    populateLoggedEvents(eventsOfDay);
+                    }   
                 }
+
+                // pass to function to populate this into view
+                populateLoggedEvents(eventsOfDay);
             });
 
         // store current date in form for resetting view after POSTs

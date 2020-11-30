@@ -2,17 +2,11 @@
 using FilesUploader.TestCases.Constants;
 using FilesUploader.TestCases.Utilities;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Web.Mvc;
-using System.Net;
 using Xunit;
 using FilesUploader.Constants;
+using FilesUploader.Utilities;
 using FilesUploader.DAO;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -114,7 +108,7 @@ namespace FilesUploader.TestCases.Controllers
                     // match values
                     Assert.Equal(Int32.Parse(row[TableEventsDAO.TBL_COL_APPROX_TIME]), TestConstants.TEST_SESSION_DUR);
                     Assert.Equal(row[TableEventsDAO.TBL_COL_DATE], DateTime.Parse(TestConstants.TEST_SESSION_DATE).ToString());
-                    Assert.Equal(row[TableEventsDAO.TBL_COL_TIME], TestConstants.TEST_SESSION_TIME);
+                    Assert.Equal(row[TableEventsDAO.TBL_COL_TIME], DateTime.Parse($"{TestConstants.TEST_SESSION_DATE}T{TestConstants.TEST_SESSION_TIME}{TestConstants.TEST_SESSION_UTC_OFFSET}").ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT));
                     Assert.Null(row[TableEventsDAO.TBL_COL_CATEGORY]);
                 }
             }

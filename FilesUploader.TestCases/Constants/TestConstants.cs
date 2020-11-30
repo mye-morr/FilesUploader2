@@ -56,11 +56,11 @@ namespace FilesUploader.TestCases.Constants
         public           const string TEST_MEETING_1_NAME                 = "Meeting with Dave (Official)";
         public           const string TEST_MEETING_1_R_NAME               = "Meeting with David (Official)";
         public static readonly string TEST_MEETING_1_START_DATE_TIME      = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);//"09-11-2020 10:00:00 AM"; // "2020-11-15T14:30:00+05:30"
-        public static readonly string TEST_MEETING_1_START_DATE_TIME_T    = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI); // "2020-11-09T10:00:00";
-        public static readonly string TEST_MEETING_1_END_DATE_TIME_T      = DateTime.Now.AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);//"2020-11-09T11:10:00";
+        public static readonly string TEST_MEETING_1_START_DATE_TIME_T    = DateTime.Now.ToUniversalTime().ToString(GeneralConstants.DATE_FORMAT_UTC); 
+        public static readonly string TEST_MEETING_1_END_DATE_TIME_T      = DateTime.Now.ToUniversalTime().AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_UTC);//"2020-11-09T11:10:00";
         public static readonly string TEST_MEETING_1_R_START_DATE_TIME    = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI); //"09-11-2020 11:30:00 AM";
-        public static readonly string TEST_MEETING_1_R_START_DATE_TIME_T  = DateTime.Now.AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);//"2020-11-09T11:30:00";
-        public static readonly string TEST_MEETING_1_R_END_DATE_TIME_T    = DateTime.Now.AddHours(1).AddMinutes(30).AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);//"2020-11-09T12:40:00";
+        public static readonly string TEST_MEETING_1_R_START_DATE_TIME_T  = DateTime.Now.ToUniversalTime().AddHours(1).AddMinutes(30).ToString(GeneralConstants.DATE_FORMAT_UTC);//"2020-11-09T11:30:00";
+        public static readonly string TEST_MEETING_1_R_END_DATE_TIME_T    = DateTime.Now.ToUniversalTime().AddHours(1).AddMinutes(30).AddHours(TEST_MEETING_1_DURATION_HRS).AddMinutes(TEST_MEETING_1_DURATION_MINS).ToString(GeneralConstants.DATE_FORMAT_UTC);
         public           const    int TEST_MEETING_1_DURATION_HRS         = 1;
         public           const    int TEST_MEETING_1_DURATION_MINS        = 10;
         public           const string TEST_MEETING_2_NAME                 = "Meeting with John";
