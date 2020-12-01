@@ -653,7 +653,9 @@ namespace FilesUploader.Controllers
             // If the session is established
             if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
             {
-                return scheduleGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), start.Date);
+                return scheduleGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), 
+                                                        start.Subtract(TimeSpan.FromDays(1)).Date, // start
+                                                        start.AddDays(1).Date);                    // end  
             }
 
             // nothing to return 
@@ -671,7 +673,9 @@ namespace FilesUploader.Controllers
             // If the session is established
             if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
             {
-                return eventsGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), start.Date);
+                return eventsGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                                                      start.Subtract(TimeSpan.FromDays(1)).Date, // start
+                                                      start.AddDays(1).Date);                    // end 
             }
 
             // nothing to return 
@@ -688,7 +692,7 @@ namespace FilesUploader.Controllers
             ViewBag.Error = TempData["Error"];
             ViewBag.ViewDate = TempData["ViewDate"];
             if (ViewBag.ViewDate == null)
-                ViewBag.ViewDate = DateTime.Now;
+                ViewBag.ViewDate = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
             ViewBag.Title = "Schedule";
 
             // Populate common view bag data

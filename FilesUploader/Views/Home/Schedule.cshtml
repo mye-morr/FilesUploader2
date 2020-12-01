@@ -16,7 +16,7 @@
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/home_schedule.css?version=104" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_schedule.js?version=111"></script>
+<script type="module" src="~/Scripts/Js/home_schedule.js?version=114"></script>
 
 <div class="page">
     <div class="left-events">
@@ -126,7 +126,7 @@
             <!-- All pending actions to be saved to database will be added here-->
         </div>
         <!-- Stores the date which is viewed in full calendar -->
-        <input type="text" name="currentDate" id="currentDate" value="@(((DateTime)ViewBag.ViewDate))" />
+        <input type="text" name="currentDate" id="currentDate" value="@(ViewBag.ViewDate)" />
         <input type="submit" value="Submit">
     }
 </div>

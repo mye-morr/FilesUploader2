@@ -30,10 +30,10 @@ namespace FilesUploader.Utilities
         /// <param name="userId"></param>
         /// <param name="start">date on which events are to be fetched</param>
         /// <returns></returns>
-        public string RetrieveData(long userId, DateTime start)
+        public string RetrieveData(long userId, DateTime start, DateTime end)
         {
             // get all events for this user
-            List<string[]> dbRows = tableEventsDAO.SelectAll(userId, start);
+            List<string[]> dbRows = tableEventsDAO.SelectAll(userId, start, end);
 
             // if we have something
             if (dbRows != null && dbRows.Count > 0)

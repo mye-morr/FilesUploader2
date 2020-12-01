@@ -264,6 +264,13 @@ $(document).ready(function () {
         return hours >= 12 ? 'PM' : 'AM';
     }
 
+    // checks if two dates match in terms of date, month, year
+    function datesMatch(dt1, dt2) {
+        return dt1.getDate() == dt2.getDate() &&
+               dt1.getMonth() == dt2.getMonth() &&
+               dt1.getYear() == dt2.getYear();
+    }
+
     // gets a time string in below form
     // HH:mm - HH:mm
     var getTimeStringForView = function (event) {
@@ -426,18 +433,30 @@ $(document).ready(function () {
             })
             .then(function (eventsOfDay) {
 
+                // palceholder for events to be populated
+                var eventsToPopulate = null;
+
                 // if we got events
                 if (eventsOfDay != null) {
+
+                    // create an array
+                    eventsToPopulate = [];
+
                     // go over each index
                     for (var eventInx = 0; eventInx < eventsOfDay.length; eventInx++) {
                         // set date object in event
                         eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
                         eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
+
+                        // Add events to our list, if it is within today
+                        if (datesMatch(calendar.getDate(), eventsOfDay[eventInx].start)) {
+                            eventsToPopulate.push(eventsOfDay[eventInx]);
+                        }
                     }   
                 }
 
                 // pass to function to populate this into view
-                populateLoggedEvents(eventsOfDay);
+                populateLoggedEvents(eventsToPopulate);
             });
 
         // store current date in form for resetting view after POSTs
