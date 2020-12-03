@@ -36,6 +36,21 @@ namespace FilesUploader.DAO
                                                 { TBL_COL_TIME          , "tim" },
                                             };
 
+        /// <summary>
+        /// Selects all events for given user
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="start">date on which events are to be fetched</param>
+        /// <returns></returns>
+        public List<string[]> SelectAll(long userId, DateTime start)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", start.Date);
+
+            return Select($"SELECT * FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_DATE] } = @{ COL_NAMES[TBL_COL_DATE] } AND { COL_NAMES[TBL_COL_USER_ID]  } = @{ COL_NAMES[TBL_COL_USER_ID]  }", sqlParams);
+        }
 
         /// <summary>
         /// Selects all events for given user

@@ -46,6 +46,7 @@ namespace FilesUploader.Controllers
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
         private TableEventsDAO tableEventsDAO = null;
         private TableScheduleDAO tableScheduleDAO = null;
+        private TableUserTimezoneDAO tableUserTimezoneDAO = null;
 
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
@@ -77,6 +78,7 @@ namespace FilesUploader.Controllers
             tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
             tableEventsDAO = new TableEventsDAO();
             tableScheduleDAO = new TableScheduleDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
@@ -688,17 +690,27 @@ namespace FilesUploader.Controllers
         /// <returns></returns>
         public ActionResult Schedule()
         {
-            ViewBag.Message = TempData["Message"];
-            ViewBag.Error = TempData["Error"];
-            ViewBag.ViewDate = TempData["ViewDate"];
-            if (ViewBag.ViewDate == null)
-                ViewBag.ViewDate = DateTime.Now.ToString(GeneralConstants.DATE_FORMAT_EVENTS_GUI);
-            ViewBag.Title = "Schedule";
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                ViewBag.Message = TempData["Message"];
+                ViewBag.Error = TempData["Error"];
+                ViewBag.ViewDate = TempData["ViewDate"];
+                if (ViewBag.ViewDate == null)
+                    ViewBag.ViewDate = DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT_UTC);
+                ViewBag.Title = "Schedule";
 
-            // Populate common view bag data
-            PopulateViewBag("Schedule");
+                // Set user's timezone
+                ViewBag.Timezone = tableUserTimezoneDAO.Select(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
 
-            return View();
+                // Populate common view bag data
+                PopulateViewBag("Schedule");
+
+                return View();
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
         }
 
         /// <summary>
@@ -711,7 +723,7 @@ namespace FilesUploader.Controllers
         public ActionResult Schedule(DateTime currentDate, List<ScheduleEventModel> schedule)
         {
             // set current date in temp data
-            TempData["ViewDate"] = currentDate;
+            TempData["ViewDate"] = currentDate.ToUniversalTime().ToString(GeneralConstants.DATE_FORMAT_UTC);
 
             // If our model has a valid state
             if (ModelState.IsValid)

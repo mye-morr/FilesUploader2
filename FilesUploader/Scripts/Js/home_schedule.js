@@ -20,6 +20,9 @@ $(document).ready(function () {
     *
     **************************************************************************************/
 
+    // initialize timezone to user's local
+    var timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
     // Converts a string of given format to date
     var date = function (dt) {
         return new Date(moment(dt, 'DD-MM-YYYY h:mm:ss A').toDate());
@@ -223,9 +226,9 @@ $(document).ready(function () {
     };
 
     // Sets title in calender to display date / day
-    var setCalenderTitle = function (date) {
+    var setCalendarTitle = function (calendarDateMoment) {
         // Friday, Nov 6, 2020
-        $('.fc-toolbar-title').text(moment(date).format('dddd MMM D, YYYY'));
+        $('.fc-toolbar-title').text(calendarDateMoment.format('dddd MMM D, YYYY'));
     };
 
     // returns diff in hrs and minutes
@@ -237,14 +240,31 @@ $(document).ready(function () {
         return [diffHrs, diffMns];
     };
 
-    // Returns string indicating hours between two times
-    var diffHrsMinsStr = function (startStr, endStr) {
+    // Find difference in hours and minutes between given moments
+    var diffHoursMins = function (startMoment, endMoment) {
 
-        // find difference in hours and mins
-        var dHrsMins = diffHrsMins(startStr, endStr);
+        var diffInMins = Math.abs(startMoment.diff(endMoment, 'minutes'));
+        return [Math.floor(diffInMins / 60), diffInMins - (Math.floor(diffInMins / 60)) * 60];
+    };
+
+    // Find difference in hours and minutes between given moments
+    var diffHoursMinsStr = function (startStr, endStr, timezone) {
+
+        // Get moment object from these date strings
+        var startMoment = moment.tz(startStr, timezone);
+        var endMoment = moment.tz(endStr, timezone);
+        // Find difference between moments and return
+        var dHrsMins = diffHoursMins(startMoment, endMoment);
 
         // return in string form
         return (dHrsMins[0] > 0 ? dHrsMins[0] + (dHrsMins[0] > 1 ? " hours " : " hour ") : "") + (dHrsMins[1] > 0 ? dHrsMins[1] + " minutes " : "");
+    };
+
+    // Checks if the dates in two moments match
+    var datesMatch = function (moment1, moment2) {
+        return moment1.day() == moment2.day() &&
+            moment1.month() == moment2.month() &&
+            moment1.year() == moment1.year();
     };
 
     // pads number with with leading zeros
@@ -264,23 +284,26 @@ $(document).ready(function () {
         return hours >= 12 ? 'PM' : 'AM';
     }
 
-    // checks if two dates match in terms of date, month, year
-    function datesMatch(dt1, dt2) {
-        return dt1.getDate() == dt2.getDate() &&
-               dt1.getMonth() == dt2.getMonth() &&
-               dt1.getYear() == dt2.getYear();
-    }
+    // gets hours part from the date string
+    var getHours = function (dateStr, timezone) {
+        return moment.tz(dateStr, timezone).hours();
+    };
+
+    // get minutes from the date string
+    var getMinutes = function (dateStr, timezone) {
+        return moment.tz(dateStr, timezone).minutes();
+    };
 
     // gets a time string in below form
     // HH:mm - HH:mm
-    var getTimeStringForView = function (event) {
-        return pad(twelveHrFormat(event.start.getHours())) + ":" + pad(event.start.getMinutes()) + " " + ampm(event.start.getHours()) + 
+    var getTimeStringForView = function (event, timezone) {
+        return pad(twelveHrFormat(getHours(event.start, timezone))) + ":" + pad(getMinutes(event.start, timezone)) + " " + ampm(getHours(event.start, timezone)) + 
                 ' - ' +
-               pad(twelveHrFormat(event.end.getHours())) + ":" + pad(event.end.getMinutes()) + " " + ampm(event.end.getHours());
+               pad(twelveHrFormat(getHours(event.end, timezone))) + ":" + pad(getMinutes(event.end, timezone)) + " " + ampm(getHours(event.end, timezone));
     };
 
     // Adds an event to planned eventsx
-    var addEventToPlannedEvents = function (event) {
+    var addEventToLoggedEvents = function (event, timezone) {
 
         // get reference to the DOM item where event is to be added
         var eventsOfDay = $('#eventsOfDay ul');
@@ -288,8 +311,8 @@ $(document).ready(function () {
         // and add this event
         eventsOfDay.append('<li>' +
                              '<table class="w-100">' +
-                                '<tr><td class="text-muted"><small>' + getTimeStringForView(event) + '</small></td>' +
-                                    '<td class="text-muted text-right"><small>' + diffHrsMinsStr(event.startStr, event.endStr) + '</small></td></tr>' +
+                                '<tr><td class="text-muted"><small>' + getTimeStringForView(event, timezone) + '</small></td>' +
+                                    '<td class="text-muted text-right"><small>' + diffHoursMinsStr(event.start, event.end, timezone) + '</small></td></tr>' +
                                 '<tr><td colspan="2">' + event.title + '</td></tr>' +
                              '</table>' +
                            '</li>');
@@ -314,7 +337,7 @@ $(document).ready(function () {
     }
 
     // Adds events to logged events section
-    var populateLoggedEvents = function (events) {
+    var populateLoggedEvents = function (events, timezone) {
 
         // clear all items currently in ul list
         clearLoggedEvents();
@@ -341,9 +364,9 @@ $(document).ready(function () {
         for (var eventInx = 0; eventInx < events.length; eventInx++) {
 
             // and add this event to view
-            addEventToPlannedEvents(events[eventInx]);
+            addEventToLoggedEvents(events[eventInx], timezone);
         }
-    }
+    };
 
     // removes all events from calendar
     var removeAllEventsFromCalendar = function () {
@@ -417,13 +440,20 @@ $(document).ready(function () {
     //
     // Ref: https://fullcalendar.io/docs/datesSet
     //
-    var onDatesSet = function (start) {
+    var onDatesSet = function (startStr) {
 
-        // set calender title as date / day
-        setCalenderTitle(start);
+        // get timezone of calendar
+        var timezone = calendar.getOption('timeZone');
+
+        // get date set in current timezone
+        var calendarDate = moment.tz(startStr, timezone);
+        var calendarDateStr = calendarDate.format();
+
+        // set calender title as date / day based on timezone
+        setCalendarTitle(calendarDate);
 
         // Fetch events
-        getEvents('/Home/GetEvents', calendar.getDate())
+        getEvents('/Home/GetEvents', startStr)
             .then(response => response.text())
             .then(function (responseText) {
                 if (responseText != '')
@@ -444,23 +474,29 @@ $(document).ready(function () {
 
                     // go over each index
                     for (var eventInx = 0; eventInx < eventsOfDay.length; eventInx++) {
-                        // set date object in event
-                        eventsOfDay[eventInx].start = moment(eventsOfDay[eventInx].start).toDate();
-                        eventsOfDay[eventInx].end = moment(eventsOfDay[eventInx].end).toDate();
+                        
+                        // Convert date to current timezone
+                        var eventStart = moment.tz(eventsOfDay[eventInx].start, timezone);
+                        var eventEnd = moment.tz(eventsOfDay[eventInx].end, timezone);
+
+                        // set date object in event after formatting to timezone in ISO
+                        eventsOfDay[eventInx].start = eventStart.format();
+                        eventsOfDay[eventInx].end = eventEnd.format();
 
                         // Add events to our list, if it is within today
-                        if (datesMatch(calendar.getDate(), eventsOfDay[eventInx].start)) {
+                        // i.e. difference in days is zero
+                        if (datesMatch(calendarDate, eventStart)) {
                             eventsToPopulate.push(eventsOfDay[eventInx]);
                         }
                     }   
                 }
 
                 // pass to function to populate this into view
-                populateLoggedEvents(eventsToPopulate);
+                populateLoggedEvents(eventsToPopulate, timezone);
             });
 
         // store current date in form for resetting view after POSTs
-        $('form #currentDate').val(calendar.getDate().toISOString());
+        $('form #currentDate').val(calendarDateStr);
     };
 
     //
@@ -492,10 +528,54 @@ $(document).ready(function () {
         return document.baseURI + '/Home/GetSchedule';
     };
 
+    // Custom function for getting schedule from server
+    var onGetScheduleCustom = function (url, startStr, endStr, timezone, successCallback, failureCallback) {
+
+        getSchedule(url, startStr)
+            .then(response => response.text())
+            .then(function (responseText) {
+                if (responseText != '')
+                    return JSON.parse(responseText);
+                else
+                    return null;
+            })
+            .then(function (schedule) {
+
+                var schedulesInTimezone = []
+
+                if (schedule != null) {
+                    // Go over the schedules
+                    for (var i = 0; i < schedule.length; i++) {
+
+                        // get schedule at current index
+                        var _schedule = schedule[i];
+
+                        // convert UTC time to timezone time
+                        _schedule.start = moment.tz(_schedule.start, timezone).format();
+                        _schedule.end = moment.tz(_schedule.end, timezone).format();
+
+                        // and push to our list
+                        schedulesInTimezone.push(_schedule);
+                    }
+                }
+
+                // invoke callback for rendering
+                successCallback(schedulesInTimezone);
+            });
+    };
+
     // Fetches user's events from the user
-    var getEvents = function (url, date) {
+    var getEvents = function (url, dateStr) {
         // fetch from server
-        return fetch(document.baseURI + url + '?start=' + date.toDateString(), {
+        return fetch(document.baseURI + url + '?start=' + dateStr, {
+            method: "GET"
+        });
+    };
+
+    // Fetches user's schedule from the server
+    var getSchedule = function (url, dateStr) {
+        // fetch from server
+        return fetch(document.baseURI + url + '?start=' + dateStr + '&end=' + dateStr, {
             method: "GET"
         });
     };
@@ -515,23 +595,34 @@ $(document).ready(function () {
     // Initializes Calender
     var initializeCalendar = function () {
 
+        // Get timezone
+        timezone = $('#timezone').val();
+
+        // If there is no timezone
+        if (timezone == undefined || timezone == null || timezone == "") {
+            // set it as user's local
+            $('#timezone').val(Intl.DateTimeFormat().resolvedOptions().timeZone);
+            timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        }
+
         // scroll at this time at initial view
-        var scrollTime = moment().subtract(1, 'hours').format("HH") + ":00:00";
+        var scrollTime = moment.tz(moment().utc().format(), timezone).subtract(1, 'hours').format("HH") + ":00:00";
         
         // get calender div
         var calendarEl = document.getElementById('calendar');
         
         // Initialize calender
         calendar = new FullCalendar.Calendar(calendarEl, {
+            timeZone: timezone,
             headerToolbar: {
                 start: 'prev',
                 center: 'title',
                 end: 'next'
             },
             // Function to returns events for calendar
-            events: onGetSchedule(),
+            events: function (info, successCallback, failureCallback) { onGetScheduleCustom('Home/GetSchedule', info.startStr, info.endStr, info.timeZone, successCallback, failureCallback) }, //onGetSchedule(),
             // Triggered when events are set
-            eventsSet   : function (events)             { onDatesSet(calendar.getDate()) },
+            //eventsSet   : function (events)             { onDatesSet(calendar.getDate()) },
             // Triggered when time slot is selected
             select      : function (selectionInfo)      { onSelect(selectionInfo) },
             // Triggered whe event is clicked
@@ -541,7 +632,7 @@ $(document).ready(function () {
             // Triggered when event is resized to increase time slot
             eventResize : function (eventResizeInfo)    { onEventResize(eventResizeInfo) },
             // Triggered when prev, next buttons are clicked
-            datesSet    : function (dateInfo)           { onDatesSet(dateInfo.start); },
+            datesSet: function (dateInfo) { onDatesSet(dateInfo.start.toISOString().substr(0, dateInfo.start.toISOString().length - 1)); },
             initialView : 'timeGridDay',
             selectable  : true,
             selectLongPressDelay: 100,
@@ -549,7 +640,9 @@ $(document).ready(function () {
             nowIndicator: true,
             scrollTime  : scrollTime,
             slotDuration: '00:30:00',
-            initialDate : new Date($('form #currentDate').val())
+            initialDate : moment.tz($('form #currentDate').val(), timezone).format(), //moment($('form #currentDate').val(), moment.ISO_8601, timezone).toDate()
+            eventTimeFormat: { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' },
+            now         : moment.tz(moment().utc().format(), timezone).format() //moment.tz($('form #currentDate').val(), timezone).format()
         });
 
         // and finally render
@@ -929,7 +1022,7 @@ $(document).ready(function () {
             togglePreNextButtons();
 
             // update day at a glance
-            onDatesSet(calendar.getDate());
+            onDatesSet(calendar.getDate().toISOString().substr(0, calendar.getDate().toISOString().length - 1));
         }
     };
 
@@ -938,27 +1031,28 @@ $(document).ready(function () {
     //
     var handleAddNewEvent = function (startStr, endStr, eventName = "New Event") {
 
-        var eventStartDateTimeDt    = new Date(startStr);
-        var eventStartDateTimeStr = dateToISO(eventStartDateTimeDt);
-        var eventEndDateTimeStr;
-        var hrsMins;
+        // The start string that is coming to this function is in user's local timezone
+        // but does not have a UTC suffix (that is what FullCalendar does to us)
 
-        if (endStr == null) {
-            eventEndDateTimeStr = dateToISO(eventStartDateTimeDt.addHours(1));
-            hrsMins = [1, 0];
-        }
-        else {
-            eventEndDateTimeStr = dateToISO(new Date(endStr));
+        // Get current timezone of calendar
+        var timezone = calendar.getOption('timeZone');
 
-            // find hours and minutes of meeting
-            hrsMins = diffHrsMins(startStr, endStr);
-        }
+        // Get incoming time as time in user's timeone
+        var startInTimezone = moment.tz(startStr, timezone);
+        var endInTimezone = endStr != null ? moment.tz(endStr, timezone) : moment.tz(startStr, timezone).add(1, 'hours');
+
+        // Convert created time to ISO format string
+        var startInTimezoneStr = startInTimezone.format();
+        var endInTimezoneStr = endInTimezone.format();
+
+        // Calculate hours between these times
+        var hrsMins = endStr != null ? diffHoursMins(startInTimezone, endInTimezone) :  hrsMins = [1, 0];
 
         // add it as pending action to be sent to server on submit button
-        var eventId = addNewEventToPendingList(eventName, startStr, hrsMins[0], hrsMins[1]);
-        
+        var eventId = addNewEventToPendingList(eventName, startInTimezoneStr, hrsMins[0], hrsMins[1]);  
+
         // Add event to full calendar
-        fcAddEvent(eventId, eventName, eventStartDateTimeStr, eventEndDateTimeStr);
+        fcAddEvent(eventId, eventName, startInTimezoneStr, endInTimezoneStr);
 
         // all good
         return true;

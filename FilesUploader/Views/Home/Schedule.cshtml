@@ -7,6 +7,7 @@
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- Required for bootstrap datetimepicker framework -->
 <script src="~/Scripts/moment.min.js"></script>
+<script src="~/Scripts/moment-timezone-with-data.min.js"></script>
 <script src="~/Scripts/bootstrap-datetimepicker.min.js"></script>
 <link rel="stylesheet" href="~/Content/bootstrap-datetimepicker.min.css" />
 <link rel="stylesheet" href="~/Content/bootstrap-datetimepicker-standalone.css" />
@@ -16,7 +17,7 @@
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/home_schedule.css?version=104" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_schedule.js?version=114"></script>
+<script type="module" src="~/Scripts/Js/home_schedule.js?version=166"></script>
 
 <div class="page">
     <div class="left-events">
@@ -115,6 +116,7 @@
 <!--- Hidden Items -->
 <div class="d-none">
     <input type="text" id="tempEventId" />
+    <input type="text" id="timezone" value="@ViewBag.Timezone"/>
 </div>
 
 <!-- Form for submission -->

@@ -231,6 +231,7 @@
     <Compile Include="Constants\FileConstants.cs" />
     <Compile Include="Constants\GeneralConstants.cs" />
     <Compile Include="Constants\PaymentConstants.cs" />
+    <Compile Include="Constants\Timezones.cs" />
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
@@ -252,6 +253,7 @@
     <Compile Include="DAO\TableUserBankAccountsDAO.cs" />
     <Compile Include="DAO\TableUserBankAccountsDetailDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
+    <Compile Include="DAO\TableUserTimezoneDAO.cs" />
     <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -635,6 +637,7 @@
     <Content Include="Scripts\Js\settings_all.js" />
     <Content Include="Scripts\Js\users_management.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\moment-timezone-with-data.min.js" />
     <Content Include="Scripts\moment.min.js" />
     <Content Include="Scripts\popper-utils.js" />
     <Content Include="Scripts\popper-utils.min.js" />

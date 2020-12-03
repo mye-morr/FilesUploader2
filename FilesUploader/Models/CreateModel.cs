@@ -29,5 +29,8 @@ namespace FilesUploader.Models
 
         // Captures bank account details
         public BankAccountForm BankAccountForm { get; set; }
+
+        // User's local timezone is set here
+        public string TimezoneName { get; set; }
     }
 }

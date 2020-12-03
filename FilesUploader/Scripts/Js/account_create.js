@@ -26,4 +26,9 @@ $(document).ready(function () {
             (key >= 48 && key <= 57) ||    // 0-9
             (key >= 96 && key <= 105));    // Numpad 0-9
     });
+
+    // Detects local timezone of user and sets value in field
+    var detectTimezone = function() {
+        $('form #TimezoneName').val(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    }.apply();
 });

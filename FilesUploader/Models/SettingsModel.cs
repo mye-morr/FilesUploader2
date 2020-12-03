@@ -20,5 +20,9 @@ namespace FilesUploader.Models
 
         // Form for adding new bank account
         public BankAccountForm BankAccountForm { get; set; }
+
+        [Display(Name = "Timezone")]
+        [Required(ErrorMessage = "Please select one of the timezones.")]
+        public string Timezone { set; get; }
     }
 }

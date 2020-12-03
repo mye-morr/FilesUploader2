@@ -31,6 +31,31 @@
 
 <div class="container mt-5">
 
+    <!-- Settings -->
+    @using (Html.BeginForm("UpdateTimezone", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+    {
+        <div class="row settings-row pt-4 pb-4 mt-4">
+            <div class="col-md-3 col-12 pt-md-2 pl-md-4 settings-name">
+                <h4>
+                    <span>Timezone</span>
+                </h4>
+            </div>
+            <div class="col-md-7 col-12 align-items-center">
+                <div class="row mt-2 mb-2 form-items mx-auto">
+                    <div class="form-group w-100">
+                        @Html.LabelFor(model => model.Timezone, new { @class = "control-label" })
+                        @Html.DropDownListFor(model => model.Timezone, new SelectList(Timezones.ALL), htmlAttributes: new { @class = "form-control"})
+                        <small class="form-text text-muted">Date/Time displayed on this website will be displayed in selected timeone. </small>
+                        @Html.ValidationMessageFor(model => model.Timezone, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col pt-md-2 pr-md-4 action-button-div">
+                <button type="submit" class="btn btn-primary btn-sm pr-5 pl-5 action-button">Update</button>
+            </div>
+        </div>
+    }
+
     <!-- Bank Accounts -->
     <div class="row settings-row pt-4 pb-4 mt-4">
         <div class="col-md-3 col-12 pt-md-2 pl-md-4 pt-2 settings-name">

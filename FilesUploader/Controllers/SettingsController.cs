@@ -25,6 +25,7 @@ namespace FilesUploader.Controllers
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
         private UserTablesDAO userTablesDAO = null;
+        private TableUserTimezoneDAO tableUserTimezoneDAO = null;
 
         // Builder for bank accounts
         private BankAccountsGridBuilder bankAccountsGridBuilder;
@@ -51,6 +52,7 @@ namespace FilesUploader.Controllers
             tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
             userTablesDAO = new UserTablesDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate builder
             bankAccountsGridBuilder = new BankAccountsGridBuilder(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
@@ -85,11 +87,40 @@ namespace FilesUploader.Controllers
                 {
                     // Get all bank accounts for this user
                     BankAccounts = bankAccountsGridBuilder.RetrieveData(userId),
-                    MobileNumber = tableUserDevicesDAO.Select(userId)
+                    MobileNumber = tableUserDevicesDAO.Select(userId),
+                    Timezone = tableUserTimezoneDAO.Select(userId)
                 };
 
                 //  and pass to model view
                 return View("All", settingsModel);
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Updates timezone of user
+        /// </summary>
+        /// <param name="timezone">selected timezone</param>
+        /// <returns></returns>
+        public ActionResult UpdateTimezone(string timezone)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                try
+                {
+                    // insert or update user's timezone
+                    tableUserTimezoneDAO.InsertOrUpdate(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), timezone);
+                }
+                catch (Exception e)
+                {
+                    return All(e.Message, true);
+                }
+
+                //  and invoke all settings view
+                return All("Timezone updated successfully");
             }
 
             // else redirect user to login page

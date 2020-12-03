@@ -55,7 +55,7 @@ namespace FilesUploader.Utilities
         public static DateTime TimeZoneToUtc(string dateTimeStr)
         {
             return DateTimeOffset.ParseExact(dateTimeStr, GeneralConstants.DATE_FORMAT_EVENTS_GUI,
-                                                          CultureInfo.InvariantCulture).DateTime.ToUniversalTime();
+                                                          CultureInfo.InvariantCulture).UtcDateTime;
         }
 
         /// <summary>

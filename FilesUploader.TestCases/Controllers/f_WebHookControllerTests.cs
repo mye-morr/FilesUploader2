@@ -93,7 +93,7 @@ namespace FilesUploader.TestCases.Controllers
             TableEventsDAO eventsDAO = new TableEventsDAO();
 
             // Select all events from database
-            var events = eventsDAO.SelectAll(accountId, DateTime.Now);
+            var events = eventsDAO.SelectAll(accountId, DateTime.Now, DateTime.Now); // TODO
 
             // we must get them
             Assert.NotNull(events);

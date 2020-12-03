@@ -483,8 +483,8 @@ namespace FilesUploader.TestCases.Controllers
             Assert.True(ev.id > 0);
             Assert.NotNull(ev.startStr);
             Assert.NotNull(ev.endStr);
-            Assert.True((ev.start - DateTime.Now).TotalMinutes < 1);
-            Assert.True((ev.end - DateTime.Now).TotalMinutes < TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS + 1);
+            Assert.True((ev.start - DateTime.UtcNow).TotalMinutes < 1);
+            Assert.True((ev.end - DateTime.UtcNow).TotalMinutes < TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS + 1);
             Assert.True(Math.Abs((ev.start - ev.end).TotalMinutes) == TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS);
 
             #endregion

@@ -44,6 +44,7 @@ namespace FilesUploader.Controllers
         private TableUserDevicesDAO tableUserDevicesDAO;
         private TableUserBankAccountsDAO tableUserBankAccountsDAO;
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+        private TableUserTimezoneDAO tableUserTimezoneDAO;
 
         // Reference to stripe client
         private StripeClient stripeClient;
@@ -59,6 +60,7 @@ namespace FilesUploader.Controllers
             tableUserDevicesDAO = new TableUserDevicesDAO();
             tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
             tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // Instantiate stripe client
             stripeClient = new StripeClient(PaymentConstants.STRIPE_SECRET_KEY);
@@ -211,6 +213,10 @@ namespace FilesUploader.Controllers
                         {
                             // since they do, so create user account
                             long userId = userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile);
+
+                            // store user's timezone if we have
+                            if(!string.IsNullOrEmpty(createModel.TimezoneName))
+                                tableUserTimezoneDAO.Insert(userId, createModel.TimezoneName);
 
                             // If we could create a user account
                             if (userId > 0) {
