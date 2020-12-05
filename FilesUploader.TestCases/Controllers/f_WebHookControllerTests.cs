@@ -93,7 +93,7 @@ namespace FilesUploader.TestCases.Controllers
             TableEventsDAO eventsDAO = new TableEventsDAO();
 
             // Select all events from database
-            var events = eventsDAO.SelectAll(accountId, DateTime.Now, DateTime.Now); // TODO
+            var events = eventsDAO.SelectAll(accountId, DateTime.Now.AddDays(-1), DateTime.Now.AddDays(1)); // TODO
 
             // we must get them
             Assert.NotNull(events);
@@ -107,8 +107,8 @@ namespace FilesUploader.TestCases.Controllers
                 {
                     // match values
                     Assert.Equal(Int32.Parse(row[TableEventsDAO.TBL_COL_APPROX_TIME]), TestConstants.TEST_SESSION_DUR);
-                    Assert.Equal(row[TableEventsDAO.TBL_COL_DATE], DateTime.Parse(TestConstants.TEST_SESSION_DATE).ToString());
-                    Assert.Equal(row[TableEventsDAO.TBL_COL_TIME], DateTime.Parse($"{TestConstants.TEST_SESSION_DATE}T{TestConstants.TEST_SESSION_TIME}{TestConstants.TEST_SESSION_UTC_OFFSET}").ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT));
+                    Assert.Equal(DateTime.Parse(row[TableEventsDAO.TBL_COL_DATE]).ToString(GeneralConstants.DT_FORMAT), DateTime.Parse(TestConstants.TEST_SESSION_DATE_TIME_WITH_OFFSET).ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT));                        
+                    Assert.Equal(row[TableEventsDAO.TBL_COL_TIME], DateTime.Parse(TestConstants.TEST_SESSION_DATE_TIME_WITH_OFFSET).ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT));
                     Assert.Null(row[TableEventsDAO.TBL_COL_CATEGORY]);
                 }
             }

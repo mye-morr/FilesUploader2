@@ -15,6 +15,10 @@
     
 }
 
+#userTable {
+    width: 100% !important;
+}
+
 #userTable_wrapper > div:first-child {
     margin-top: 0.5rem;
 }

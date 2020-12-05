@@ -716,6 +716,7 @@ namespace FilesUploader.TestCases.Controllers
 
         /// <summary>
         /// Tests POST on /Home/FormFile
+        /// Uploads Form file to server
         /// </summary>
         [Fact]
         public void g03_Tables_FormFile_PostTest()
@@ -743,6 +744,7 @@ namespace FilesUploader.TestCases.Controllers
 
         /// <summary>
         /// Tests GET on /Home/FormFile
+        /// Downloads original Form File
         /// </summary>
         [Fact]
         public void g04_Tables_FormFile_GetTest()
@@ -771,6 +773,7 @@ namespace FilesUploader.TestCases.Controllers
 
         /// <summary>
         /// Tests GET on /Home/DownloadForm
+        /// Downloads form file populated with the data of corresponding row
         /// </summary>
         [Fact]
         public void g05_Tables_DownloadForm_GetTest()
@@ -831,6 +834,99 @@ namespace FilesUploader.TestCases.Controllers
 
             // File name will be original prefixed with id
             Assert.Equal($"{id}_Form File.pdf", filePathResult.FileDownloadName);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests POST on /Home/ExcelFile
+        /// Uploads data in Excel file to table
+        /// </summary>
+        [Fact]
+        public void g06_Tables_ExcelFile_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the view to upload excel file
+            var redirect = homeController.ExcelFile(TestConstants.TEST_TABLE_NAME, new UserTablesModel()
+            {
+                ExcelFile = Utils.GetMockFiles().GetRange(5, 1).ToArray<HttpPostedFileBase>()[0]
+            }) as RedirectToRouteResult;
+
+            // Redirect View must be not null
+            Assert.NotNull(redirect);
+
+            // we are rediected to table for which upload happened
+            Assert.Equal(TestConstants.TEST_TABLE_NAME, redirect.RouteValues["tablename"]);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/Tables
+        /// Renders the tables page on screen
+        /// </summary>
+        [Fact]
+        public void g07_Tables_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the get view
+            var view = homeController.Tables(TestConstants.TEST_TABLE_NAME) as ViewResult;
+
+            // it should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            var model = view.Model as UserTablesModel;
+
+            // it should not be null
+            Assert.NotNull(model);
+
+            // and there are two columns in table
+            Assert.Equal(3, model.ColumnNames.Length);
+
+            // and 1 + 2 rows at the moment
+            Assert.Equal(1 + 2, model.DataRows.Count);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests GET on /Home/ExcelFile
+        /// Downloads excel file with table data populated
+        /// </summary>
+        [Fact]
+        public void g08_Tables_ExcelFile_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            // invoke the view to upload form file
+            var fileContentResult = homeController.ExcelFile(TestConstants.TEST_TABLE_NAME) as FileContentResult;
+
+            // Redirect View must be not null
+            Assert.NotNull(fileContentResult);
+
+            // content type should be PDF
+            Assert.Equal(FileConstants.ContentTypes.EXCEL_XLSX, fileContentResult.ContentType);
+
+            // File name will be original prefixed with id
+            Assert.Equal($"{TestConstants.TEST_TABLE_NAME}{FileConstants.FileTypeExcel.EXTENTION_XLXS}", fileContentResult.FileDownloadName);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

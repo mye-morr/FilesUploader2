@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using FilesUploader.Models;
 
 namespace FilesUploader.DAO
@@ -132,6 +133,21 @@ namespace FilesUploader.DAO
 
             // return what we built
             return tablenames.ToArray();
+        }
+
+        /// <summary>
+        /// Gets current rows present in this table. Since this table
+        /// is for a single user, so no need for userId
+        /// 
+        /// </summary>
+        /// <returns>rows present in database</returns>
+        public void SelectAll(string tablename, out DataTable dataTable)
+        {
+            // create new data table
+            dataTable = new DataTable();
+
+            // and fill is using base's function
+            Select($"SELECT * FROM { tablename.Split(' ')[0] }", null, ref dataTable);
         }
 
         /// <summary>

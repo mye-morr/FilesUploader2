@@ -129,12 +129,12 @@ namespace FilesUploader.TestCases.Controllers
             // get rows in this table
             var rows = genericDAO.Select($"SELECT * FROM {TestConstants.TEST_ACCOUNT_NAME }_{ TestConstants.TEST_TABLE_NAME }", null);
 
-            // we must get two
-            Assert.Equal(2, rows.Count);
+            // we must get two (previous) + two
+            Assert.Equal(2 + 2, rows.Count);
 
             // verify values
-            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE, rows[1][1]);
-            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE, Int32.Parse(rows[1][2]));
+            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE, rows[3][1]);
+            Assert.Equal(TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE, Int32.Parse(rows[3][2]));
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

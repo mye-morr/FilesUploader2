@@ -79,6 +79,7 @@ namespace FilesUploader.TestCases.Constants
         public static readonly string TEST_SESSION_DATE                   = DateTime.Now.Date.ToString(GeneralConstants.DT_FORMAT);
         public static readonly string TEST_SESSION_TIME                   = DateTime.Now.TimeOfDay.ToString(GeneralConstants.TIME_FORMAT);
         public static readonly string TEST_SESSION_UTC_OFFSET             = ((TimeZone.CurrentTimeZone.GetUtcOffset(DateTime.Now) < TimeSpan.Zero) ? "-" : "+") + TimeZone.CurrentTimeZone.GetUtcOffset(DateTime.Now).ToString("hhmm");
-        public static readonly string TEST_SESSION_JSON                   = "{\"dur\":" + TEST_SESSION_DUR + ",\"name\":\""+ TEST_SESSION_NAME + "\",\"nxstep\":[],\"start\":\""+ TEST_SESSION_DATE + "T"+ TEST_SESSION_TIME + ""+ TEST_SESSION_UTC_OFFSET + "\",\"tread\":[]}";
+        public static readonly string TEST_SESSION_DATE_TIME_WITH_OFFSET  = TEST_SESSION_DATE + "T" + TEST_SESSION_TIME + "" + TEST_SESSION_UTC_OFFSET;
+        public static readonly string TEST_SESSION_JSON                   = "{\"dur\":" + TEST_SESSION_DUR + ",\"name\":\""+ TEST_SESSION_NAME + "\",\"nxstep\":[],\"start\":\""+ TEST_SESSION_DATE_TIME_WITH_OFFSET + "\",\"tread\":[]}";
     }
 }

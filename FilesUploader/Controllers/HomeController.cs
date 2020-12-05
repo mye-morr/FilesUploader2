@@ -373,6 +373,11 @@ namespace FilesUploader.Controllers
             return View("Topics", model);
         }
 
+        /**************************************************************************
+         * 
+         *             A C T I O N    F O R    T A B L E S    V I E W 
+         * 
+         **************************************************************************/
 
         /// <summary>
         /// Root action which is invoked when page is addressed /Home/Tables
@@ -631,6 +636,75 @@ namespace FilesUploader.Controllers
 
                 // and return the file for download with original name preappened with id
                 return File(filledFormFilePath, contentType, id + "_" + FileUtilities.GetOriginalFileName(filename));
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
+        /// Invoked on call to /Home/ExcelFile
+        /// Saves excel file on disk
+        /// </summary>
+        /// <param name="table">current table</param>
+        /// <param name="model">model for form</param>
+        /// <returns></returns>
+        [HttpPost]
+        public ActionResult ExcelFile(string table, UserTablesModel model)
+        {
+            // If our model has a valid state
+            if (ModelState.IsValid)
+            {
+                // If the session is established
+                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                {
+                    try
+                    {
+                        // upload data from file using handler
+                        var rowsUploaded = tablesHandler.UploadDataFromExcel(username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                         tablename: table,
+                                                                         file: model.ExcelFile);
+
+                        TempData["Message"] = $"{ rowsUploaded } { (rowsUploaded > 1 ? "rows" : "row") } uploaded successfully";
+                    }
+                    catch (Exception e)
+                    {
+                        TempData["Error"] = e.Message;
+                    }
+
+                    // and return to the original view
+                    return RedirectToAction("Tables", "Home", new { tablename = table });
+                }
+
+                // else redirect user to login page
+                return RedirectToAction("Login", "Account", new { r = "auth" });
+            }
+
+            // nothing to do
+            return null;
+        }
+
+        /// <summary>
+        /// Fills the Excel File with values from given table
+        /// </summary>
+        /// <param name="table">table name whose values are to be placed in excel</param>
+        /// <returns></returns>
+        [HttpGet]
+        public ActionResult ExcelFile(string table)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // Populate the excel using handler
+                byte[] excelData = tablesHandler.DownloadDataInExcel(username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                     tablename: table);
+
+                // form a filename which is same as that of table
+                string filename = $"{table}{FileConstants.FileTypeExcel.EXTENTION_XLXS}";
+                string contentType = FileUtilities.GetFileType(filename);
+
+                // and return the file for download
+                return File(excelData, contentType, filename);
             }
 
             // else redirect user to login page

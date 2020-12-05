@@ -23,6 +23,9 @@ namespace FilesUploader.Models
         // PDF Form file for this table
         public HttpPostedFileBase FormFile { get; set; }
 
+        // Excel Form file for this table
+        public HttpPostedFileBase ExcelFile { get; set; }
+
         // Indicates whether form file upload functionality is to be enabled for this table or not
         // default is to enable for all custom tables
         public bool FormFileUpload { get; set; } = true;

@@ -413,6 +413,10 @@ $(document).ready(function () {
     *                                F O R    F E A T U R E
     *
     *                           U P L O A D    F O R M    F I L E
+    *                           
+    *                                         A N D
+    *                                         
+    *                           U P L O A D   E X C E L   F I L E 
     *
     **************************************************************************************/
 
@@ -449,10 +453,30 @@ $(document).ready(function () {
 
         // submit the form if we got files
         var files = evt.target.files;
-        if (files != null)
-            $('form').submit();    
+        if (files != null) {
+
+            // get action value of form element
+            var form = document.getElementsByTagName('form')[0];
+            var action = form.action;
+
+            // and based on name, decide action
+            switch (evt.srcElement.name) {
+
+                case "ExcelFile": action = action.substr(0, action.lastIndexOf('/')) + '/ExcelFile';
+                    break;
+                case "FormFile": /* no changes in action */ break;
+            }
+
+            // set action for form
+            form.action = action;
+            // and submit
+            $('form').submit();   
+        } 
     };
 
     // Attach listener to the form file method
     document.getElementById('FormFile').addEventListener('change', handleFileSelect, false);
+
+    // Attach listener to the excel file method
+    document.getElementById('ExcelFile').addEventListener('change', handleFileSelect, false);
 });

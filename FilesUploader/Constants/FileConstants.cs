@@ -19,6 +19,12 @@ namespace FilesUploader.Constants
                                          FileTypeImage.EXTENTIONS + "," + 
                                          FileTypeAudio.EXTENTIONS;
 
+        public class FileTypeExcel
+        {
+            public const string EXTENTION_XLXS = ".xlsx";
+            public const string EXTENTIONS = EXTENTION_XLXS;
+        }
+
         public class FileTypePdf
         {
             public const string EXTENTION_PDF = ".pdf";
@@ -62,6 +68,7 @@ namespace FilesUploader.Constants
             public const string AUDIO_MP3   = "audio/mpeg";
             public const string AUDIO_OGG   = "audio/ogg";
             public const string AUDIO_WAV   = "audio/wav";
+            public const string EXCEL_XLSX  = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
             public const string UNDEF       = "UNDEFINED";
         }
     }

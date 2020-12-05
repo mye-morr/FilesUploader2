@@ -37,6 +37,6 @@ namespace FilesUploader.Constants
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.4";
+        public const string APP_VERSION = "2.5";
     }
 }

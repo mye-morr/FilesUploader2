@@ -7,9 +7,9 @@
 
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- CSS for customizations for look feel -->
-<link rel="stylesheet" href="~/Content/Css/home_tables.css?version=9" />
+<link rel="stylesheet" href="~/Content/Css/home_tables.css?version=10" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_tables.js?version=36"></script>
+<script type="module" src="~/Scripts/Js/home_tables.js?version=41"></script>
 
 <!-- Error Message -->
 
@@ -34,18 +34,20 @@
 <!-- File Upload / Download Buttons -->
 <div id="fileDiv" class="d-none">
     <div class="col-sm-6 col-5 col-md-2 md-0 mb-3">
-        <div class="btn-group @(ViewBag.FormFileName == null ? "d-none" : "")" role="group">
-            <a id ="btnDownloadFile" class="mt-2 btn btn-outline-primary" href="@Url.Action("FormFile", "Home", new { table = ViewBag.Title })">
-                Form File
-            </a>
-            <a class="mt-2 btn d-flex align-items-center btn-sm btn-outline-primary" href="@Url.Action("DeleteFormFile", "Home", new { table = ViewBag.Title })">
-                <i class="fa fa-remove"></i>
-            </a>
+        <div class="btn-group">
+            <button type="button" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Options
+            </button>
+            <div class="dropdown-menu">
+                <a id="btnUploadFile"   class="dropdown-item link-simple @(ViewBag.FormFileName != null ? "d-none" : "")" onclick="FormFile.click()"><i class="fa fa-upload margin-right-10"></i>Upload Form File</a>
+                <a                      class="dropdown-item @(ViewBag.FormFileName == null ? "d-none" : "")" href="@Url.Action("FormFile", "Home", new { table = ViewBag.Title })"><i class="fa fa-download margin-right-10"></i>Download Form File</a>
+                <a                      class="dropdown-item @(ViewBag.FormFileName == null ? "d-none" : "")" href="@Url.Action("DeleteFormFile", "Home", new { table = ViewBag.Title })"><i class="fa fa-remove margin-right-10 c-red"></i>Delete Form File</a>
+                <div class="dropdown-divider"></div>
+                <a id="btnUploadExcel"  class="dropdown-item link-simple" onclick="ExcelFile.click()"><i class="fa fa-file-excel-o margin-right-10"></i>Upload data from Excel file</a>
+                <a                      class="dropdown-item" href="@Url.Action("ExcelFile", "Home", new { table = ViewBag.Title })"><i class="fa fa-file-excel-o margin-right-10"></i>Download data into Excel file</a>
+                
+            </div>
         </div>
-        <button id="btnUploadFile" onclick="FormFile.click()" class="mt-2 btn btn-primary @(ViewBag.FormFileName != null ? "d-none" : "")">
-            <i class="fa fa-upload margin-right-10"></i>
-            Upload Form
-        </button>
     </div>
 </div>
 
@@ -203,11 +205,12 @@
 
 <!-- Form for uploading a file -->
 <div class="d-none">
-    @using (Html.BeginForm("FormFile", "Home", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    @using (Html.BeginForm("FormFile", "Home", FormMethod.Post, new { enctype = "multipart/form-data"}))
     {
         @Html.AntiForgeryToken()
         <input type="file" id="FormFile" name="FormFile" accept="@FileConstants.FileTypePdf.EXTENTION_PDF" />
-        <input type="text" name="table" value="@ViewBag.Title" /> 
+        <input type="file" id="ExcelFile" name="ExcelFile" accept="@FileConstants.FileTypeExcel.EXTENTION_XLXS" />
+        <input type="text" name="table" value="@ViewBag.Title" />
         <input type="submit" value="Submit">
     }
 </div>

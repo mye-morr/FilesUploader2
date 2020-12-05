@@ -9,6 +9,9 @@ using System.Linq;
 using FilesUploader.Constants;
 using org.apache.pdfbox.pdmodel;
 using org.apache.pdfbox.pdmodel.interactive.form;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using System.Data;
 
 namespace FilesUploader.Handlers
 {
@@ -34,10 +37,10 @@ namespace FilesUploader.Handlers
         /// <param name="schemaRows">rows containing the schema information</param>
         public void CreateTable(string tablename, List<UserTableSchemaRow> schemaRows)
         {
-            if(schemaRows != null && schemaRows.Count > 0) 
+            if (schemaRows != null && schemaRows.Count > 0)
             {
                 // if Id column is not present with correct data type
-                if(schemaRows[0].Name != "Id" &&
+                if (schemaRows[0].Name != "Id" &&
                     schemaRows[0].DataType != "bigint")
                 {
                     // throw an exception
@@ -77,7 +80,7 @@ namespace FilesUploader.Handlers
             var formFilePathWithName = SaveFormFile(uploadDir, username, table, file);
 
             // If the file uplaoded doesn't contain form
-            if(!HasForm(formFilePathWithName))
+            if (!HasForm(formFilePathWithName))
             {
                 // Delete it
                 File.Delete(formFilePathWithName);
@@ -159,7 +162,7 @@ namespace FilesUploader.Handlers
                     filledFormFileNameWithPath = $"{formFileDirectory}\\{"FF"}{formFileName}";
 
                     // if file already exists from previous run
-                    if(File.Exists(filledFormFileNameWithPath))
+                    if (File.Exists(filledFormFileNameWithPath))
                     {
                         // Delete it
                         File.Delete(filledFormFileNameWithPath);
@@ -194,6 +197,136 @@ namespace FilesUploader.Handlers
             // delete if the file exists
             if (File.Exists(formFileNameWithPath))
                 File.Delete(formFileNameWithPath);
+        }
+
+        /// <summary>
+        /// Handles Uploading data in excel file to given table
+        /// </summary>
+        /// <param name="username">user who uploaded this file</param>
+        /// <param name="table">table where excel file data is to be saved</param>
+        /// <param name="file">excel file from which data is to be uplaoded</param>
+        /// <returns>number of rows uploaded</returns>
+        public int UploadDataFromExcel(string username, string tablename, HttpPostedFileBase file)
+        {
+            // get tablename where data is to be uploaded
+            string tableName = GeneralUtilities.GetTableName(username, tablename);
+
+            // Get columns for this table
+            var columns = userTablesDAO.GetColumns(tableName);
+
+            // Placeholder for data to be read from excel 
+            List<string[]> excelData = new List<string[]>();
+
+            // Open excel file for reading
+            using (var excelFile = new ExcelPackage(file.InputStream))
+            {
+                // Get the first worksheet in the excel workbook
+                ExcelWorksheet worksheet = excelFile.Workbook.Worksheets[1];
+
+                // we will start reading from this row
+                // it is first row as per EPPlus
+                int rowInx = 1;
+
+                // placeholder to indicate that row is a header tow
+                bool isHeader;
+
+                // go over rows in excel file
+                while (true)
+                {
+                    // assume a row is not a header row
+                    isHeader = false;
+
+                    // placeholder for current row data
+                    // one less then length as first column is 'Id'
+                    string[] rowData = new string[columns.Length - 1];
+
+                    // placeholder to indicate that cell had a value in any column
+                    bool anyCellHasValue = false;
+
+                    // go over the columns in the excel
+                    for (int colInx = 1; colInx < columns.Length; colInx++)
+                    {
+                        // Store value in current cell in row data
+                        rowData[colInx - 1] = worksheet.Cells[rowInx, colInx].Value != null ? worksheet.Cells[rowInx, colInx].Value.ToString() : null;
+
+                        // store if this column had any value
+                        anyCellHasValue |= rowData[colInx - 1] != null;
+                    }
+
+                    // If this is a first row
+                    if (rowInx == 1)
+                    {
+                        isHeader = true; // assume so
+
+                        // go over the row data
+                        for (var inx  = 0; inx < rowData.Length; inx++)
+                        {
+                            // and the data in this row of excel matches with column names
+                            isHeader &= string.Equals(rowData[inx], columns[inx + 1], StringComparison.OrdinalIgnoreCase);
+                        }
+                    }
+
+                    // if the last read row had any data
+                    if (anyCellHasValue)
+                    {
+                        // add this row to our data list
+                        if(!isHeader)
+                            excelData.Add(rowData);
+
+                        // move to next row
+                        rowInx++;
+                    }
+                    else
+                    {
+                        // we are done reading excel file
+                        break;
+                    }
+                }
+            }
+
+            // If we have any rows to upload
+            if (excelData.Count > 0)
+            {
+                // then go over the data rows
+                foreach (var rowValues in excelData)
+                {
+                    // insert this row via SMS command utility, so we can use the same code
+                    var insertRowCommand = new InsertRowCommand(tablename, rowValues);
+                    insertRowCommand.SetUser(username);
+                    insertRowCommand.Execute(userTablesDAO);
+                }
+            }
+
+            // return the count of rows we uploaded
+            return excelData.Count;
+        }
+
+        /// <summary>
+        /// Downloads data in given table into an excel file
+        /// </summary>
+        /// <param name="username">user who uploaded this file</param>
+        /// <param name="tablename">table whose data is to be downlaoded in excel file</param>
+        /// <returns>number of rows uploaded</returns>
+        public byte[] DownloadDataInExcel(string username, string tablename)
+        {
+            // Create a new excel file
+            using (var package = new ExcelPackage())
+            {
+                // with worksheet name as tablename
+                var worksheet = package.Workbook.Worksheets.Add(tablename);
+
+                // Placeholder for data from db table
+                DataTable dataTable = null;
+                
+                // Select data from the table into the above datatable
+                userTablesDAO.SelectAll(GeneralUtilities.GetTableName(username, tablename), out dataTable);
+
+                // Populate the data in excel starting from cell "A1"
+                worksheet.Cells["A1"].LoadFromDataTable(dataTable, true, TableStyles.Light20);
+
+                // return excel as bytes array
+                return package.GetAsByteArray();
+            }
         }
 
         /// <summary>
@@ -267,7 +400,7 @@ namespace FilesUploader.Handlers
             // If the user directory exists
             if (Directory.Exists(fileDirectory))
             {
-                var results = SearchFormFile(fileDirectory, table);
+                var results = SearchFormFile(fileDirectory, table, FileConstants.FileTypePdf.EXTENTION_PDF);
                 formFileNameWithPath = results.Count() > 0 ? results.Single() : null;
             }
 
@@ -292,7 +425,7 @@ namespace FilesUploader.Handlers
             // if the user directory exists
             if (Directory.Exists(fileDirectory))
             {
-                var results = SearchFormFile(fileDirectory, table);
+                var results = SearchFormFile(fileDirectory, table, FileConstants.FileTypePdf.EXTENTION_PDF);
                 formFileNameWithPath = results.Count() > 0 ? results.Single() : null;
             }
 
@@ -317,11 +450,15 @@ namespace FilesUploader.Handlers
         /// <param name="fileDirectory">directory to be searched</param>
         /// <param name="prefix">file name which contains prefix</param>
         /// <returns></returns>
-        private IEnumerable<string> SearchFormFile(string fileDirectory, string prefix)
+        private IEnumerable<string> SearchFormFile(string fileDirectory, string prefix, string suffix)
         {
             return from file in Directory.GetFiles(fileDirectory)
                    where Path.GetFileName(file).StartsWith(prefix + "_")
+                   && Path.GetFileName(file).EndsWith(suffix)
                    select file;
         }
+
+
+
     }
 }

@@ -1,5 +1,6 @@
 ﻿using FilesUploader.Constants;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
 
@@ -143,6 +144,47 @@ namespace FilesUploader.DAO
 
             // and return what we populated
             return rows;
+        }
+
+        /// <summary>
+        /// Selects rows from database based on query and fills in datatable
+        /// </summary>
+        /// <param name="query">Query to execute</param>
+        /// <param name="sqlParams">parameters for the query</param>
+        /// <param name="datatable">datatable which to be populated with data</param>
+        protected void Select(string query, Dictionary<string, object> sqlParams, ref DataTable dataTable)
+        {
+            // Create the query to fire
+            SqlCommand cmd = new SqlCommand(query);
+
+            // and open the connection
+            conn.Open();
+
+            // If any sql parameters are provided
+            if (sqlParams != null)
+            {
+                // Go over and insert sql parameters in the command
+                foreach (string sqlParamName in sqlParams.Keys)
+                {
+                    SqlParameter sqlParam = new SqlParameter();
+                    sqlParam.ParameterName = sqlParamName;
+                    sqlParam.Value = sqlParams[sqlParamName];
+                    cmd.Parameters.Add(sqlParam);
+                }
+            }
+
+            // and finally execute the query
+            cmd.Connection = conn;
+
+            // create data adapter
+            using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+            {
+                // fill data table with the data fetched
+                adapter.Fill(dataTable);
+
+                // and close the connection
+                conn.Close();
+            }
         }
 
         /// <summary>

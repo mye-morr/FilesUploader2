@@ -109,9 +109,10 @@ namespace FilesUploader.Utilities
                 
                 case FileConstants.FileTypeTxt.EXTENTION_TXT    : fileType = FileConstants.ContentTypes.TEXT; break;
 
-                case FileConstants.FileTypeAudio.EXTENTION_MP3: fileType = FileConstants.ContentTypes.AUDIO_MP3; break;
-                case FileConstants.FileTypeAudio.EXTENTION_WAV: fileType = FileConstants.ContentTypes.AUDIO_WAV; break;
-                case FileConstants.FileTypeAudio.EXTENTION_OGG: fileType = FileConstants.ContentTypes.AUDIO_OGG; break;
+                case FileConstants.FileTypeAudio.EXTENTION_MP3  : fileType = FileConstants.ContentTypes.AUDIO_MP3; break;
+                case FileConstants.FileTypeAudio.EXTENTION_WAV  : fileType = FileConstants.ContentTypes.AUDIO_WAV; break;
+                case FileConstants.FileTypeAudio.EXTENTION_OGG  : fileType = FileConstants.ContentTypes.AUDIO_OGG; break;
+                case FileConstants.FileTypeExcel.EXTENTION_XLXS : fileType = FileConstants.ContentTypes.EXCEL_XLSX; break;
             }
 
             // return what we found out
