@@ -2,6 +2,8 @@
 using FilesUploader.DAO;
 using System;
 using System.Globalization;
+using System.Net;
+using System.Net.Mail;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -149,6 +151,37 @@ namespace FilesUploader.Utilities
 
             // return what we found
             return validDataType;
+        }
+
+        /// <summary>
+        /// Sends email to user's email address
+        /// </summary>
+        /// <param name="toEmail">email address of user</param>
+        /// <param name="emailBody">email body text</param>
+        /// <param name="isHtml">true, if body is HTML</param>
+        public static void SendEmail(string username, string toEmail, string emailSubject, string emailBody, bool isHtml = true)
+        {
+            // Send email using SMTP
+            using (var mess = new MailMessage(new MailAddress(GeneralConstants.NO_REPLY_EMAIL, 
+                                                              GeneralConstants.NO_REPLY_NAME), 
+                                  new MailAddress(toEmail, username))
+            {
+                Subject = emailSubject,
+                Body = emailBody,
+                IsBodyHtml = isHtml                
+            })
+            {
+                new SmtpClient
+                {
+                    Host = GeneralConstants.SMTP_MAIL_SERVER,
+                    Port = GeneralConstants.SMTP_MAIL_SERVER_PORT,
+                    EnableSsl = GeneralConstants.SMTP_MAIL_SERVER_SSL,
+                    DeliveryMethod = SmtpDeliveryMethod.Network,
+                    UseDefaultCredentials = false,
+                    Credentials = new NetworkCredential(GeneralConstants.SMTP_MAIL_USER,
+                                                        GeneralConstants.SMTP_MAIL_PASSWORD)
+                }.Send(mess);
+            }
         }
     }
 }

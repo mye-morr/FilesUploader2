@@ -29,8 +29,11 @@ namespace FilesUploader.Controllers
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private TablePlansDAO tablePlansDAO;
         private TableChargesDAO tableChargesDAO;
-        private TableEventsDAO tableEventsDAO;
+        private TableScheduleDAO tableScheduleDAO;
         private UserTablesDAO userTablesDAO;
+        private TableUserTimezoneDAO tableUserTimezoneDAO;
+        private TableUserCommunicationDAO tableUserCommunicationDAO;
+        private TableLoginInfoDAO tableLoginInfoDAO;
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
 
         // Stripe client needed for Stripe related operations
@@ -48,12 +51,16 @@ namespace FilesUploader.Controllers
             tableChargesAndRefundsDetailsDAO = new TableChargesAndRefundsDetailDAO();
             tablePlansDAO = new TablePlansDAO();
             tableChargesDAO = new TableChargesDAO();
-            tableEventsDAO = new TableEventsDAO();
+            tableScheduleDAO = new TableScheduleDAO();
             userTablesDAO = new UserTablesDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
+            tableUserCommunicationDAO = new TableUserCommunicationDAO();
+            tableLoginInfoDAO = new TableLoginInfoDAO();
 
             // instantitate handler
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO);
-            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, tableEventsDAO, userTablesDAO);
+            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO, 
+                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO);
         }
 
         /// <summary>
@@ -100,62 +107,68 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
-        /// Invoked by Plesk perodically as per configuration
+        /// Invoked by Plesk periodically as per configuration
         /// in admin panel
         /// </summary>
         /// <returns></returns>
-        public ActionResult CheckForExpiredPlans()
+        public ActionResult CheckForExpiredPlans(string authKey)
         {
-            // Get all expired plans
-            List<string[]> expiredPlans = webHookHandler.GetExpiredPlans();
-
-            // Go over each one
-            if(expiredPlans != null && expiredPlans.Count > 0)
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
-                foreach (string[] expiredPlan in expiredPlans)
+                // Get all expired plans
+                List<string[]> expiredPlans = webHookHandler.GetExpiredPlans();
+
+                // Go over each one
+                if (expiredPlans != null && expiredPlans.Count > 0)
                 {
-                    // Pick fields from this row
-                    var userId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_USER_ID]);
-                    var planId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]);
-                    var planName = expiredPlan[TablePlansDAO.TBL_COL_NAME];
-                    Int64.TryParse(expiredPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
-
-                    try
+                    foreach (string[] expiredPlan in expiredPlans)
                     {
-                        // If user had committed some amount for this plan
-                        if (amountCommitted > 0)
+                        // Pick fields from this row
+                        var userId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_USER_ID]);
+                        var planId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]);
+                        var planName = expiredPlan[TablePlansDAO.TBL_COL_NAME];
+                        Int64.TryParse(expiredPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
+
+                        try
                         {
-                            // then debit from bank account the amount committed
-                            Charge charge = paymentHandler.DebitBankAccount(stripeClient,
-                                                                            userId,
-                                                                            amountCommitted,
-                                                                            $"Non commitment of { planName } (Id={ planId })");
+                            // If user had committed some amount for this plan
+                            if (amountCommitted > 0)
+                            {
+                                // then debit from bank account the amount committed
+                                Charge charge = paymentHandler.DebitBankAccount(stripeClient,
+                                                                                userId,
+                                                                                amountCommitted,
+                                                                                $"Non commitment of { planName } (Id={ planId })");
 
-                            // and insert an entry in database for this charge
-                            paymentHandler.InsertEntryForCharge(userId,
-                                                                PaymentConstants.ChargeFor.Plan,
-                                                                planId,
-                                                                charge);
+                                // and insert an entry in database for this charge
+                                paymentHandler.InsertEntryForCharge(userId,
+                                                                    PaymentConstants.ChargeFor.Plan,
+                                                                    planId,
+                                                                    charge);
+                            }
+
+                            // and update status of the plan
+                            webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
+                                                                DbConstants.PLAN_OUTCOME_NOT_ACHIEVED);
                         }
+                        catch (Exception ex)
+                        {
+                            // Store in database 
 
-                        // and update status of the plan
-                        webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
-                                                            DbConstants.PLAN_OUTCOME_NOT_ACHIEVED);
-                    }
-                    catch (Exception ex)
-                    {
-                        // Store in database 
+                            Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE,
+                                                        ex.Message,
+                                                        ex.StackTrace,
+                                                        $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
 
-                        Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE,
-                                                    ex.Message,
-                                                    ex.StackTrace,
-                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
-
+                        }
                     }
                 }
+
+                return Ok();
             }
 
-            return Ok();
+            return Unauthorized();
         }
 
         /// <summary>
@@ -174,6 +187,40 @@ namespace FilesUploader.Controllers
                 {
                     // process via handler
                     return Json(new { response = webHookHandler.UploadSession(userId, sessionJson) });
+                }
+                catch (Exception e)
+                {
+                    return Error(e.Message);
+                }
+            }
+
+            return Unauthorized();
+        }
+
+        /// <summary>
+        /// Invoked by Plesk periodically as per configuration
+        /// in admin panel.
+        /// Invoked on request to WebHook/SendDailyScheduleMail
+        /// and it sends daily schedule summary mail to the user
+        /// </summary>
+        /// <param name="authKey">Authorization key needed for invoking this API</param>
+        /// <returns></returns>
+        public ActionResult SendDailyScheduleMail(string authKey)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                try
+                {
+                    // Send daily schedule mail to users
+                    // by providing a template file path
+                    webHookHandler.SendDailyScheduleMail(Path
+                        .Combine(Server
+                        .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER), 
+                                 FileConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL));
+
+                    // all good
+                    return Ok();
                 }
                 catch (Exception e)
                 {

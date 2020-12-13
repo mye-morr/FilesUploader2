@@ -84,7 +84,8 @@ namespace FilesUploader.TestCases.Utilities
 
             //set up mock to return known value on call.
             server.Setup(x => x.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER)).Returns(GetTempDirectory());
-
+            server.Setup(x => x.MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER)).Returns(GetTemplateDirectory());
+            
             var mockHttpContext = new Mock<HttpContextBase>();
             mockHttpContext.Setup(c => c.Request).Returns(mockRequest.Object);
             mockHttpContext.Setup(c => c.Session).Returns(mockSession.Object);
@@ -176,6 +177,12 @@ namespace FilesUploader.TestCases.Utilities
         /// </summary>
         /// <returns></returns>
         public static string GetFilesDirectory() { return GetStorageDirectory() + "\\Files\\"; }
+
+        /// <summary>
+        /// Return Templates directory path inside storage directory
+        /// </summary>
+        /// <returns></returns>
+        public static string GetTemplateDirectory() { return GetStorageDirectory() + "\\Templates\\"; }
 
         /// <summary>
         /// Gets log file name

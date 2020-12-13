@@ -1,4 +1,6 @@
 ﻿using FilesUploader.Constants;
+using NodaTime;
+using NodaTime.Text;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -87,6 +89,45 @@ namespace FilesUploader.Utilities
         public static int ToMins(int hours, int minutes)
         {
             return hours * 60 + minutes;
+        }
+
+        /// <summary>
+        /// Gets incoming time in the particular timezone
+        /// </summary>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public static bool IsMidnight(DateTime utcNow, string userTimeZoneName)
+        {
+            // Get time at user's timezone
+            var userTime = GetDateTime(utcNow, userTimeZoneName);
+
+            // if there is midnight 00:XX
+            // Consider midnight till 2:55 am
+            if (userTime.Hour <= 2)
+            {
+                // return true indicating to caller
+                // that it is midnight there
+                return true;
+            }
+
+            // return true indicating to caller
+            // that it is midnight there
+            return false;
+        }
+
+        /// <summary>
+        /// Gets incoming time in the particular timezone
+        /// </summary>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public static ZonedDateTime GetDateTime(DateTime utcNow, string userTimeZoneName)
+        {
+            var userTimeZone = DateTimeZoneProviders.Tzdb[userTimeZoneName];
+            var instant = InstantPattern.CreateWithInvariantCulture(GeneralConstants.DATE_FORMAT_UTC);
+            var timeInstant = instant.Parse(utcNow.ToString(GeneralConstants.DATE_FORMAT_UTC)).Value;
+            return timeInstant.InZone(userTimeZone);
         }
     }
 }

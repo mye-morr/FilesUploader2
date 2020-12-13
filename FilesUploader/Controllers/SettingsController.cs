@@ -26,6 +26,7 @@ namespace FilesUploader.Controllers
         private TablePlansDAO tablePlansDAO = null;
         private UserTablesDAO userTablesDAO = null;
         private TableUserTimezoneDAO tableUserTimezoneDAO = null;
+        private TableLoginInfoDAO tableLoginInfoDAO = null;
 
         // Builder for bank accounts
         private BankAccountsGridBuilder bankAccountsGridBuilder;
@@ -53,6 +54,7 @@ namespace FilesUploader.Controllers
             tablePlansDAO = new TablePlansDAO();
             userTablesDAO = new UserTablesDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
+            tableLoginInfoDAO = new TableLoginInfoDAO();
 
             // instantiate builder
             bankAccountsGridBuilder = new BankAccountsGridBuilder(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
@@ -88,7 +90,8 @@ namespace FilesUploader.Controllers
                     // Get all bank accounts for this user
                     BankAccounts = bankAccountsGridBuilder.RetrieveData(userId),
                     MobileNumber = tableUserDevicesDAO.Select(userId),
-                    Timezone = tableUserTimezoneDAO.Select(userId)
+                    Timezone = tableUserTimezoneDAO.Select(userId),
+                    Email = tableLoginInfoDAO.Select(userId)?[TableLoginInfoDAO.TBL_COL_EMAIL]
                 };
 
                 //  and pass to model view
@@ -128,18 +131,21 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
-        /// Updates mobile number of user
+        /// Updates mobile/email number of user
         /// </summary>
-        /// <param name="mobile">mobile number to be updated</param>
+        /// <param name="mobileNumber">mobile number to be updated</param>
+        /// <param name="email">email address to update</param>
         /// <returns></returns>
-        public ActionResult UpdateMobile(string mobileNumber)
+        public ActionResult UpdateCommunication(string mobileNumber, string email)
         {
             // If the session is established
             if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
             {
                 try
                 {
+                    // handle via DAOs
                     tableUserDevicesDAO.Update(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), mobileNumber);
+                    tableLoginInfoDAO.UpdateEmail(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), email);
                 }
                 catch(Exception e)
                 {
@@ -147,7 +153,7 @@ namespace FilesUploader.Controllers
                 }
 
                 //  and invoke all settings view
-                return All("Mobile number updated successfully");
+                return All("Communication details updated successfully");
             }
 
             // else redirect user to login page
@@ -213,6 +219,9 @@ namespace FilesUploader.Controllers
                         // get userid from session
                         long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
 
+                        // fetch user's email
+                        var userEmail = tableLoginInfoDAO.Select(userId)[TableLoginInfoDAO.TBL_COL_EMAIL];
+
                         // let us inform Stripe to create a bank account
                         string bankIntermittentToken = bankHandler.CreateAccount(stripeClient,
                                                                                  bankAccountForm.BankAccountNumber,
@@ -229,7 +238,7 @@ namespace FilesUploader.Controllers
                             // then let us proceed to create a Stripe Customer account
                             // for this user, which is needed for Bank account 
                             // attachment
-                            stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+                            stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), userEmail);
 
                         }
                         // Now that a bank accout has been created, attach it to the customer

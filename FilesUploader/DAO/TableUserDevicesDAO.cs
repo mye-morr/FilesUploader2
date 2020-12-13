@@ -87,6 +87,5 @@ namespace FilesUploader.DAO
             // invoke via base
             InsertUpdateRow("UPDATE " + TBL_NAME + " SET Mobile = @Mobile WHERE UserId = @UserId ", sqlParams);
         }
-
     }
 }

@@ -180,6 +180,12 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "WebHook", action = "UploadSession" }
             );
+
+            routes.MapRoute(
+                name: "WebHook_SendDailyScheduleMail",
+                url: "{controller}/{action}",
+                defaults: new { controller = "WebHook", action = "SendDailyScheduleMail" }
+            );
             
         }
     }

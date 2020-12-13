@@ -15,6 +15,10 @@ namespace FilesUploader.Models
         [Required(ErrorMessage = "Please enter mobile number.")]
         public string MobileNumber { set; get; }
 
+        [Display(Name = "Email")]
+        [Required(ErrorMessage = "Please enter email address.")]
+        public string Email { set; get; }
+
         // Form for verification of bank account
         public VerifyBankAccountForm VerifyBankAccountForm { get; set; }
 

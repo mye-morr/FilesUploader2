@@ -1,0 +1,144 @@
+﻿<!-- Daily Schedule Summary Email Template v1.0 -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="margin:0; padding:0;">
+    <!-- Outer Container -->
+    <div style="background-color: rgba(0,0,0,.05); padding: 30px 0;">
+
+        <!-- Inner Container -->
+        <div style="width: 100%; max-width: 600px; border:0; margin:auto;">
+            <table style="width: 100%;border:0" cellpadding="0" cellspacing="0">
+
+                <!-- Email Header -->
+                <tr>
+                    <td style="background-color: #343a40; padding: 15px 0;">
+
+                        <table style="width: 100%;border:0" cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="text-align: right; width: 40%">
+                                    <img style="height: 36px; width: auto; margin-right: 15px;"
+                                         src="http://shabbatlit.com/FilesUploader/Content/Icons/flaticon-freepik-cloud-computing.png ">
+                                </td>
+                                <td style="text-align: left; width: 60%">
+                                    <span style="display:block;height: 100%; font-weight: bold; letter-spacing: 0.13rem; color: whitesmoke; font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 20px;">
+                                        FilesUploader
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Email Body / Content -->
+                <tr style="background-color: white;">
+                    <td style="font-family:Helvetica,Arial,sans-serif; font-size: 16px; border: 1px solid #343a40;">
+                        <table cellpadding="0" cellspacing="0" style="border:0">
+                            <tr>
+                                <td style="padding:0">
+                                    <img style="width: 600px; height: auto;"
+                                         src="http://shabbatlit.com/FilesUploader/Content/Images/Daily-Schedule-Summary-Email-Header.jpg" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px 20px ;text-align: left; line-height: 24px">
+                                    <p><strong class="user-name">Hi {0},</strong></p>
+
+                                    <p><i>Greetings !</i></p>
+
+                                    <p>
+                                        Thank you for using Files Uploader. Here is the summary of your schedule for
+                                        yesterday.
+                                    </p>
+
+                                    <p class="total-minutes-logged">
+                                        You logged a total of <strong>{0} minutes</strong> in your schedule.
+                                    </p>
+
+                                    <table style="border: 1px solid gray; border-bottom: 0;" cellpadding="0"
+                                           cellspacing="0">
+                                        <tr style="background-color: rgb(128, 84, 255); ">
+                                            <td style="padding: 10px; width: 150px; color: whitesmoke; font-weight: bold; border-bottom: 1px solid gray;">
+                                                Category
+                                            </td>
+                                            <td style="padding: 10px; width: 100px; color: whitesmoke; font-weight: bold;border-bottom: 1px solid gray; text-align: center;">
+                                                Minutes
+                                            </td>
+                                            <td style="padding: 10px; width: 100px; text-align: right; color: whitesmoke; text-align: center; font-weight: bold;border-bottom: 1px solid gray;">
+                                                Time Spent
+                                            </td>
+                                        </tr>
+                                        <tr class="category-wise-details-row" style="background-color: ivory; ">
+                                            <td style="padding: 10px; width: 150px; border-bottom: 1px solid gray;">
+                                                {0}
+                                            </td>
+                                            <td style="padding: 10px; width: 100px; border-bottom: 1px solid gray; text-align: center;">
+                                                {1}
+                                            </td>
+                                            <td style="padding: 10px; width: 100px; text-align: right; border-bottom: 1px solid gray;">
+                                                {2}%
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <p>We hope you continue to enjoy using FilesUploader. Happy Scheduling !</p>
+                                    <p>Thanks <br>The FilesUploader Team</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- Email Footer-->
+                <tr>
+                    <td style="font-family:Helvetica,Arial,sans-serif; font-size: 16px; text-align: center;">
+                        <a style="color: gray; display:block; margin-top: 20px; font-size: 0.7rem; text-decoration: none;"
+                           href="https://www.freepik.com/vectors/calendar">
+                            Calendar vector created by
+                            pikisuperstar -
+                            www.freepik.com
+                        </a>
+                        <span style="color: gray; display: block; margin-top: 1px;">
+                            <small>
+                                This email is being sent to
+                                you because you
+                                are a
+                                registered user on
+                                <a href="http://shabbatlit.com/FilesUploader/">FilesUploader</a>. <br> In order to
+                                report any issues,
+                                please
+                                drop a mail to <a href="mailto:shabbatlit@gmail.com">
+                                    shabbatlit@gmail.com
+                                </a>
+                            </small>
+                        </span>
+
+                        <span class="copyright-year"
+                              style="color: gray; display:block; margin-top: 20px; letter-spacing: 0.1rem; font-size: 0.8rem;">
+                            Files
+                            Uploader | © {0} |
+                            <a style="color: gray; text-decoration: none;"
+                               href="http://www.shabbatlit.com">shabbatlit.com</a>
+                            | All
+                            Rights
+                            Reserved.
+                        </span>
+
+
+                    </td>
+                </tr>
+
+            </table>
+        </div>
+
+
+    </div>
+</body>
+
+</html>

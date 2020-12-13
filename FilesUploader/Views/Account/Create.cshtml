@@ -45,23 +45,30 @@
                             <small class="form-text text-muted">This would be used for login to this application.</small>
                             @Html.ValidationMessageFor(model => model.Username, "", new { @class = "text-danger" })
                         </div>
-                        <div class="form-group">
-                            @Html.LabelFor(model => model.Password, new { @class = "control-label" })
-                            @Html.PasswordFor(model => model.Password, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Enter password" })
-                            <small class="form-text text-muted">Password to be used for this account.</small>
-                            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
-                        </div>
-                        <div class="form-group">
-                            @Html.LabelFor(model => model.PasswordRepeat, new { @class = "control-label" })
-                            @Html.PasswordFor(model => model.PasswordRepeat, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Re-enter password" })
-                            <small class="form-text text-muted">Re-enter password to ensure that you remember it.</small>
-                            @Html.ValidationMessageFor(model => model.PasswordRepeat, "", new { @class = "text-danger" })
+                        <div class="form-row">
+                            <div class="form-group col-md-6 mb-0">
+                                @Html.LabelFor(model => model.Password, new { @class = "control-label" })
+                                @Html.PasswordFor(model => model.Password, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Enter password" })
+                                @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+                            </div>
+                            <div class="form-group col-md-6 mb-0 mt-md-0 mt-0 mt-sm-3">
+                                @Html.LabelFor(model => model.PasswordRepeat, new { @class = "control-label" })
+                                @Html.PasswordFor(model => model.PasswordRepeat, htmlAttributes: new { @type = "password", @class = "form-control", placeholder = "Re-enter password" })
+                                @Html.ValidationMessageFor(model => model.PasswordRepeat, "", new { @class = "text-danger" })
+                            </div>
+                            <small class="form-text text-muted mb-3 ml-2">Password to be used for this account.</small>
                         </div>
                         <div class="form-group">
                             @Html.LabelFor(model => model.Mobile, new { @class = "control-label" })
                             @Html.TextBoxFor(model => model.Mobile, htmlAttributes: new { @type = "text", @class = "form-control mobile-mask", placeholder = "Enter mobile number" })
                             <small class="form-text text-muted">You can use this mobile to interact with the application.</small>
                             @Html.ValidationMessageFor(model => model.Mobile, "", new { @class = "text-danger" })
+                        </div>
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Email, new { @class = "control-label" })
+                            @Html.TextBoxFor(model => model.Email, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter email address" })
+                            <small class="form-text text-muted">We will communicate with you on this addresss.</small>
+                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
                         </div>
                     </div>
                     <div class="col-md-6 col-12">

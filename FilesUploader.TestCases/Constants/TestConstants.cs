@@ -29,6 +29,7 @@ namespace FilesUploader.TestCases.Constants
         public const string TEST_ACCOUNT_NAME           = "testaccount";
         public const string TEST_ACCOUNT_PASSWORD       = "testpassword";
         public const string TEST_ACCOUNT_MOBILE         = "+19999999999";
+        public const string TEST_ACCOUNT_EMAIL          = "test@shabbatlit.com";
         public const string TEST_ACCOUNT_BANK_ACC_NAME  = "Test Name";
         public const string TEST_ACCOUNT_BANK_ACC       = "000123456789";
         public const string TEST_ACCOUNT_BANK_ROUTING   = "110000000";

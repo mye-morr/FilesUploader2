@@ -37,6 +37,22 @@ namespace FilesUploader.DAO
                                             };
 
         /// <summary>
+        /// Selects all events in the table for given dates
+        /// </summary>
+        /// <param name="start">date from which events are to be fetched</param>
+        /// <param name="end">date till when events are to be fetched</param>
+        /// <returns></returns>
+        public List<string[]> SelectAll(DateTime start, DateTime end)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", start.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }_end", end.Date);
+
+            return Select($"SELECT * FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_DATE] } BETWEEN @{ COL_NAMES[TBL_COL_DATE] } AND @{ COL_NAMES[TBL_COL_DATE] }_end", sqlParams);
+        }
+
+        /// <summary>
         /// Selects all events for given user
         /// </summary>
         /// <param name="userId">id of the user</param>

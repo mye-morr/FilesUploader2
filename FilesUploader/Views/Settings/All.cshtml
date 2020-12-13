@@ -128,7 +128,7 @@
             }
         </div>
         <div class="col-md-2 col-12 pt-md-2 pr-md-4 action-button-div">
-            <button class="btn btn-primary btn-sm action-button"
+            <button class="btn btn-primary btn-sm action-button pr-3 pl-3"
                     id="btnAddBankAccount" data-toggle="modal" data-target="#addNewBankAccModal">
                 Add Bank Account
             </button>
@@ -136,7 +136,7 @@
     </div>
 
     <!-- Communication -->
-    @using (Html.BeginForm("UpdateMobile", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
+    @using (Html.BeginForm("UpdateCommunication", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
     {
         <div class="row settings-row pt-4 pb-4 mt-4">
             <div class="col-md-3 col-12 pt-md-2 pl-md-4 settings-name">
@@ -151,6 +151,14 @@
                         @Html.TextBoxFor(model => model.MobileNumber, htmlAttributes: new { @type = "text", @class = "form-control mobile-mask", placeholder = "Enter your name" })
                         <small class="form-text text-muted">This is used for interacting with application. <a class="link-simple text-muted" data-toggle="modal" data-target="#smsCommandsModal">Click here to know how ?</a> </small>
                         @Html.ValidationMessageFor(model => model.MobileNumber, "", new { @class = "text-danger" })
+                    </div>
+                </div>
+                <div class="row mt-2 mb-2 form-items mx-auto">
+                    <div class="form-group w-100">
+                        @Html.LabelFor(model => model.Email, new { @class = "control-label" })
+                        @Html.TextBoxFor(model => model.Email, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "Enter your email" })
+                        <small class="form-text text-muted">We will communicate with you on this addresss.</small>
+                        @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
                     </div>
                 </div>
             </div>

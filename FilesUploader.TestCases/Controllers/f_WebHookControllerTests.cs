@@ -48,7 +48,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Equal(1, updated);
 
             // invoke the action to check for plans which expired. This plan is expired.
-            var result = webhookController.CheckForExpiredPlans() as HttpStatusCodeResult;
+            var result = webhookController.CheckForExpiredPlans(GeneralConstants.API_AUTH_KEY) as HttpStatusCodeResult;
 
             // we must get result
             Assert.NotNull(result);
@@ -112,6 +112,32 @@ namespace FilesUploader.TestCases.Controllers
                     Assert.Null(row[TableEventsDAO.TBL_COL_CATEGORY]);
                 }
             }
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests the GET on /WebHook/SendDailyScheduleMail
+        /// Sanity Only
+        /// </summary>
+        [Fact]
+        public void c_SendDailyScheduleMail_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // instantiate the controller
+            var webhookController = Utils.GetMockControllerPostLogin(new WebHookController()) as WebHookController;
+
+            // invoke the action to check for plans which expired. This plan is expired.
+            var result = webhookController.SendDailyScheduleMail(GeneralConstants.API_AUTH_KEY) as HttpStatusCodeResult;
+
+            // we must get result
+            Assert.NotNull(result);
+
+            // and we should get Okay as status
+            Assert.Equal("200", result.StatusCode.ToString());
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

@@ -151,13 +151,13 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(model);
 
             // invoke settings/update mobile action
-            view = settingsController.UpdateMobile(TestConstants.TEST_ACCOUNT_MOBILE.Substring(0, TestConstants.TEST_ACCOUNT_MOBILE.Length - 2)) as ViewResult;
+            view = settingsController.UpdateCommunication(TestConstants.TEST_ACCOUNT_MOBILE.Substring(0, TestConstants.TEST_ACCOUNT_MOBILE.Length - 2), TestConstants.TEST_ACCOUNT_EMAIL) as ViewResult;
 
             // view should not be null
             Assert.NotNull(view);
 
             // mobile number should be updated
-            Assert.Equal("Mobile number updated successfully", view.ViewBag.Message);
+            Assert.Equal("Communication details updated successfully", view.ViewBag.Message);
 
             // get model for view
             model = view.Model as SettingsModel;
@@ -169,13 +169,13 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Equal(TestConstants.TEST_ACCOUNT_MOBILE.Substring(0, TestConstants.TEST_ACCOUNT_MOBILE.Length - 2), model.MobileNumber);
 
             // update mobile number again otherwise future tests will fail
-            view = settingsController.UpdateMobile(TestConstants.TEST_ACCOUNT_MOBILE) as ViewResult;
+            view = settingsController.UpdateCommunication(TestConstants.TEST_ACCOUNT_MOBILE, TestConstants.TEST_ACCOUNT_EMAIL) as ViewResult;
 
             // view should not be null
             Assert.NotNull(view);
 
             // mobile number should be updated
-            Assert.Equal("Mobile number updated successfully", view.ViewBag.Message);
+            Assert.Equal("Communication details updated successfully", view.ViewBag.Message);
 
             // get model for view
             model = view.Model as SettingsModel;

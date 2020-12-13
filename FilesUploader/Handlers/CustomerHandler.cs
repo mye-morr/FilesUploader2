@@ -29,15 +29,16 @@ namespace FilesUploader.Handlers
         /// </summary>
         /// <param name="userId">user id of the user</param>
         /// <param name="userName">user name of the user</param>
+        /// <param name="userEmail">email of the user</param>
         /// <returns>id of the customer created</returns>
-        public string CreateAccount(StripeClient stripeClient, long userId, string userName)
+        public string CreateAccount(StripeClient stripeClient, long userId, string userName, string userEmail)
         {
             // Create customer on Stripe with these details
             var options = new CustomerCreateOptions
             {
                 Name = userName,
                 Description = "Created by FilesUploader",
-                Email = userName + GeneralConstants.SUFFIX_DUMMY_EMAIL
+                Email = userEmail
             };
 
             var service = new CustomerService(stripeClient);

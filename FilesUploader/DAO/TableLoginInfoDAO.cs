@@ -14,6 +14,7 @@ namespace FilesUploader.DAO
         public const int TBL_COL_USERNAME = 1;
         public const int TBL_COL_SALT = 2;
         public const int TBL_COL_PASSWORD = 3;
+        public const int TBL_COL_EMAIL = 4;
         public const int TBL_MAX_COLS = 4;
 
         /// <summary>
@@ -22,16 +23,18 @@ namespace FilesUploader.DAO
         /// <param name="username">username which user has provided</param>
         /// <param name="salt">salt to be entered for this user</param>
         /// <param name="password">hash of password + salt for this user</param>
-        public void InsertRow(string username, string salt, string password)
+        /// <param name="email">email address of user</param>
+        public void InsertRow(string username, string salt, string password, string email)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             sqlParams.Add("@Username", username);
             sqlParams.Add("@Salt", salt);
             sqlParams.Add("@Password", password);
+            sqlParams.Add("@Email", email);
 
             // fire the query
-            InsertUpdateRow("INSERT INTO TblLoginInfo (Username, Salt, Password) VALUES (@Username, @Salt, @Password)", sqlParams);
+            InsertUpdateRow("INSERT INTO TblLoginInfo (Username, Salt, Password, Email) VALUES (@Username, @Salt, @Password, @Email)", sqlParams);
         }
 
         /// <summary>
@@ -52,6 +55,23 @@ namespace FilesUploader.DAO
             return (allRows != null ? allRows[0] : null);
         }
 
+        /// <summary>
+        /// Gets a user from the database based on email
+        /// </summary>
+        /// <param name="email">username whose row is to be fetched</param>
+        /// <returns>All columns for the user</returns>
+        public string[] SelectByEmail(string email)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Email", email);
+
+            // Fetch rows against current user
+            List<string[]> allRows = Select("Select * from TblLoginInfo where Email = @Email", sqlParams);
+
+            // and return first one else nothing (btw there would be just onw row for a single user)
+            return (allRows != null ? allRows[0] : null);
+        }
 
         /// <summary>
         /// Gets a user from the database
@@ -107,6 +127,22 @@ namespace FilesUploader.DAO
 
             // and return the id if we got
             return userRow != null ? userRow[TBL_COL_USERNAME] : null;
+        }
+
+        /// <summary>
+        /// Updates a email number of given userId
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <param name="email">email to be updated</param>
+        public void UpdateEmail(long userId, string email)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Id", userId);
+            sqlParams.Add("@Email", email);
+
+            // invoke via base
+            InsertUpdateRow("UPDATE TblLoginInfo SET Email = @Email WHERE Id = @Id ", sqlParams);
         }
     }
 }

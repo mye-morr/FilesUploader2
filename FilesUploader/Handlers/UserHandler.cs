@@ -33,9 +33,10 @@ namespace FilesUploader.Handlers
         /// </summary>
         /// <param name="username">username to be stored</param>
         /// <param name="password">password to be hashed</param>
+        /// <param name="email">email address of user</param>
         /// <param name="role">role to be given to user, default is 'User' tole</param>
         /// <returns>id of created user</returns>
-        public long CreateAccount(string username, string password, string mobile,
+        public long CreateAccount(string username, string password, string mobile, string email,
                                     string role = TableRoleInfoDAO.ROLE_USER) 
         {
             // userId placeholder
@@ -44,7 +45,8 @@ namespace FilesUploader.Handlers
             // if we have some username / password provided
             if (!string.IsNullOrWhiteSpace(username) &&
                 !string.IsNullOrWhiteSpace(password) &&
-                !string.IsNullOrWhiteSpace(mobile))
+                !string.IsNullOrWhiteSpace(mobile) &&
+                !string.IsNullOrWhiteSpace(email))
             {
                 // then create a salt for the user
                 string salt = Guid.NewGuid().ToString();
@@ -53,7 +55,7 @@ namespace FilesUploader.Handlers
                 string computedHash = GeneralUtilities.ComputeSha256Hash(password + salt);
 
                 // and insert the data in the login info table
-                tableLoginInfoDAO.InsertRow(username, salt, computedHash);
+                tableLoginInfoDAO.InsertRow(username, salt, computedHash, email);
 
                 // get id of the user we just created
                 userId = tableLoginInfoDAO.GetUserId(username);
@@ -127,6 +129,17 @@ namespace FilesUploader.Handlers
         {
             // try selecting row for this user, and return false on null
             return tableLoginInfoDAO.Select(username) == null ? false : true;
+        }
+
+        /// <summary>
+        /// Checks if the user with email alerady exists in database
+        /// </summary>
+        /// <param name="email">email which is to be checked for existence</param>
+        /// <returns>true, if email already exists</returns>
+        public bool EmailExists(string email, ref bool emailExists)
+        {
+            // try selecting row for this email, and return false on null
+            return emailExists = tableLoginInfoDAO.SelectByEmail(email) == null ? false : true;
         }
     }
 }

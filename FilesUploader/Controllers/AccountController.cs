@@ -203,16 +203,18 @@ namespace FilesUploader.Controllers
                 if (!string.IsNullOrWhiteSpace(createModel.Username) &&
                     !string.IsNullOrWhiteSpace(createModel.Password) &&
                     !string.IsNullOrWhiteSpace(createModel.PasswordRepeat) &&
-                    !string.IsNullOrWhiteSpace(createModel.Mobile))
+                    !string.IsNullOrWhiteSpace(createModel.Mobile) &&
+                    !string.IsNullOrWhiteSpace(createModel.Email))
                 {
                     // Check if the two passwords match
                     if (createModel.Password.Equals(createModel.PasswordRepeat))
                     {
+                        bool emailExists = false;
                         // Check if user already exists
-                        if(!userHandler.UserExists(createModel.Username))
+                        if (!userHandler.UserExists(createModel.Username) && !userHandler.EmailExists(createModel.Email, ref emailExists))
                         {
                             // since they do, so create user account
-                            long userId = userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile);
+                            long userId = userHandler.CreateAccount(createModel.Username, createModel.Password, createModel.Mobile, createModel.Email);
 
                             // store user's timezone if we have
                             if(!string.IsNullOrEmpty(createModel.TimezoneName))
@@ -233,7 +235,7 @@ namespace FilesUploader.Controllers
                                     // now let us proceed to create a Stripe Customer account
                                     // for this user, which is needed for Bank account 
                                     // attachment
-                                    string stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, createModel.Username);
+                                    string stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, createModel.Username, createModel.Email);
 
                                     // Now that a bank accout has been created, attach it to the customer
                                     bankHandler.AttachAccount(stripeClient, userId, stripeCustomerId, bankIntermittentToken);
@@ -251,7 +253,10 @@ namespace FilesUploader.Controllers
                         else
                         {
                             // since they don't, throw error
-                            ViewBag.Error = "Username already exists";
+                            if (emailExists)
+                                ViewBag.Error = "Email already registered";
+                            else
+                                ViewBag.Error = "Username already exists";
                         }
                     }
                     else

@@ -20,6 +20,19 @@ namespace FilesUploader.DAO
         public const string TBL_NAME = "TblUserTimezone";
 
         /// <summary>
+        /// Gets timezone mapped for all users
+        /// </summary>
+        /// <returns>tiemzone of all users</returns>
+        public List<string[]> SelectAll()
+        {
+            // Fetch all rows
+            List<string[]> allRows = Select($"Select * from { TBL_NAME }", null);
+
+            // return that we got
+            return allRows;
+        }
+
+        /// <summary>
         /// Gets timezone mapped to given user
         /// </summary>
         /// <param name="userId">user id of the user</param>

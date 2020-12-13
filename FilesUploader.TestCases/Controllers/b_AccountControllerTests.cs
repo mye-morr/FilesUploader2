@@ -87,6 +87,7 @@ namespace FilesUploader.TestCases.Controllers
                 Password = TestConstants.TEST_ACCOUNT_PASSWORD,
                 PasswordRepeat = TestConstants.TEST_ACCOUNT_PASSWORD + "0",
                 Mobile = TestConstants.TEST_ACCOUNT_MOBILE,
+                Email = TestConstants.TEST_ACCOUNT_EMAIL,
                 BankAccountForm = new BankAccountForm()
                 {
                     AccountType = BankAccountType.Individual,
@@ -115,6 +116,7 @@ namespace FilesUploader.TestCases.Controllers
                 Password = TestConstants.TEST_ACCOUNT_PASSWORD,
                 PasswordRepeat = TestConstants.TEST_ACCOUNT_PASSWORD,
                 Mobile = TestConstants.TEST_ACCOUNT_MOBILE,
+                Email = TestConstants.TEST_ACCOUNT_EMAIL,
                 BankAccountForm = new BankAccountForm()
                 {
                     AccountType = BankAccountType.Individual,
@@ -165,15 +167,16 @@ namespace FilesUploader.TestCases.Controllers
 
             #endregion
 
-            #region Create account - recreate account
+            #region Create account - recreate account - user already exists
 
             // Create account - recreate account
-            view = accountController.Create(new CreateModel()
+            view = new AccountController().Create(new CreateModel()
             {
                 Username = TestConstants.TEST_ACCOUNT_NAME,
                 Password = TestConstants.TEST_ACCOUNT_PASSWORD,
                 PasswordRepeat = TestConstants.TEST_ACCOUNT_PASSWORD,
                 Mobile = TestConstants.TEST_ACCOUNT_MOBILE,
+                Email = TestConstants.TEST_ACCOUNT_EMAIL,
                 BankAccountForm = new BankAccountForm()
                 {
                     AccountType = BankAccountType.Individual,
@@ -188,6 +191,33 @@ namespace FilesUploader.TestCases.Controllers
 
             // We will get error
             Assert.Equal("Username already exists", view.ViewBag.Error);
+
+            #endregion
+
+            #region Create account - recreate account - email already exists
+
+            // Create account - recreate account
+            view = new AccountController().Create(new CreateModel()
+            {
+                Username = TestConstants.TEST_ACCOUNT_NAME + "X",
+                Password = TestConstants.TEST_ACCOUNT_PASSWORD,
+                PasswordRepeat = TestConstants.TEST_ACCOUNT_PASSWORD,
+                Mobile = TestConstants.TEST_ACCOUNT_MOBILE,
+                Email = TestConstants.TEST_ACCOUNT_EMAIL,
+                BankAccountForm = new BankAccountForm()
+                {
+                    AccountType = BankAccountType.Individual,
+                    BankAccountName = TestConstants.TEST_ACCOUNT_BANK_ACC_NAME,
+                    BankAccountNumber = TestConstants.TEST_ACCOUNT_BANK_ACC, // Stripe Test account
+                    BankRoutingNumber = TestConstants.TEST_ACCOUNT_BANK_ROUTING,  // Stripe test routing
+                }
+            }) as ViewResult;
+
+            // View must be not null
+            Assert.NotNull(view);
+
+            // We will get error
+            Assert.Equal("Email already registered", view.ViewBag.Error);
 
             #endregion
 

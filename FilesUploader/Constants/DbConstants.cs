@@ -41,5 +41,8 @@ namespace FilesUploader.Constants
         public static string PLAN_OUTCOME_IN_PROGRESS = "In Progress";
         public static string PLAN_OUTCOME_ACHIEVED = "Achieved";
         public static string PLAN_OUTCOME_NOT_ACHIEVED = "Not Achieved";
+
+        public static string COMMUNICATION_MODE_EMAIL = "Email";
+        public static string COMMUNICATION_TYPE_DAILY_SCHEDULE = "DailySchedule";
     }
 }

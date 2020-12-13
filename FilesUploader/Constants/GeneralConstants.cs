@@ -12,6 +12,8 @@ namespace FilesUploader.Constants
         public const string UPLOAD_DIR_RELATIVE_WEB = "./Uploads/";
         public const string FILE_UNIQUE_SEP = "_";
 
+        public const string TEMPLATE_DIR_RELATIVE_SERVER = "~/Templates/";
+
         public const string SESSION_VAR_USERID   = "UserId";
         public const string SESSION_VAR_USERNAME = "Username";
         public const string SESSION_VAR_USERROLES = "UserRoles";
@@ -25,6 +27,7 @@ namespace FilesUploader.Constants
         public const string ACTION_SCHEDULE_RESCHEDULE = "Reschedule";
 
         public const string DT_FORMAT = "yyyy-MM-dd";
+        public const string DT_FORMAT2 = "dd-MMM-yyyy";
         public const string TIME_FORMAT = @"hh\:mm\:ss";
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
@@ -35,8 +38,17 @@ namespace FilesUploader.Constants
         public const string DEFAULT_TOPIC = "Home";
 
         public static string SUFFIX_DUMMY_EMAIL = "@shabbatlit.com";
+        public static string DAILY_SCHEDULE_EMAIL_SUBJECT = ConfigurationManager.AppSettings["DAILY_SCHEDULE_EMAIL_SUBJECT"];
+        public static string NO_REPLY_NAME          = ConfigurationManager.AppSettings["NO_REPLY_NAME"];
+        public static string NO_REPLY_EMAIL         = ConfigurationManager.AppSettings["NO_REPLY_EMAIL"];
+        public static string SMTP_MAIL_USER         = ConfigurationManager.AppSettings["SMTP_MAIL_USER"];
+        public static string SMTP_MAIL_PASSWORD     = ConfigurationManager.AppSettings["SMTP_MAIL_PASSWORD"];
+        public static string SMTP_MAIL_SERVER       = ConfigurationManager.AppSettings["SMTP_MAIL_SERVER"];
+        public static int    SMTP_MAIL_SERVER_PORT  = Int32.Parse(ConfigurationManager.AppSettings["SMTP_MAIL_SERVER_PORT"]);
+        public static bool   SMTP_MAIL_SERVER_SSL   = Boolean.Parse(ConfigurationManager.AppSettings["SMTP_MAIL_SERVER_SSL"]);
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.5";
+        public const string APP_VERSION = "2.6";
+
     }
 }

@@ -1,12 +1,16 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
 using FilesUploader.Models;
+using FilesUploader.Utilities;
 using Newtonsoft.Json;
 using Stripe;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Globalization;
+using System.Xml;
+using System.IO;
+using File = System.IO.File;
+using HtmlAgilityPack;
 
 namespace FilesUploader.Handlers
 {
@@ -15,16 +19,24 @@ namespace FilesUploader.Handlers
         // reference to DAO
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
         private TablePlansDAO tablePlansDAO;
-        private TableEventsDAO tableEventsDAO;
         private UserTablesDAO userTablesDAO;
+        private TableScheduleDAO tableScheduleDAO;
+        private TableUserTimezoneDAO tableUserTimezoneDAO;
+        private TableLoginInfoDAO tableLoginInfoDAO;
+        private TableUserCommunicationDAO tableUserCommunicationDAO;
 
         // Constructor
-        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, UserTablesDAO userTablesDAO)
+        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, 
+                              UserTablesDAO userTablesDAO, TableScheduleDAO tableScheduleDAO, TableUserTimezoneDAO tableUserTimezoneDAO,
+                              TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
-            this.tableEventsDAO = tableEventsDAO;
             this.userTablesDAO = userTablesDAO;
+            this.tableScheduleDAO = tableScheduleDAO;
+            this.tableUserTimezoneDAO = tableUserTimezoneDAO;
+            this.tableUserCommunicationDAO = tableUserCommunicationDAO;
+            this.tableLoginInfoDAO = tableLoginInfoDAO;
         }
 
         /// <summary>
@@ -95,6 +107,306 @@ namespace FilesUploader.Handlers
 
             // meaning (1) session uploaded successfully
             return 1;
+        }
+
+        /// <summary>
+        /// Sends daily schedule summary mail of previous day to the user
+        /// if it is just past midnight in user's timezone
+        /// </summary>
+        /// <param name="templateFilePath">name and path of email template file</param>
+        public void SendDailyScheduleMail(string templateFilePath)
+        {
+            // get current date at Utc
+            var utcNow = DateTime.UtcNow;
+
+            //------------------------------------------------------------------
+            // STEP-1 : Select users to whom we have sent communication today
+            //          and build list of userIds to whom communication has been 
+            //          sent
+            //------------------------------------------------------------------
+
+            // Select users to whom we have sent communication today
+            var communicationSentForUsers = tableUserCommunicationDAO.Select(utcNow, DbConstants.COMMUNICATION_MODE_EMAIL, DbConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+
+            // placholder to store userIds for whom daily schedule has been sent
+            List<long> userIdForWhomDailyScheduleSent = new List<long>();
+
+            // Build list of userIds for whom daily schedule has been sent
+            if(communicationSentForUsers != null)
+                communicationSentForUsers.ForEach(row => userIdForWhomDailyScheduleSent.Add(Int64.Parse(row[TableUserCommunicationDAO.TBL_COL_USER_ID])));
+
+            //------------------------------------------------------------------
+            // STEP-2 : Get all schedule from one day before and after Utc Now
+            //          and build a dictionary which would contain userIds of only
+            //          those users to whom communication has not been sent today
+            //------------------------------------------------------------------
+
+            // Get all schedule from one day before and after Utc Now
+            var usersSchedule = tableScheduleDAO.SelectAll(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
+
+            // Placeholder to keep user schedule grouped by userIds
+            Dictionary<long, List<string[]>> userScheduleDictionary = new Dictionary<long, List<string[]>>();
+
+            // Build the dictionary which will contain all userId for whom daily schedule has not been sent today
+            usersSchedule.ForEach(element => AddToDictionary(userIdForWhomDailyScheduleSent, ref userScheduleDictionary, 
+                                                            Int64.Parse(element[TableScheduleDAO.TBL_COL_USER_ID]), 
+                                                            element));
+
+            // If we got any schedule summary to send
+            if(userScheduleDictionary != null && userScheduleDictionary.Count > 0)
+            {
+                // Go over each user id for whom schedule is potentially to be sent
+                foreach(var userId in userScheduleDictionary.Keys)
+                {
+                    //------------------------------------------------------------------
+                    // STEP-3 : Get user's timezone and find if there is a midnight there
+                    //------------------------------------------------------------------
+
+                    // get user's timezone
+                    var userTimeZoneName = tableUserTimezoneDAO.Select(userId);
+
+                    // If we have midnight in user's time zone
+                    if (DateTimeUtilities.IsMidnight(utcNow, userTimeZoneName))
+                    {
+                        // get schedule for this user
+                        var userSchedule = userScheduleDictionary[userId];
+
+                        //------------------------------------------------------------------
+                        // STEP-4 : Filter schedules which lie in user's timezone and form a 
+                        //          summary of these schedules containing category wise totals
+                        //------------------------------------------------------------------
+
+                        // Filter the schedules based on user time zone, so that only the schedules of yesterday
+                        // remain in the list
+                        string dateInUserTimezone;
+                        var filteredSchedules = FilterSchedules(utcNow, userSchedule, userTimeZoneName, out dateInUserTimezone);
+
+                        // Build category wise totals
+                        int totalMinsLogged;
+                        var categoryWiseTotals = GetCategoryWiseTotals(filteredSchedules, out totalMinsLogged);
+
+                        // if we got them
+                        if (categoryWiseTotals != null && categoryWiseTotals.Count > 0)
+                        {
+                            //------------------------------------------------------------------
+                            // STEP-5 : Read email template and populate it with user data
+                            //          and send the mail
+                            //------------------------------------------------------------------
+
+                            // Write in HTML form the category wise totals
+                            var userDetails = tableLoginInfoDAO.Select(userId);
+                            var username = userDetails[TableLoginInfoDAO.TBL_COL_USERNAME];
+                            var userEmail = userDetails[TableLoginInfoDAO.TBL_COL_EMAIL];
+                            var scheduleSummaryInHtml = BuildScheduleSummary(templateFilePath, username, totalMinsLogged, categoryWiseTotals);
+
+                            // then send the daily schedule summary
+                            if (!string.IsNullOrEmpty(scheduleSummaryInHtml))
+                            {
+                                // Email this summary to user
+                                GeneralUtilities.SendEmail(username, userEmail,
+                                                            String.Format(GeneralConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
+                                                            scheduleSummaryInHtml);
+
+                                //------------------------------------------------------------------
+                                // STEP-6 : Store in communication table that we have sent communication
+                                //          to this user for today
+                                //------------------------------------------------------------------
+
+                                // now that summary is sent, insert an entry for this user
+                                // we only store first 5000 chars of email to save space
+                                tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, DbConstants.COMMUNICATION_MODE_EMAIL, DbConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+                            }
+                        }
+                    }
+                }
+            } 
+        }
+
+        /// <summary>
+        /// Filters schedules which occur on a day before today in user's timezone
+        /// </summary>
+        /// <param name="utcNow">date time in utc</param>
+        /// <param name="userSchedules">list containing user schedule rows +/- 1 UTC</param>
+        /// <param name="userTimeZoneName">time zone name of user timezone</param>
+        /// <returns>date and filtered schedules</returns>
+        private List<string[]> FilterSchedules(DateTime utcNow, List<string[]> userSchedules, string userTimeZoneName, out string date)
+        {
+            // palceholder for filtered schedules
+            List<string[]> filteredSchedules = new List<string[]>();
+
+            // Get time in user timezone
+            var usersDay = DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName);
+
+            // Move three hours back from midnight (as midnight is till 2:55am)
+            var aDayPrevious = usersDay.PlusHours(-3);
+
+            // go over each schedule
+            foreach(var userSchedule in userSchedules)
+            {
+                // get schedule date time in UTC
+                var utcDateTimeOfSchedule = DateTimeUtilities.GetDateUtc(userSchedule[TableScheduleDAO.TBL_COL_DATE], userSchedule[TableScheduleDAO.TBL_COL_TIME]);
+
+                // get this date time in user's timezone
+                var dateTimeOfSchedule = DateTimeUtilities.GetDateTime(utcDateTimeOfSchedule, userTimeZoneName);
+
+                // if this schedule lies a day previous
+                if(dateTimeOfSchedule.Day == aDayPrevious.Day &&
+                    dateTimeOfSchedule.Month == aDayPrevious.Month &&
+                    dateTimeOfSchedule.Year == aDayPrevious.Year)
+                {
+                    // add it in filtered list
+                    filteredSchedules.Add(userSchedule);
+                }
+            }
+
+            // set the date which is in user's timezone 
+            // the schedules for this data are populated in filteredSchedules
+            date = aDayPrevious.Date.ToString(GeneralConstants.DT_FORMAT2, CultureInfo.InvariantCulture);
+
+            // return what we populated
+            return filteredSchedules;
+        }
+
+        /// <summary>
+        /// Adds element to dictionary
+        /// </summary>
+        /// <param name="userScheduleDictionary">dictionary ref where element is to be added</param>
+        /// <param name="userId">id of user</param>
+        /// <param name="element">element to add</param>
+        private void AddToDictionary(List<long> userIdForWhomDailyScheduleSent, ref Dictionary<long, List<string[]>>  userScheduleDictionary, long userId, string[] element)
+        {
+            // if communication has already been sent
+            if (userIdForWhomDailyScheduleSent.Contains(userId))
+                return; // just return
+
+            // get list against this key
+            var listRef = userScheduleDictionary.ContainsKey(userId) ? userScheduleDictionary[userId] : null;
+
+            // if not found
+            if(listRef == null)
+            {
+                // then create a new list
+                listRef = new List<string[]>();
+                userScheduleDictionary.Add(userId, listRef);
+            }
+
+            // and add an item
+            listRef.Add(element);
+        }
+
+        /// <summary>
+        /// Builds summary from user schedules
+        /// where summary contains category wise mins totals
+        /// </summary>
+        /// <param name="userSchedules">list of user schedules</param>
+        /// <returns></returns>
+        private SortedDictionary<string, int> GetCategoryWiseTotals(List<string[]> userSchedules, out int totalMinsLogged)
+        {
+            string CATEGORY_UNCATEGORIZED = "Uncategorized";
+
+            // placeholder for category wise minutes totals
+            SortedDictionary<string, int> categoryWiseMinTotals = null;
+
+            // initially assume nothing is logged
+            totalMinsLogged = 0;
+
+            if (userSchedules != null && userSchedules.Count > 0)
+            {
+                // instantiate out placeholder
+                categoryWiseMinTotals = new SortedDictionary<string, int>();
+
+                // go over each schedule
+                foreach (var userSchedule in userSchedules)
+                {
+                    // get categpry for this schefule
+                    var category = userSchedule[TableScheduleDAO.TBL_COL_CATEGORY];
+
+                    // if no category is defined
+                    if (category == null)
+                        // then consider it uncategorized
+                        category = CATEGORY_UNCATEGORIZED;
+
+                    // get minutes logged for this schedule
+                    var minsLogged = Int32.Parse(userSchedule[TableScheduleDAO.TBL_COL_APPROX_TIME]);
+
+                    // get total for this category so far
+                    var categoryMinsTotal = 0;
+                    if (categoryWiseMinTotals.ContainsKey(category))
+                        categoryMinsTotal = categoryWiseMinTotals[category];
+
+                    // and add the minutes of the schedule we are iterating
+                    categoryWiseMinTotals[category] = categoryMinsTotal + minsLogged;
+
+                    // increment total mins
+                    totalMinsLogged += minsLogged;
+                }
+            }
+
+            // return what we populated
+            return categoryWiseMinTotals;
+        }
+
+        /// <summary>
+        /// Builds summary of user schedules
+        /// </summary>
+        /// <param name="templateFilePath">path of the email template file</param>
+        /// <param name="username">user name of user</param>
+        /// <param name="totalMinsLogged">totals minutes logged for a day</param>
+        /// <param name="categoryWiseMinTotals">dictionary of totals as per category</param>
+        /// <returns></returns>
+        private string BuildScheduleSummary(string templateFilePath, string username, int totalMinsLogged, SortedDictionary<string, int> categoryWiseMinTotals)
+        {
+            // placeholder for summary
+            string schedulesSummary = null;
+
+            if(categoryWiseMinTotals != null && categoryWiseMinTotals.Count > 0)
+            {
+                // Load Html Email Template file
+                var htmlTemplate = new HtmlDocument();
+                htmlTemplate.Load(templateFilePath);
+
+                // Populate value in username placeholder
+                var usernameNode = htmlTemplate.DocumentNode.SelectSingleNode("//strong[contains(@class, 'user-name')]");
+                usernameNode.InnerHtml = String.Format(usernameNode.InnerHtml, username);
+
+                // Populate value in total minutes placeholder
+                var totalMinsLoggedNode = htmlTemplate.DocumentNode.SelectSingleNode("//p[contains(@class, 'total-minutes-logged')]");
+                totalMinsLoggedNode.InnerHtml = String.Format(totalMinsLoggedNode.InnerHtml, totalMinsLogged);
+
+                // Get the category wise row template
+                var categoryWiseSummaryNode = htmlTemplate.DocumentNode.SelectSingleNode("//tr[contains(@class, 'category-wise-details-row')]");
+
+                // remove this template as will be append content populated rows
+                var categoryWiseSummaryRowParent = categoryWiseSummaryNode.ParentNode;
+                categoryWiseSummaryRowParent.RemoveChild(categoryWiseSummaryNode);
+
+                // Go over the categories stored
+                foreach (var _category in categoryWiseMinTotals)
+                {
+                    var category = _category.Key;
+                    var totalMins = _category.Value;
+                    var percentage = Math.Round((float)((float)totalMins / (float)totalMinsLogged) * 100, 0);
+
+                    // Place in HTML
+                    // Populate row with data
+                    var categoryWiseSummaryIthNode = categoryWiseSummaryNode.CloneNode(true);
+                    categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml, category, totalMins, percentage);
+
+                    // and append to the parent
+                    categoryWiseSummaryRowParent.AppendChild(categoryWiseSummaryIthNode);
+                }
+
+                // Get the copyright year
+                var copyrightYearNode = htmlTemplate.DocumentNode.SelectSingleNode("//span[contains(@class, 'copyright-year')]");
+                var copyRightYear = $"{ DateTime.UtcNow.Year }-{ Int32.Parse(DateTime.UtcNow.Date.ToString("yy")) + 1 }";
+                copyrightYearNode.InnerHtml = String.Format(copyrightYearNode.InnerHtml, copyRightYear);
+
+                // Finally set the html as summary
+                schedulesSummary = htmlTemplate.DocumentNode.OuterHtml;
+            }
+
+            // return the summary we created
+            return schedulesSummary;
         }
     }
 }
