@@ -19,26 +19,30 @@ namespace FilesUploader.Handlers
         private TableUserDevicesDAO tableUserDevicesDAO;
         private UserTablesDAO userTablesDAO;
         private TablePlansDAO tablePlansDAO;
+        private TableTransactionsManagementDAO tableTransactionsManagementDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
         /// <param name="tableUserInfoDAO"></param>
-        public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, TablePlansDAO tablePlansDAO)
+        public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, 
+                                 TablePlansDAO tablePlansDAO, TableTransactionsManagementDAO tableTransactionsManagementDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.userTablesDAO = userTablesDAO;
             this.tablePlansDAO = tablePlansDAO;
+            this.tableTransactionsManagementDAO = tableTransactionsManagementDAO;
         }
 
         /// <summary>
         /// Handles the incoming SMS
         /// </summary>
+        /// <param name="to">number to whcih SMS is sent</param>
         /// <param name="from">mobile number which sent the SMS</param>
         /// <param name="sms">content of the SMS</param>
         /// <returns>response for this incoming SMS, only errors are transmitted back</returns>
-        public string HandleRequest(string from, string sms)
+        public string HandleRequest(string to, string from, string sms)
         {
             // placeholder for response
             string response = null;
@@ -57,8 +61,16 @@ namespace FilesUploader.Handlers
                     // STEP - 3: Get custom tables for this user
                     string[] userTables = userTablesDAO.GetTables(username);
 
+                    // STEP - 4: Get default insert table for this user
+                    string defaultInsertTable = tableTransactionsManagementDAO.Select(userId, to);
+
+                    // if events are to be inserted in events table, make table name null
+                    // for parser to automatically handle
+                    if (TableEventsDAO.TBL_FRIENDLY_NAME.Equals(defaultInsertTable))
+                        defaultInsertTable = null;
+
                     // STEP - 4 : Parse a command
-                    SmsCommand command = SmsCommandParser.Parse(sms, userTables);
+                    SmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable);
 
                     // set userId for it
                     command.SetUserId(userId);

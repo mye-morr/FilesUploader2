@@ -189,5 +189,59 @@ namespace FilesUploader.TestCases.Controllers
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }
+
+        // 
+
+        /// <summary>
+        /// Tests call to POST /Settings/UpdateTransactionManagement
+        /// </summary>
+        [Fact]
+        public void d_UpdateTransactionManagement_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // instantiate the controller as if user is logged in
+            var settingsController = Utils.GetMockControllerPostLogin(new SettingsController()) as SettingsController;
+
+            // it should not be null
+            Assert.NotNull(settingsController);
+
+            // invoke settings/all action
+            var view = settingsController.All(string.Empty) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            var model = view.Model as SettingsModel;
+
+            // model should not be null
+            Assert.NotNull(model);
+
+            // modify model to change table name to custom table
+            model.PhoneNumbersToCustomTable[0].TableName = TestConstants.TEST_TABLE_NAME;
+
+            // invoke settings/update transaction settings action
+            view = settingsController.UpdateTransactionManagement(model.PhoneNumbersToCustomTable) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // settings r should be updated
+            Assert.Equal("Transaction managament settings updated successfully", view.ViewBag.Message);
+
+            // get model for view
+            model = view.Model as SettingsModel;
+
+            // model should not be null
+            Assert.NotNull(model);
+
+            // match tablename with what we updated
+            Assert.Equal(TestConstants.TEST_TABLE_NAME, model.PhoneNumbersToCustomTable[0].TableName);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
     }
 }

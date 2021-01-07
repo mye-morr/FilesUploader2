@@ -12,6 +12,11 @@
                     <h3>Test Console</h3>
                 </div>
                 <div class="form-group w-100">
+                    <label class="control-label">Twilio's Number</label>
+                    @Html.TextBoxFor(model => model.To, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "fromHelp", placeholder = "Enter to mobile number" })
+                    <small id="fromHelp" class="form-text text-muted">Mobile number to which sender will send message.</small>
+                </div>
+                <div class="form-group w-100">
                     <label class="control-label">Sender's Mobile</label>
                     @Html.TextBoxFor(model => model.From, htmlAttributes: new { @type = "text", @class = "form-control", aria_describedby = "fromHelp", placeholder = "Enter sender's mobile number" })
                     <small id="fromHelp" class="form-text text-muted">Mobile number from which sender will send message.</small>

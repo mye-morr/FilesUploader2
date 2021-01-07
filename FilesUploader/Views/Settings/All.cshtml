@@ -1,6 +1,7 @@
 ﻿@model FilesUploader.Models.SettingsModel
 @using FilesUploader.Models;
 @using FilesUploader.Constants;
+@using FilesUploader.Utilities; 
 @{
     ViewBag.Title = "Settings";
     Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
@@ -10,7 +11,7 @@
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/settings_all.css?version=5" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/settings_all.js?version=4"></script>
+<script type="module" src="~/Scripts/Js/settings_all.js?version=5"></script>
 
 @if (ViewBag.Message != null)
 {
@@ -44,7 +45,7 @@
                 <div class="row mt-2 mb-2 form-items mx-auto">
                     <div class="form-group w-100">
                         @Html.LabelFor(model => model.Timezone, new { @class = "control-label" })
-                        @Html.DropDownListFor(model => model.Timezone, new SelectList(Timezones.ALL), htmlAttributes: new { @class = "form-control"})
+                        @Html.DropDownListFor(model => model.Timezone, new SelectList(Timezones.ALL), htmlAttributes: new { @class = "form-control" })
                         <small class="form-text text-muted">Date/Time displayed on this website will be displayed in selected timeone. </small>
                         @Html.ValidationMessageFor(model => model.Timezone, "", new { @class = "text-danger" })
                     </div>
@@ -167,6 +168,75 @@
             </div>
         </div>
     }
+
+
+    <!-- Transaction Management -->
+    @using (Html.BeginForm("UpdateTransactionManagement", "Settings", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation", onsubmit = "return onTransactionManagementUpdate()" }))
+    {
+        <div class="row settings-row pt-4 pb-4 mt-4 transaction-management">
+            <div class="col-md-3 col-12 pt-md-2 pl-md-4 settings-name">
+                <h4 style="line-height: 2rem">
+                    <span>Transaction</span>
+                    <span>Management</span>
+                </h4>
+            </div>
+            <div class="col-md-7 col-12 align-items-center">
+                @for (var inx = 0; inx < Model.PhoneNumbersToCustomTable.Count; inx++)
+                {
+                    <div class="row mt-2 mb-2 form-items mx-auto w-100">
+                        <div class="col-md-6 col-12 mt-2 mt-md-0">
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.PhoneNumbersToCustomTable[inx].PhoneNumber, new { @class = "control-label" })
+                                <select class="form-control" name="[@inx].PhoneNumber">
+                                    @foreach (var number in GeneralUtilities.GetPhoneNumbers())
+                                    {
+                                        if (Model.PhoneNumbersToCustomTable[inx].PhoneNumber.Equals(number))
+                                        {
+                                            <option value="@number" selected>@number</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@number">@number</option>
+                                        }
+                                    }
+                                </select>
+
+                                <small class="form-text text-muted">SMS sent to above number</small>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 col-12 mt-2 mt-md-0">
+                            <div class="form-group w-100">
+                                @Html.LabelFor(model => model.PhoneNumbersToCustomTable[inx].TableName, new { @class = "control-label" })
+                                <select class="form-control" name="[@inx].TableName">
+                                    @foreach (var tablename in ViewBag.CustomTablesIncludingEvents)
+                                    {
+                                        if (Model.PhoneNumbersToCustomTable[inx].TableName.Equals(tablename))
+                                        {
+                                            <option value="@tablename" selected>@tablename</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@tablename">@tablename</option>
+                                        }
+                                    }
+                                </select>
+                                <small class="form-text text-muted">will be inserted to above table by default</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row mt-2 mb-2 form-items mx-auto w-100 justify-content-center c-red error font-weight-bold">
+                </div>
+
+            </div>
+            <div class="col-md-2 col pt-md-2 pr-md-4 action-button-div">
+                <button type="submit" class="btn btn-primary btn-sm pr-5 pl-5 action-button">Update</button>
+            </div>
+        </div>
+    }
+
 </div>
 
 <!-- Verify Bank Account Modal -->

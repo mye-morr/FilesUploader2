@@ -186,7 +186,17 @@ namespace FilesUploader
                 url: "{controller}/{action}",
                 defaults: new { controller = "WebHook", action = "SendDailyScheduleMail" }
             );
-            
+
+            /*****************************************
+             *          LOGS CONTROLLER
+             ******************************************/
+
+            routes.MapRoute(
+                name: "Logs_Index",
+                url: "{controller}/{action}",
+                defaults: new { controller = "Logs", action = "Index" }
+            );
+
         }
     }
 }

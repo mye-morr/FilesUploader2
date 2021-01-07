@@ -75,6 +75,7 @@ namespace FilesUploader.Constants
         public class TemplateFiles
         {
             public const string DAILY_SCHEDULE_SUMMARY_EMAIL = "DailyScheduleSummaryEmailTemplate.html";
+            public const string DAILY_NO_SCHEDULE_SUMMARY_EMAIL = "DailyNoScheduleSummaryEmailTemplate.html";
         }
     }
 }

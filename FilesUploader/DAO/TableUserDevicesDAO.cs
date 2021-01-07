@@ -57,6 +57,24 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Gets device id of first mobile mapped to given user
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <returns>mobile of this user</returns>
+        public string GetDeviceId(long userId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+
+            // Fetch row against current user id
+            List<string[]> allRows = Select("Select * from " + TBL_NAME + " where UserId = @UserId", sqlParams);
+
+            // and return first one else nothing (btw there would be just one row for a user id)
+            return allRows != null ? allRows[0][TBL_COL_ID] : null;
+        }
+
+        /// <summary>
         /// Inserts a mobile number against given userId
         /// </summary>
         /// <param name="userId">user id of the user</param>

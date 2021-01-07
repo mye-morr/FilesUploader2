@@ -28,5 +28,8 @@ namespace FilesUploader.Models
         [Display(Name = "Timezone")]
         [Required(ErrorMessage = "Please select one of the timezones.")]
         public string Timezone { set; get; }
+
+        // Phone Numbers to custom table mapping 
+        public List<PhoneNumberCustomTableModel> PhoneNumbersToCustomTable { get; set;}
     }
 }

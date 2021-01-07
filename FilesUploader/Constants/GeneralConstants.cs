@@ -47,8 +47,11 @@ namespace FilesUploader.Constants
         public static int    SMTP_MAIL_SERVER_PORT  = Int32.Parse(ConfigurationManager.AppSettings["SMTP_MAIL_SERVER_PORT"]);
         public static bool   SMTP_MAIL_SERVER_SSL   = Boolean.Parse(ConfigurationManager.AppSettings["SMTP_MAIL_SERVER_SSL"]);
 
+        // Possible phones number available with application
+        public static readonly string[] PHONE_NUMBERS_LIST = ConfigurationManager.AppSettings["PHONE_NUMBERS"].Split(',');
+
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.6";
+        public const string APP_VERSION = "2.7";
 
     }
 }

@@ -1,12 +1,14 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.Controllers;
 using FilesUploader.DAO;
+using FilesUploader.Models;
 using FilesUploader.TestCases.Constants;
 using FilesUploader.TestCases.Utilities;
 using FilesUploader.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Web.Mvc;
 using Twilio.AspNet.Common;
 using Twilio.AspNet.Mvc;
 using Twilio.TwiML;
@@ -38,6 +40,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Schema Query - Invalid
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE + "0",
                 Body = $"what { TestConstants.TEST_TABLE_NAME }"
             }) as TwiMLResult;
@@ -70,6 +73,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Table does not exists
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "what TestTab"
             }) as TwiMLResult;
@@ -85,6 +89,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"what { TestConstants.TEST_TABLE_NAME }"
             }) as TwiMLResult;
@@ -114,6 +119,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for User Table - Insert New Row
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE }"
             }) as TwiMLResult;
@@ -157,6 +163,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -216,6 +223,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "complete non existent plan"
             }) as TwiMLResult;
@@ -231,6 +239,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Update Progress
             response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -272,6 +281,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Achieve Plan
             response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -323,6 +333,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -375,6 +386,38 @@ namespace FilesUploader.TestCases.Controllers
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
 
+            #region First reset the default insert to events table
+
+            var settingsController = Utils.GetMockControllerPostLogin(new SettingsController()) as SettingsController;
+            // it should not be null
+            Assert.NotNull(settingsController);
+
+            // invoke settings/all action
+            var view = settingsController.All(string.Empty) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            var model = view.Model as SettingsModel;
+
+            // model should not be null
+            Assert.NotNull(model);
+
+            // modify model to set Events table
+            model.PhoneNumbersToCustomTable[0].TableName = TableEventsDAO.TBL_FRIENDLY_NAME;
+
+            // invoke settings/update transaction settings action
+            view = settingsController.UpdateTransactionManagement(model.PhoneNumbersToCustomTable) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // settings r should be updated
+            Assert.Equal("Transaction managament settings updated successfully", view.ViewBag.Message);
+
+            #endregion
+
             // instantiate the controller
             var smsController = new SmsController();
 
@@ -383,6 +426,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Event - Insert Event - Meeting name
             var response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_2_NAME }"
             }) as TwiMLResult;
@@ -418,6 +462,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Event - Insert Event - Meeting name, duration
             response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }"
             }) as TwiMLResult;
@@ -451,6 +496,7 @@ namespace FilesUploader.TestCases.Controllers
             // Insert Event - Meeting name, duration, category
             response = smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_4_NAME }, { TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS }, { TestConstants.TEST_MEETING_4_CATEGORY }"
             }) as TwiMLResult;
@@ -486,6 +532,75 @@ namespace FilesUploader.TestCases.Controllers
             Assert.True((ev.start - DateTime.UtcNow).TotalMinutes < 1);
             Assert.True((ev.end - DateTime.UtcNow).TotalMinutes < TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS + 1);
             Assert.True(Math.Abs((ev.start - ev.end).TotalMinutes) == TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS);
+
+            #endregion
+
+            #region Now change default insert table to custom table
+
+            settingsController = Utils.GetMockControllerPostLogin(new SettingsController()) as SettingsController;
+            // it should not be null
+            Assert.NotNull(settingsController);
+
+            // invoke settings/all action
+            view = settingsController.All(string.Empty) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            model = view.Model as SettingsModel;
+
+            // model should not be null
+            Assert.NotNull(model);
+
+            // modify model
+            model.PhoneNumbersToCustomTable[0].TableName = TestConstants.TEST_TABLE_NAME;
+
+            // invoke settings/update transaction settings action
+            view = settingsController.UpdateTransactionManagement(model.PhoneNumbersToCustomTable) as ViewResult;
+
+            // view should not be null
+            Assert.NotNull(view);
+
+            // settings r should be updated
+            Assert.Equal("Transaction managament settings updated successfully", view.ViewBag.Message);
+
+            #endregion
+
+            #region Insert into custom table - Meeting name, duration
+
+            // Send an SMS for Insert into custom table - Meeting name, duration
+            response = smsController.ReceiveSms(new SmsRequest()
+            {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
+                From = TestConstants.TEST_ACCOUNT_MOBILE,
+                Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }"
+            }) as TwiMLResult;
+
+            // We will get response as nothing
+            Assert.NotNull(response);
+            Assert.Equal(string.Empty, response.Data.Document.Element("Response").Value.Trim());
+
+            // query database to get events
+            var rows = genericDAO.Select($"SELECT * FROM { GeneralUtilities.GetTableName(TestConstants.TEST_ACCOUNT_NAME, TestConstants.TEST_TABLE_NAME) }", null);
+
+            // we must get one
+            Assert.NotNull(rows);
+            Assert.Equal(5, rows.Count);
+
+            bool found = false;
+            foreach(var row in rows)
+            {
+                // if we found our row
+                if (row[1].Equals(TestConstants.TEST_MEETING_3_NAME) && row[2].Equals(TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS.ToString()))
+                {
+                    found = true;
+                    break;
+                }
+            }
+
+            // we must find a row with inserted values
+            Assert.True(found);
 
             #endregion
 

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using Xunit;
 using System.IO;
+using FilesUploader.Utilities;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -391,6 +392,12 @@ namespace FilesUploader.TestCases.Controllers
 
             // must be deleted
             Assert.Equal(1, deleted);
+
+            // Delete transaction settings for user
+            deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_TRANSACTIONS_MANAGEMENT } WHERE UserId = { accountId }", null);
+
+            // must be deleted
+            Assert.Equal(GeneralUtilities.GetPhoneNumbers().Count, deleted);
 
             // Delete devices of user
             deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_DEVICES } WHERE UserId = { accountId }", null);

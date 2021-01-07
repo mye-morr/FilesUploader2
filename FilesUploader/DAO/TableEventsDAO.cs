@@ -23,6 +23,7 @@ namespace FilesUploader.DAO
 
         // table name in database
         public const string TBL_NAME = "TblEvents";
+        public const string TBL_FRIENDLY_NAME = "Events";
 
         // column name to number mapping
         private Dictionary<int, string> COL_NAMES 

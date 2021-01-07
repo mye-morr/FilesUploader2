@@ -250,6 +250,7 @@
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\LogsController.cs" />
     <Compile Include="Controllers\SettingsController.cs" />
     <Compile Include="Controllers\SmsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
@@ -265,6 +266,7 @@
     <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
     <Compile Include="DAO\TableScheduleDAO.cs" />
+    <Compile Include="DAO\TableTransactionsManagementDAO.cs" />
     <Compile Include="DAO\TableUserBankAccountsDAO.cs" />
     <Compile Include="DAO\TableUserBankAccountsDetailDAO.cs" />
     <Compile Include="DAO\TableUserCommunicationDAO.cs" />
@@ -295,6 +297,7 @@
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Models\InsertEventCommand.cs" />
+    <Compile Include="Models\PhoneNumberTableModel.cs" />
     <Compile Include="Models\ScheduleEventModel.cs" />
     <Compile Include="Models\HomeModel.cs" />
     <Compile Include="Models\InsertRowCommand.cs" />
@@ -665,6 +668,9 @@
     <Content Include="Scripts\umd\popper-utils.min.js" />
     <Content Include="Scripts\umd\popper.js" />
     <Content Include="Scripts\umd\popper.min.js" />
+    <Content Include="Templates\DailyNoScheduleSummaryEmailTemplate.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="Templates\DailyScheduleSummaryEmailTemplate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -700,6 +706,7 @@
     <Content Include="Views\Shared\_LayoutNavUserHamburger.cshtml" />
     <Content Include="Views\Settings\All.cshtml" />
     <Content Include="Views\Home\Schedule.cshtml" />
+    <Content Include="Views\Logs\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -42,5 +42,20 @@ namespace FilesUploader.DAO
             // invoke via base
             InsertUpdateRow($"INSERT INTO { TBL_NAME } (Timestamp, ErrorCategory, ErrorText, ErrorClob, ErrorExtraInfo) VALUES(CURRENT_TIMESTAMP, @ErrorCategory, @ErrorText, @ErrorClob, @ErrorExtraInfo)", sqlParams);
         }
+
+        /// <summary>
+        /// Selects a row from table
+        /// </summary>
+        /// <param name="errorCategory">Category for the logs</param>
+        /// <returns></returns>
+        public List<string[]> Select(string errorCategory)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@ErrorCategory", errorCategory);
+
+            // fire via base
+            return Select($"SELECT * FROM { TBL_NAME } WHERE ErrorCategory = @ErrorCategory", sqlParams);
+        }
     }
 }

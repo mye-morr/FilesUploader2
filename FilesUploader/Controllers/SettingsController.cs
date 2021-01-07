@@ -27,6 +27,7 @@ namespace FilesUploader.Controllers
         private UserTablesDAO userTablesDAO = null;
         private TableUserTimezoneDAO tableUserTimezoneDAO = null;
         private TableLoginInfoDAO tableLoginInfoDAO = null;
+        private TableTransactionsManagementDAO tableTransactionsManagementDAO = null;
 
         // Builder for bank accounts
         private BankAccountsGridBuilder bankAccountsGridBuilder;
@@ -55,6 +56,7 @@ namespace FilesUploader.Controllers
             userTablesDAO = new UserTablesDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
             tableLoginInfoDAO = new TableLoginInfoDAO();
+            tableTransactionsManagementDAO = new TableTransactionsManagementDAO();
 
             // instantiate builder
             bankAccountsGridBuilder = new BankAccountsGridBuilder(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
@@ -85,13 +87,73 @@ namespace FilesUploader.Controllers
                 // ger current user's id
                 long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
 
+                // create new model for phone number to custom table mapping
+                var phoneNumbersToCustomTableModel = new List<PhoneNumberCustomTableModel>();
+
+                // get phone number to custom table mapping rows for this user
+                var phoneNumberToCustomTableRows = tableTransactionsManagementDAO.Select(userId);
+
+                // if we got somthing
+                if (phoneNumberToCustomTableRows != null)
+                {
+                    // go over each row 
+                    foreach(var row in phoneNumberToCustomTableRows)
+                    {
+                        // and add to model
+                        phoneNumbersToCustomTableModel.Add(new PhoneNumberCustomTableModel() { 
+                            PhoneNumber = row[TableTransactionsManagementDAO.TBL_COL_TO_NUMBER], 
+                            TableName = row[TableTransactionsManagementDAO.TBL_COL_TABLE_NAME]
+                        });
+                    }
+
+                    // if not all the phone numbers are not stored, then we need to populate 
+                    // more phone numbers in the model
+                    var phoneNumbers = GeneralUtilities.GetPhoneNumbers();
+                    if (phoneNumberToCustomTableRows.Count != phoneNumbers.Count)
+                    {
+                        // go over all phone numbers
+                        foreach(var phoneNumber in phoneNumbers)
+                        {
+                            // consider not found initially
+                            bool found = false;
+                            foreach(var phoneNumberToCustomTableModel in phoneNumbersToCustomTableModel)
+                            {
+                                if(phoneNumberToCustomTableModel.PhoneNumber.Equals(phoneNumber))
+                                {
+                                    found = true;
+                                    break;
+                                }
+                            }
+
+                            // if not found
+                            if(!found)
+                            {
+                                // and add to model
+                                phoneNumbersToCustomTableModel.Add(new PhoneNumberCustomTableModel() { 
+                                    PhoneNumber = phoneNumber
+                                });
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // otherwise over defined numbers and add to model
+                    foreach(var phoneNum in GeneralUtilities.GetPhoneNumbers())
+                    {
+                        phoneNumbersToCustomTableModel.Add(new PhoneNumberCustomTableModel() { PhoneNumber = phoneNum });
+                    }
+                }
+
+                // Create model for view
                 SettingsModel settingsModel = new SettingsModel()
                 {
                     // Get all bank accounts for this user
                     BankAccounts = bankAccountsGridBuilder.RetrieveData(userId),
                     MobileNumber = tableUserDevicesDAO.Select(userId),
                     Timezone = tableUserTimezoneDAO.Select(userId),
-                    Email = tableLoginInfoDAO.Select(userId)?[TableLoginInfoDAO.TBL_COL_EMAIL]
+                    Email = tableLoginInfoDAO.Select(userId)?[TableLoginInfoDAO.TBL_COL_EMAIL],
+                    PhoneNumbersToCustomTable = phoneNumbersToCustomTableModel
                 };
 
                 //  and pass to model view
@@ -263,6 +325,50 @@ namespace FilesUploader.Controllers
         }
 
         /// <summary>
+        /// Updates transaction management preferences 
+        /// </summary>
+        /// <param name="phoneNumberCustomTableModel">model containing entries for phone number to custom table</param>
+        /// <returns></returns>
+        public ActionResult UpdateTransactionManagement(List<PhoneNumberCustomTableModel> phoneNumberCustomTableModel)
+        {
+            // If the session is established
+            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            {
+                // and model state is valid
+                if (ModelState.IsValid)
+                {
+                    try
+                    {
+                        // get user for logged in user from session
+                        var userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+
+                        // get the id of the device
+                        var deviceIdStr = tableUserDevicesDAO.GetDeviceId(userId);
+
+                        // go over each row
+                        foreach(var phoneNumToTable in phoneNumberCustomTableModel)
+                        {
+                            // and insert / update entry via DAO
+                            tableTransactionsManagementDAO.InsertOrUpdate(userId, Int64.Parse(deviceIdStr), phoneNumToTable.PhoneNumber, phoneNumToTable.TableName);
+                        }
+
+                        return All("Transaction managament settings updated successfully");
+                    }
+                    catch (Exception e)
+                    {
+                        return All(e.Message, true);
+                    }
+                }
+
+                // Modal has error
+                return View();
+            }
+
+            // else redirect user to login page
+            return RedirectToAction("Login", "Account", new { r = "auth" });
+        }
+
+        /// <summary>
         /// Populates items in ViewBag which are common for many views
         /// </summary>
         private void PopulateViewBag(string type)
@@ -273,8 +379,16 @@ namespace FilesUploader.Controllers
             // All topics for a user
             ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
 
+            // get names of user's custom tables
+            var userTables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+
             // Set table in viewbag for display in menu
-            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+            ViewBag.Tables = userTables;
+
+            // add Events table also to a different list
+            ViewBag.CustomTablesIncludingEvents = new List<string>(userTables.Length + 2);
+            ViewBag.CustomTablesIncludingEvents.Add(TableEventsDAO.TBL_FRIENDLY_NAME);
+            Array.ForEach(userTables, table => ViewBag.CustomTablesIncludingEvents.Add(table));   
         }
     }
 }

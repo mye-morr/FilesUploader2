@@ -129,5 +129,30 @@ namespace FilesUploader.Utilities
             var timeInstant = instant.Parse(utcNow.ToString(GeneralConstants.DATE_FORMAT_UTC)).Value;
             return timeInstant.InZone(userTimeZone);
         }
+
+        /// <summary>
+        /// Gets ow time in the server timezone
+        /// </summary>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public static ZonedDateTime GetServerDateTime(DateTime utcNow)
+        {
+            var serverTimeZone = DateTimeZoneProviders.Tzdb.GetSystemDefault();
+            var instant = InstantPattern.CreateWithInvariantCulture(GeneralConstants.DATE_FORMAT_UTC);
+            var timeInstant = instant.Parse(utcNow.ToString(GeneralConstants.DATE_FORMAT_UTC)).Value;
+            return timeInstant.InZone(serverTimeZone);
+        }
+
+        /// <summary>
+        /// Gets server timezone
+        /// </summary>
+        /// <param name=""></param>
+        /// <param name=""></param>
+        /// <returns></returns>
+        public static DateTimeZone GetServerTimezone()
+        {
+            return DateTimeZoneProviders.Tzdb.GetSystemDefault();
+        }
     }
 }

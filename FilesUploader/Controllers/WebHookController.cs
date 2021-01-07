@@ -214,10 +214,14 @@ namespace FilesUploader.Controllers
                 {
                     // Send daily schedule mail to users
                     // by providing a template file path
-                    webHookHandler.SendDailyScheduleMail(Path
-                        .Combine(Server
-                        .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER), 
-                                 FileConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL));
+                    webHookHandler.SendDailyScheduleMail(scheduleTemplateFilePath: Path
+                                                                                     .Combine(Server
+                                                                                     .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
+                                                                                               FileConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL),
+                                                         noScheduleTemplateFilePath: Path
+                                                                                       .Combine(Server
+                                                                                       .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
+                                                                                                FileConstants.TemplateFiles.DAILY_NO_SCHEDULE_SUMMARY_EMAIL));
 
                     // all good
                     return Ok();

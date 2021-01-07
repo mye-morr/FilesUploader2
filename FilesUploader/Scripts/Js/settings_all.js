@@ -54,4 +54,46 @@ $(document).ready(function () {
         // Copy bank account token number also
         //$('#verifyBankAccountModal .modal-body #VerifyBankAccountForm_BankAccount_BankAccountToken').val($(this).attr('data-bank-token'));
     });
+
+
+    // Invoke when Update button on Transaction Management is pressed
+    window.onTransactionManagementUpdate = function () {
+
+        var phoneNumbers = []
+        var error = false;
+
+        var inx = 0;
+        while (true) {
+            // Get reference to phone number dropdown
+            var phoneNumDropDown = document.getElementsByName('[' + inx + '].PhoneNumber')[0];
+
+            // and if we could find, then it no more exists
+            if (phoneNumDropDown == undefined)
+                break;
+
+            // if this phone number is already present
+            if (phoneNumbers.includes(phoneNumDropDown.value)) {
+                // then it is error
+                error = true;
+                break;
+            }
+            else {
+
+                // otherwise push to list
+                phoneNumbers.push(phoneNumDropDown.value);
+            }
+
+            inx++;
+        }
+
+        // if we have error
+        if (error) {
+            var errorBox = document.getElementsByClassName('transaction-management')[0].getElementsByClassName('error')[0];
+            errorBox.innerHTML = "Different phone numbers must be selected in phone number drop-downs";
+            return false;
+        }
+
+        // all good
+        return true;
+    };
 });

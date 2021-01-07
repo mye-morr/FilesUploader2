@@ -1,6 +1,7 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
 using System.Net.Mail;
@@ -182,6 +183,17 @@ namespace FilesUploader.Utilities
                                                         GeneralConstants.SMTP_MAIL_PASSWORD)
                 }.Send(mess);
             }
+        }
+
+        /// <summary>
+        /// Returns phone number avaialble with application
+        /// </summary>
+        /// <returns></returns>
+        public static List<string> GetPhoneNumbers()
+        {
+            List<string> phoneNumbers = new List<string>(GeneralConstants.PHONE_NUMBERS_LIST.Length);
+            Array.ForEach(GeneralConstants.PHONE_NUMBERS_LIST, phoneNum => phoneNumbers.Add(phoneNum.Trim()));
+            return phoneNumbers;
         }
     }
 }

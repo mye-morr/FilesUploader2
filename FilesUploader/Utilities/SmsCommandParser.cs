@@ -24,8 +24,9 @@ namespace FilesUploader.Utilities
         /// </summary>
         /// <param name="command">command text</param>
         /// <param name="userTables">custom tables of this user</param>
+        /// <param name="defaultInsertTableName">name of the table where inserts should go if nothing matches</param>
         /// <returns>SmsCommand object</returns>
-        public static SmsCommand Parse(string command, string[] userTables)
+        public static SmsCommand Parse(string command, string[] userTables, string defaultInsertTableName)
         {
             // -----------------------------------------------------------------------------
             // If the first word of the command is a reserved keyword, we must process
@@ -83,13 +84,28 @@ namespace FilesUploader.Utilities
                 }
             }
 
-            // -----------------------------------------------------------------------------
-            // Now that nothing matched, we will insert the command in the TblEvents table
-            // -----------------------------------------------------------------------------
+            // -------------------------------------------------------------------------------------
+            // Now that nothing matched, we will insert the command the user's default insert table
+            // -------------------------------------------------------------------------------------
 
-            // If we reach here, means nothing is matching
-            // so insert the command data in events table
-            return new InsertEventCommand(command.Trim().Split(','));
+            if(defaultInsertTableName != null)
+            {
+                // extract values to be inserted
+                string[] valuesToInsert = command.Trim().Split(',').Select(value => value.Trim()).ToArray();
+
+                // insert into custom table
+                return new InsertRowCommand(defaultInsertTableName, valuesToInsert);
+            }
+            else
+            {
+                // -----------------------------------------------------------------------------
+                // Now that nothing matched, we will insert the command in the TblEvents table
+                // -----------------------------------------------------------------------------
+
+                // If we reach here, means nothing is matching
+                // so insert the command data in events table
+                return new InsertEventCommand(command.Trim().Split(','));
+            }
 
             // This is no longer a valid case
             // If we reach here, the command is not valid, so throw exception

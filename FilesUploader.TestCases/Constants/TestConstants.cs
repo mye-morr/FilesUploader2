@@ -22,6 +22,7 @@ namespace FilesUploader.TestCases.Constants
         public const string TBL_PLANS                       = "TblPlans";
         public const string TBL_ROLE_INFO                   = "TblRoleInfo";
         public const string TBL_USER_DEVICES                = "TblUserDevices";
+        public const string TBL_TRANSACTIONS_MANAGEMENT     = "TblTransactionsManagement";
         public const string TBL_SCHEDULE                    = "TblSchedule";
         public const string TBL_EVENTS                      = "TblEvents";
 

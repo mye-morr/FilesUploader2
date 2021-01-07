@@ -1,6 +1,7 @@
 ﻿using FilesUploader.DAO;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Web;
 
@@ -13,6 +14,8 @@ namespace FilesUploader.Utilities
     {
         private static Logger instance;
         public static string CATEGORY_PAYMENT_FAILURE = "Payment.Failure";
+        public static string CATEGORY_DEBUG = "Debug";
+        public static bool LOG_DEBUG = bool.Parse(ConfigurationManager.AppSettings["LOG_DEBUG"]);
 
         // reference to DAO
         private TableErrorsDAO tableErrorsDAO;
@@ -45,6 +48,20 @@ namespace FilesUploader.Utilities
         {
             // store via DAO
             tableErrorsDAO.Insert(category, msg, clob, extraInfo);
+        }
+
+        /// <summary>
+        /// Inserts a debug log
+        /// </summary>
+        /// <param name="msg">debug text</param>
+        public void Debug(string msg, string clob = "", string extraInfo = "")
+        {
+            // if debug is turned on
+            if(LOG_DEBUG)
+            {
+                // store via DAO
+                tableErrorsDAO.Insert(CATEGORY_DEBUG, msg, clob, extraInfo);
+            }
         }
     }
 }

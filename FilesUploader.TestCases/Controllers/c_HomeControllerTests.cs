@@ -786,6 +786,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for User Table - Insert New Row
             smsController.ReceiveSms(new SmsRequest()
             {
+                To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_2_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_2_COL_2_VALUE }"
             });
