@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.IO;
 using Xunit;
 using FilesUploader.TestCases.Utilities;
+using FilesUploader.TestCases.Constants;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -34,6 +35,34 @@ namespace FilesUploader.TestCases.Controllers
         public void b_InitializeLogFile()
         {
             Utils.Logln($"Test cases run started at { DateTime.Now }");
+        }
+
+        /// <summary>
+        /// Deletes all data from all tables
+        /// </summary>
+        [Fact]
+        public void c_DeleteTablesData()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // create new dao
+            GenericDAO dao = new GenericDAO();
+
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES_REFUNDS_DETAIL }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_BANK_ACCOUNTS_DETAIL }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_BANK_ACCOUNTS }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_PLANS }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_EVENTS }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_SCHEDULE }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_USER_DEVICES }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_ROLE_INFO }", null);
+            dao.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_LOGIN_INFO }", null);
+            
+
+            // All good
+            Utils.Log("SUCCESS");
         }
     }
 }

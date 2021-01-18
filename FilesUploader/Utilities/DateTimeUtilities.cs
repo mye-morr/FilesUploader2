@@ -99,6 +99,8 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static bool IsMidnight(DateTime utcNow, string userTimeZoneName)
         {
+            return true; // always for now
+            /*
             // Get time at user's timezone
             var userTime = GetDateTime(utcNow, userTimeZoneName);
 
@@ -114,6 +116,7 @@ namespace FilesUploader.Utilities
             // return true indicating to caller
             // that it is midnight there
             return false;
+            */
         }
 
         /// <summary>

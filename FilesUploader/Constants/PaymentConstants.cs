@@ -12,7 +12,7 @@ namespace FilesUploader.Constants
     /// </summary>
     public class PaymentConstants
     {
-        public enum ChargeFor { Plan }
+        public enum ChargeFor { Plan, ChillPill }
         public enum ChargeType { Charge, Refund }
         public enum ChargeStatus { Pending, Succeeded, Failed, NotCharged }
 
@@ -28,5 +28,9 @@ namespace FilesUploader.Constants
         // Stripe Payment Methods
         public const string STRIPE_PAYMENT_METHOD_CARD = "card";
         public const string STRIPE_PAYMENT_METHOD_BANK = "bank";
+
+        // Donation account
+        public const string DONATION_STRIPE_ID          = "cus_donation";
+        public const string DONATION_BANK_TOKEN         = "ba_donation";
     }
 }

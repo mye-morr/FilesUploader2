@@ -1,0 +1,11 @@
+﻿@model System.Collections.Generic.List<string>
+@{
+    ViewBag.Title = "SendDailyScheduleMail";
+    Layout = "";
+}
+
+@for(int inx = 0; inx < Model.Count; inx++)
+{
+    <span class="d-block">@Model[inx]</span><br /><br />
+}
+

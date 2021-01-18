@@ -10,6 +10,7 @@ using FilesUploader.Utilities;
 using System.Reflection;
 using System.Net;
 using System.Web.Helpers;
+using Newtonsoft.Json;
 
 namespace FilesUploader.Controllers
 {
@@ -20,12 +21,15 @@ namespace FilesUploader.Controllers
     [AllowAnonymous]
     public class WebHookController : Controller
     {
+        #region Handlers
         // reference to handler
         private WebHookHandler webHookHandler;
         private PaymentHandler paymentHandler;
+        #endregion
 
+        #region DAOs
         // reference to DAO
-         private TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private TableUserBankAccountsDAO tableUserBankAccountsDAO;
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private TablePlansDAO tablePlansDAO;
         private TableChargesDAO tableChargesDAO;
@@ -35,10 +39,14 @@ namespace FilesUploader.Controllers
         private TableUserCommunicationDAO tableUserCommunicationDAO;
         private TableLoginInfoDAO tableLoginInfoDAO;
         private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        #endregion
 
+        #region Stripe
         // Stripe client needed for Stripe related operations
         private StripeClient stripeClient;
+        #endregion
 
+        #region CTOR
         // Constructor
         public WebHookController()
         {
@@ -62,7 +70,9 @@ namespace FilesUploader.Controllers
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO, 
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO);
         }
+        #endregion
 
+        #region public ActionResult ChargeNotification()
         /// <summary>
         /// Receives charge notification from Stripe
         /// </summary>
@@ -105,7 +115,96 @@ namespace FilesUploader.Controllers
 
             return Ok();
         }
+        #endregion
 
+        #region public ActionResult Charge(long userId, long amountInCents, string reason, string sessionJson, string authKey)
+        /// <summary>
+        /// Charges a given user a specified amount for stated reason
+        /// </summary>
+        /// <param name="userId">If of user to be charged</param>
+        /// <param name="amountInCents">Amount in cents to be charged</param>
+        /// <param name="reason">reason for charge</param>
+        /// <param name="sessionJson">JSON for the object to be stored in charge</param>
+        /// <param name="authKey">authorization key for invocation</param>
+        /// <returns>amount charged from user</returns>
+        public ActionResult Charge(long userId, long amountInCents, string reason, string sessionJson, string authKey)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                // proceed based on the user's bank account verification status
+                switch(BankUtilities.HasVerifiedBankAccount(userId, tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO))
+                {
+                    // Has account verified
+                    case true: 
+                        {
+                            #region Charge from bank account
+                            try
+                            {
+                                // then debit from bank account the amount committed
+                                Charge charge = paymentHandler.DebitBankAccount(stripeClient,
+                                                                                userId,
+                                                                                amountInCents,
+                                                                                reason);
+
+                                // and insert an entry in database for this charge
+                                paymentHandler.InsertEntryForCharge(userId,
+                                                                    PaymentConstants.ChargeFor.ChillPill,
+                                                                    -1,
+                                                                    charge);
+                            }
+                            catch (Exception ex)
+                            {
+                                // Store in database 
+                                Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE,
+                                                            ex.Message,
+                                                            ex.StackTrace,
+                                                            $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeReason={ reason }, amountCommitted={ amountInCents }");
+
+                                // return 0 indicating no one was charged
+                                return Json(new { response = 0 });
+                            }
+
+                            break;
+                            #endregion
+                        }
+
+                    // Has no account / no account verified
+                    case false: 
+                        {
+                            #region Open and charge from donation account 
+                            // if user doesn't have donation account
+                            if (!BankUtilities.HasDonationAccount(userId, tableUserBankAccountsDAO))
+                                // then open one
+                                BankUtilities.OpenDonationAccount(userId, tableUserBankAccountsDAO);
+
+
+                            // insert an entry in database for this charge
+                            paymentHandler.InsertEntryForCharge(userId,
+                                                                PaymentConstants.ChargeFor.ChillPill,
+                                                                -1,
+                                                                new Charge() {
+                                                                    Id = BankUtilities.GetRandomChargeId(),
+                                                                    Source = new BankAccount() { Id = BankUtilities.GetDonationBankAccountToken(userId) },
+                                                                    Description = "Non Committment of Chill Pill",
+                                                                    Amount = amountInCents,
+                                                                    Status = Enum.GetName(typeof(PaymentConstants.ChargeStatus), PaymentConstants.ChargeStatus.Pending).ToLower(),
+                                                                    Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
+                                                                },
+                                                                sessionJson);
+
+                            break;
+                            #endregion
+                        }
+                }
+            }
+
+            // all good so return amount indicating user was charged
+            return Json(new { response = amountInCents });
+        }
+        #endregion
+
+        #region public ActionResult CheckForExpiredPlans(string authKey)
         /// <summary>
         /// Invoked by Plesk periodically as per configuration
         /// in admin panel
@@ -170,7 +269,9 @@ namespace FilesUploader.Controllers
 
             return Unauthorized();
         }
+        #endregion
 
+        #region public ActionResult UploadSession(long userId, string sessionJson, string authKey)
         /// <summary>
         /// Invoked on request to WebHook/UploadSession
         /// and is used for uploading session from android application 
@@ -196,7 +297,9 @@ namespace FilesUploader.Controllers
 
             return Unauthorized();
         }
+        #endregion
 
+        #region public ActionResult SendDailyScheduleMail(string authKey)
         /// <summary>
         /// Invoked by Plesk periodically as per configuration
         /// in admin panel.
@@ -214,17 +317,18 @@ namespace FilesUploader.Controllers
                 {
                     // Send daily schedule mail to users
                     // by providing a template file path
-                    webHookHandler.SendDailyScheduleMail(scheduleTemplateFilePath: Path
+                    var response = webHookHandler.SendDailyScheduleMail(scheduleTemplateFilePath: Path
                                                                                      .Combine(Server
                                                                                      .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
                                                                                                FileConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL),
-                                                         noScheduleTemplateFilePath: Path
+                                                                        noScheduleTemplateFilePath: Path
                                                                                        .Combine(Server
                                                                                        .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
                                                                                                 FileConstants.TemplateFiles.DAILY_NO_SCHEDULE_SUMMARY_EMAIL));
 
                     // all good
-                    return Ok();
+                    //return Ok();
+                    return View(response);
                 }
                 catch (Exception e)
                 {
@@ -234,7 +338,9 @@ namespace FilesUploader.Controllers
 
             return Unauthorized();
         }
+        #endregion
 
+        #region HTTP Status Codes
         /// <summary>
         /// Status Code for Okay
         /// </summary>
@@ -261,5 +367,6 @@ namespace FilesUploader.Controllers
         {
             return new HttpStatusCodeResult(HttpStatusCode.Unauthorized);
         }
-    }    
+        #endregion
+    }
 }

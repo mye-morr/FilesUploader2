@@ -1,4 +1,6 @@
-﻿using System;
+﻿using FilesUploader.Constants;
+using FilesUploader.Utilities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -39,6 +41,7 @@ namespace FilesUploader.DAO
 
         /// <summary>
         /// Gets bank tokens for this user id
+        /// Doesn't return donation account
         /// </summary>
         /// <param name="userId">id of the user</param>
         /// <returns></returns>
@@ -52,10 +55,41 @@ namespace FilesUploader.DAO
             sqlParams.Add("@UserId", userId);
 
             // fire query
-            List<string[]> dbRows = Select("SELECT * FROM " + TBL_NAME + " WHERE UserId = @UserId", sqlParams);
+            List<string[]> dbRows = Select("SELECT * FROM " + TBL_NAME + " WHERE UserId = @UserId AND BankToken != '"+ BankUtilities.GetDonationBankAccountToken(userId) +"'", sqlParams);
 
             // Go over each row
             if(dbRows != null && dbRows.Count > 0)
+            {
+                foreach (string[] row in dbRows)
+                    bankTokens.Add(row[TBL_COL_BANK_TOKEN]);
+            }
+
+            // return what we populated
+            return bankTokens;
+        }
+
+        /// <summary>
+        /// Gets bank tokens for this user id
+        /// Doesn't return donation account
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="bankToken">bank token name/id</param>
+        /// <returns></returns>
+        public List<string> GetBankToken(long userId, string bankToken)
+        {
+            // placeholder for result
+            List<string> bankTokens = new List<string>();
+
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@UserId", userId);
+            sqlParams.Add("@BankToken", bankToken);
+
+            // fire query
+            List<string[]> dbRows = Select("SELECT * FROM " + TBL_NAME + " WHERE UserId = @UserId AND BankToken = @BankToken", sqlParams);
+
+            // Go over each row
+            if (dbRows != null && dbRows.Count > 0)
             {
                 foreach (string[] row in dbRows)
                     bankTokens.Add(row[TBL_COL_BANK_TOKEN]);

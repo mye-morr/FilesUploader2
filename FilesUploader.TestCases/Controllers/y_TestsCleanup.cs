@@ -206,7 +206,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.NotNull(charges);
 
             // and only one charge
-            Assert.Single(charges);
+            Assert.Equal(2, charges.Count);
 
             // Get Id of this charges
             var chargeId = charges[0][TableChargesDAO.TBL_COL_CHARGE_ID];
@@ -214,7 +214,16 @@ namespace FilesUploader.TestCases.Controllers
             // Delete charge details
             var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES_REFUNDS_DETAIL } WHERE Id = '{ chargeId }'", null);
 
-            // which must be deleted - just one charge was there
+            // which must be deleted
+            Assert.Equal(1, deleted);
+
+            // Get Id of other charge
+            chargeId = charges[1][TableChargesDAO.TBL_COL_CHARGE_ID];
+
+            // Delete charge details
+            deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES_REFUNDS_DETAIL } WHERE Id = '{ chargeId }'", null);
+
+            // which must be deleted
             Assert.Equal(1, deleted);
 
             // since test case completed, so print success log
@@ -249,7 +258,7 @@ namespace FilesUploader.TestCases.Controllers
             var deleted = genericDAO.InsertUpdateRow($"DELETE FROM { TestConstants.TBL_CHARGES } WHERE UserId = { accountId }", null);
 
             // which must be deleted - just one charge was there
-            Assert.Equal(1, deleted);
+            Assert.Equal(2, deleted);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

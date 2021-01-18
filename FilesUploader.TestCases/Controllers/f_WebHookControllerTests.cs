@@ -7,6 +7,7 @@ using Xunit;
 using FilesUploader.Constants;
 using FilesUploader.Utilities;
 using FilesUploader.DAO;
+using System.Collections.Generic;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -131,13 +132,63 @@ namespace FilesUploader.TestCases.Controllers
             var webhookController = Utils.GetMockControllerPostLogin(new WebHookController()) as WebHookController;
 
             // invoke the action to check for plans which expired. This plan is expired.
-            var result = webhookController.SendDailyScheduleMail(GeneralConstants.API_AUTH_KEY) as HttpStatusCodeResult;
+            var result = webhookController.SendDailyScheduleMail(GeneralConstants.API_AUTH_KEY) as ViewResult;
 
             // we must get result
             Assert.NotNull(result);
 
-            // and we should get Okay as status
-            Assert.Equal("200", result.StatusCode.ToString());
+            // get model for view
+            var model = result.Model as List<string>;
+
+            // and we should get one row
+            Assert.Single(model);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests the GET on /WebHook/Post
+        /// Sanity Only
+        /// </summary>
+        [Fact]
+        public void d_Charge_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // instantiate the controller
+            var webhookController = Utils.GetMockControllerPostLogin(new WebHookController()) as WebHookController;
+
+            #region Get user Id of Test User
+
+            // create new dao
+            GenericDAO dao = new GenericDAO();
+
+            // crate parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Username", TestConstants.TEST_ACCOUNT_NAME);
+
+            // query to get results
+            var userRow = dao.Select($"SELECT * FROM { TestConstants.TBL_LOGIN_INFO } WHERE Username = @Username", sqlParams);
+
+            // and we must get it
+            Assert.NotNull(userRow);
+
+            // get id
+            var userId = Int64.Parse(userRow[0][TableLoginInfoDAO.TBL_COL_ID]);
+
+            #endregion
+
+            // invoke the action to check for plans which expired. This plan is expired.
+            var result = webhookController.Charge(userId, 120, "Test charge", string.Empty, GeneralConstants.API_AUTH_KEY) as JsonResult;
+
+            // we must get result
+            Assert.NotNull(result);
+
+            // and we should get some data too
+            Assert.NotNull(result.Data);
+            Assert.Equal("{ response = 120 }", result.Data.ToString());
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");

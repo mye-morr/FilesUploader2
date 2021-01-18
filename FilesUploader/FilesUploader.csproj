@@ -322,6 +322,7 @@
     <Compile Include="Models\VerifyBankAccountForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Utilities\BankAccountsGridBuilder.cs" />
+    <Compile Include="Utilities\BankUtilities.cs" />
     <Compile Include="Utilities\DateTimeUtilities.cs" />
     <Compile Include="Utilities\EventsGridBuilder.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
@@ -707,6 +708,7 @@
     <Content Include="Views\Settings\All.cshtml" />
     <Content Include="Views\Home\Schedule.cshtml" />
     <Content Include="Views\Logs\Index.cshtml" />
+    <Content Include="Views\WebHook\SendDailyScheduleMail.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

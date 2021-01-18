@@ -149,5 +149,20 @@ namespace FilesUploader.Handlers
             // Insert in TblChargesAndRefundsDetails
             tableChargesAndRefundsDetailsDAO.Insert(charge.Id, charge.Amount, charge.Status, charge.Object, charge.ToJson());
         }
+
+        /// <summary>
+        /// Inserts a charge in database against given userId, forId
+        /// </summary>
+        /// <param name="userId">user id of the user</param>
+        /// <param name="chargeFor">Type whose Id is in forId for which charge is made</param>
+        /// <param name="forId">Id of the type for which charge happened</param>
+        public void InsertEntryForCharge(long userId, PaymentConstants.ChargeFor chargeFor, long forId, Charge charge, string json)
+        {
+            // Insert in TblChargesAndRefunds
+            tableChargesDAO.Insert(userId, Enum.GetName(typeof(PaymentConstants.ChargeFor), chargeFor), forId, charge.Id, charge.Description, charge.Source.Id);
+
+            // Insert in TblChargesAndRefundsDetails
+            tableChargesAndRefundsDetailsDAO.Insert(charge.Id, charge.Amount, charge.Status, charge.Object, json);
+        }
     }
 }

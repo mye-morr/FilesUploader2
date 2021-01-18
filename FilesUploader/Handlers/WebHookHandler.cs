@@ -116,10 +116,13 @@ namespace FilesUploader.Handlers
         /// </summary>
         /// <param name="scheduleTemplateFilePath">name and path of email template file if user has schedule</param>
         /// <param name="noScheduleTemplateFilePath">name and path of email template file if user has no schedule</param>
-        public void SendDailyScheduleMail(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
+        public List<string> SendDailyScheduleMail(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
         {
             // get current date at Utc
             var utcNow = DateTime.UtcNow;
+
+            // palceholder for response
+            List<string> response = new List<string>();
 
             //------------------------------------------------------------------
             // STEP-1 : Select users to whom we have sent communication today
@@ -139,6 +142,8 @@ namespace FilesUploader.Handlers
                 communicationSentForUsers.ForEach(row => userIdForWhomDailyScheduleSent.Add(Int64.Parse(row[TableUserCommunicationDAO.TBL_COL_USER_ID])));
 
                 Log($"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
+
+                response.Add($"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
             }
 
             //------------------------------------------------------------------
@@ -193,9 +198,15 @@ namespace FilesUploader.Handlers
             {
                 Log($"We finally have to potentially send schedule mail to { userScheduleDictionary.Count } users");
 
+                // response text placeholder
+                string responseTxt = string.Empty;
+
                 // Go over each user id for whom schedule is potentially to be sent
                 foreach(var userId in userScheduleDictionary.Keys)
                 {
+                    // reset response text
+                    responseTxt = string.Empty;
+
                     //------------------------------------------------------------------
                     // STEP-3 : Get user's timezone and find if there is a midnight there
                     //------------------------------------------------------------------
@@ -270,6 +281,7 @@ namespace FilesUploader.Handlers
                                 scheduleSummaryInHtml = BuildScheduleSummary(scheduleTemplateFilePath, username, totalMinsLogged, categoryWiseTotals);
 
                                 Log($"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
+                                responseTxt += $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.";
                             }
                         }
                         else
@@ -286,6 +298,7 @@ namespace FilesUploader.Handlers
                             scheduleSummaryInHtml = BuildScheduleSummary(noScheduleTemplateFilePath, username, 0, null);
 
                             Log($"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
+                            responseTxt += $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.";
                         }
 
                         // then send the daily schedule summary
@@ -299,6 +312,7 @@ namespace FilesUploader.Handlers
                                                             scheduleSummaryInHtml);
 
                                 Log($"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
+                                responseTxt += $", [userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.";
 
                                 //------------------------------------------------------------------
                                 // STEP-6 : Store in communication table that we have sent communication
@@ -310,10 +324,12 @@ namespace FilesUploader.Handlers
                                 tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, DbConstants.COMMUNICATION_MODE_EMAIL, DbConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
 
                                 Log($"[userId = { userId }] Communication table updated.");
+                                responseTxt += $", [userId = { userId }] Communication table updated.";
                             }
                             catch(Exception e)
                             {
                                 Log($"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
+                                responseTxt += $", [userId = { userId }] Failed to send email to user. Error occured : { e.Message }";
                             }
                         }
                     }
@@ -321,8 +337,18 @@ namespace FilesUploader.Handlers
                     {
                         Log($"[userId = { userId }] it isn't midnight. It is { DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName) }");
                     }
+
+                    // add to response
+                    response.Add(responseTxt);
                 }
-            } 
+            }
+            else
+            {
+                response.Add($"No users left to whom schedule mail is to be sent");
+            }
+
+            // return the response
+            return response;
         }
 
         /// <summary>
