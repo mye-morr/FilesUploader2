@@ -176,9 +176,9 @@ namespace FilesUploader
             );
 
             routes.MapRoute(
-                name: "WebHook_UploadSession",
+                name: "WebHook_UploadSessions",
                 url: "{controller}/{action}",
-                defaults: new { controller = "WebHook", action = "UploadSession" }
+                defaults: new { controller = "WebHook", action = "UploadSessions" }
             );
 
             routes.MapRoute(

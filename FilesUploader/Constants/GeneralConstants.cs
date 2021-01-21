@@ -51,7 +51,7 @@ namespace FilesUploader.Constants
         public static readonly string[] PHONE_NUMBERS_LIST = ConfigurationManager.AppSettings["PHONE_NUMBERS"].Split(',');
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.8";
+        public const string APP_VERSION = "2.9";
 
     }
 }

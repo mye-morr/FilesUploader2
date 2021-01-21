@@ -71,7 +71,7 @@ namespace FilesUploader.TestCases.Controllers
         /// Tests the GET on /WebHook/UploadSession
         /// </summary>
         [Fact]
-        public void b_UploadSession_GetTest()
+        public void b_UploadSessions_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -83,7 +83,7 @@ namespace FilesUploader.TestCases.Controllers
             var accountId = Utils.GetMockUserId();
 
             // invoke the action to upload asession
-            var result = webhookController.UploadSession(accountId, TestConstants.TEST_SESSION_JSON, GeneralConstants.API_AUTH_KEY) as JsonResult;
+            var result = webhookController.UploadSessions(accountId, new List<string>() { TestConstants.TEST_SESSION_JSON }, GeneralConstants.API_AUTH_KEY) as JsonResult;
 
             // we must get result
             Assert.NotNull(result);

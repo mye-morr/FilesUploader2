@@ -73,7 +73,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Table does not exists
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "what TestTab"
             }) as TwiMLResult;
@@ -89,7 +89,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"what { TestConstants.TEST_TABLE_NAME }"
             }) as TwiMLResult;
@@ -121,7 +121,7 @@ namespace FilesUploader.TestCases.Controllers
             {
                 To = GeneralUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE }"
+                Body = $"{ TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE }"
             }) as TwiMLResult;
 
             // We will get response
@@ -163,7 +163,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -223,7 +223,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "complete non existent plan"
             }) as TwiMLResult;
@@ -239,7 +239,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Update Progress
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -281,7 +281,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Achieve Plan
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"complete { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -333,7 +333,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = GeneralUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;

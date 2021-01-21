@@ -192,11 +192,11 @@
                                     {
                                         if (Model.PhoneNumbersToCustomTable[inx].PhoneNumber.Equals(number))
                                         {
-                                            <option value="@number" selected>@number</option>
+                                            <option value="@number" selected>@UIUtilities.FormatPhoneNumber(number)</option>
                                         }
                                         else
                                         {
-                                            <option value="@number">@number</option>
+                                            <option value="@number">@UIUtilities.FormatPhoneNumber(number)</option>
                                         }
                                     }
                                 </select>

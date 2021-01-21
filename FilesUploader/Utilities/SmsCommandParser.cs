@@ -24,92 +24,95 @@ namespace FilesUploader.Utilities
         /// </summary>
         /// <param name="command">command text</param>
         /// <param name="userTables">custom tables of this user</param>
-        /// <param name="defaultInsertTableName">name of the table where inserts should go if nothing matches</param>
+        /// <param name="insertTableName">name of the table where inserts should go if mapped to phone number</param>
         /// <returns>SmsCommand object</returns>
-        public static SmsCommand Parse(string command, string[] userTables, string defaultInsertTableName)
+        public static SmsCommand Parse(string command, string[] userTables, string insertTableName)
         {
-            // -----------------------------------------------------------------------------
-            // If the first word of the command is a reserved keyword, we must process
-            // accordingly. So let us start with checking if first word is reserved or not
-            // For this we will match command with commands (regex) we have
-            // -----------------------------------------------------------------------------
-
-            // Check if this is Achieve Plan Command
-            Regex commandRegex = new Regex(AchievePlanCommand.REGEX);
-            if (commandRegex.IsMatch(command))
+            // -------------------------------------------------------------------------------------
+            // We will insert the command the user's mapped table, if table insert name is given
+            // -------------------------------------------------------------------------------------
+            if (insertTableName != null)
             {
-                // return the object of that command
-                return new AchievePlanCommand(command.Substring("complete".Length).Trim());
-            }
-
-            // Check if this is Schema Query Command
-            commandRegex = new Regex(SchemaQueryCommand.REGEX);
-            if (commandRegex.IsMatch(command))
-            {
-                // return the object of that command
-                return new SchemaQueryCommand(command.Substring("what".Length).Trim());
-            }
-
-            // Check if this is Remaining Plan Command
-            commandRegex = new Regex(RemainingPlanCommand.REGEX);
-            if (commandRegex.IsMatch(command))
-            {
-                // return the object of that command
-                return new RemainingPlanCommand(command.Substring("remaining".Length).Trim());
-            }
-
-            // -----------------------------------------------------------------------------
-            // If we reach here, means none of the above matched, so now check if the first 
-            // word of the command is one of the user tables
-            // -----------------------------------------------------------------------------
-
-            // try getting first word of this command, it's name matches with any user tables
-            string userTablename = GetFirstWordIfUserTable(userTables, command);
-
-            // if we could get that first word is a tablename of custom table
-            if (userTablename != null)
-            {
-                // Check if this is Insert Row Command
-                commandRegex = new Regex(InsertRowCommand.REGEX.Replace("TBL", userTablename));
-                if (commandRegex.IsMatch(command))
+                // if name is that of events table
+                if (insertTableName.Equals(TableEventsDAO.TBL_FRIENDLY_NAME))
                 {
-                    // Get the name of table specified in command
-                    string tablename = userTablename;
+                    // -----------------------------------------------------------------------------
+                    // we will insert the command in the TblEvents table
+                    // -----------------------------------------------------------------------------
 
-                    // extract values to be inserted
-                    string[] valuesToInsert = command.Substring(command.IndexOf(tablename) + tablename.Length).Trim().Trim().Split(',').Select(value => value.Trim()).ToArray();
-
-                    // return object of this command
-                    return new InsertRowCommand(tablename, valuesToInsert);
+                    // so insert the command data in events table
+                    return new InsertEventCommand(command.Trim().Split(','));
                 }
-            }
+                else
+                {
+                    // extract values to be inserted
+                    string[] valuesToInsert = command.Trim().Split(',').Select(value => value.Trim()).ToArray();
 
-            // -------------------------------------------------------------------------------------
-            // Now that nothing matched, we will insert the command the user's default insert table
-            // -------------------------------------------------------------------------------------
-
-            if(defaultInsertTableName != null)
-            {
-                // extract values to be inserted
-                string[] valuesToInsert = command.Trim().Split(',').Select(value => value.Trim()).ToArray();
-
-                // insert into custom table
-                return new InsertRowCommand(defaultInsertTableName, valuesToInsert);
+                    // insert into custom table
+                    return new InsertRowCommand(insertTableName, valuesToInsert);
+                }
             }
             else
             {
                 // -----------------------------------------------------------------------------
-                // Now that nothing matched, we will insert the command in the TblEvents table
+                // If the first word of the command is a reserved keyword, we must process
+                // accordingly. So let us start with checking if first word is reserved or not
+                // For this we will match command with commands (regex) we have
                 // -----------------------------------------------------------------------------
 
-                // If we reach here, means nothing is matching
-                // so insert the command data in events table
-                return new InsertEventCommand(command.Trim().Split(','));
+                // Check if this is Achieve Plan Command
+                Regex commandRegex = new Regex(AchievePlanCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new AchievePlanCommand(command.Substring("complete".Length).Trim());
+                }
+
+                // Check if this is Schema Query Command
+                commandRegex = new Regex(SchemaQueryCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new SchemaQueryCommand(command.Substring("what".Length).Trim());
+                }
+
+                // Check if this is Remaining Plan Command
+                commandRegex = new Regex(RemainingPlanCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new RemainingPlanCommand(command.Substring("remaining".Length).Trim());
+                }
+
+                // -----------------------------------------------------------------------------
+                // If we reach here, means none of the above matched, so now check if the first 
+                // word of the command is one of the user tables
+                // -----------------------------------------------------------------------------
+
+                // try getting first word of this command, it's name matches with any user tables
+                string userTablename = GetFirstWordIfUserTable(userTables, command);
+
+                // if we could get that first word is a tablename of custom table
+                if (userTablename != null)
+                {
+                    // Check if this is Insert Row Command
+                    commandRegex = new Regex(InsertRowCommand.REGEX.Replace("TBL", userTablename));
+                    if (commandRegex.IsMatch(command))
+                    {
+                        // Get the name of table specified in command
+                        string tablename = userTablename;
+
+                        // extract values to be inserted
+                        string[] valuesToInsert = command.Substring(command.IndexOf(tablename) + tablename.Length).Trim().Trim().Split(',').Select(value => value.Trim()).ToArray();
+
+                        // return object of this command
+                        return new InsertRowCommand(tablename, valuesToInsert);
+                    }
+                }
             }
 
-            // This is no longer a valid case
             // If we reach here, the command is not valid, so throw exception
-            // throw new Exception(UIConstants.SMS_ERRORS[2]);
+            throw new Exception(UIConstants.SMS_ERRORS[2]);
         }
 
         /// <summary>

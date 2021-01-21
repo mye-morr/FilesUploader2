@@ -46,7 +46,7 @@ namespace FilesUploader.Handlers
         {
             // placeholder for response
             string response = null;
-
+            
             // STEP - 1 : Determine user of this number
             long userId = tableUserDevicesDAO.Select(from);
 
@@ -63,11 +63,6 @@ namespace FilesUploader.Handlers
 
                     // STEP - 4: Get default insert table for this user
                     string defaultInsertTable = tableTransactionsManagementDAO.Select(userId, to);
-
-                    // if events are to be inserted in events table, make table name null
-                    // for parser to automatically handle
-                    if (TableEventsDAO.TBL_FRIENDLY_NAME.Equals(defaultInsertTable))
-                        defaultInsertTable = null;
 
                     // STEP - 4 : Parse a command
                     SmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable);

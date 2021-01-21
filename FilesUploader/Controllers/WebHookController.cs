@@ -271,7 +271,7 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public ActionResult UploadSession(long userId, string sessionJson, string authKey)
+        #region public ActionResult UploadSession(long userId, List<string> sessionsJson, string authKey)
         /// <summary>
         /// Invoked on request to WebHook/UploadSession
         /// and is used for uploading session from android application 
@@ -279,7 +279,7 @@ namespace FilesUploader.Controllers
         /// </summary>
         /// <param name="sessionJson"></param>
         /// <returns></returns>
-        public ActionResult UploadSession(long userId, string sessionJson, string authKey)
+        public ActionResult UploadSessions(long userId, List<string> sessionsJson, string authKey)
         {
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
@@ -287,7 +287,7 @@ namespace FilesUploader.Controllers
                 try
                 {
                     // process via handler
-                    return Json(new { response = webHookHandler.UploadSession(userId, sessionJson) });
+                    return Json(new { response = webHookHandler.UploadSessions(userId, sessionsJson) });
                 }
                 catch (Exception e)
                 {

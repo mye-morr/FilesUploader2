@@ -86,28 +86,38 @@ namespace FilesUploader.Handlers
         /// Uploads a session to the database
         /// </summary>
         /// <param name="sessionJson"></param>
-        public int UploadSession(long userId, string sessionJson)
+        public int UploadSessions(long userId, List<string> sessionsJson)
         {
-            // deserialize the object into session object
-            SessionR session = JsonConvert.DeserializeObject<SessionR>(sessionJson, 
-                                                                        new JsonSerializerSettings { 
-                                                                            DateFormatString = GeneralConstants.DATE_FORMAT_EVENTS_GUI 
-                                                                        });
+            // palceholder for sessions uploaded
+            int sessionsUploaded = 0;
 
-            string[] values = new string[] { 
-                                             session.name, 
-                                             session.dur.ToString(), 
+            for(int inx = 0; inx < sessionsJson.Count; inx++)
+            {
+                // deserialize the object into session object
+                SessionR session = JsonConvert.DeserializeObject<SessionR>(sessionsJson[inx],
+                                                                            new JsonSerializerSettings
+                                                                            {
+                                                                                DateFormatString = GeneralConstants.DATE_FORMAT_EVENTS_GUI
+                                                                            });
+
+                string[] values = new string[] {
+                                             session.name,
+                                             session.dur.ToString(),
                                              null,                                                          // category
                                              session.start.ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT),          // to UTC
                                              session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),   // to UTC
                                             };
 
-            InsertEventCommand insertEventCommand = new InsertEventCommand(values);
-            insertEventCommand.SetUserId(userId);
-            insertEventCommand.Execute(userTablesDAO);
+                InsertEventCommand insertEventCommand = new InsertEventCommand(values);
+                insertEventCommand.SetUserId(userId);
+                insertEventCommand.Execute(userTablesDAO);
 
-            // meaning (1) session uploaded successfully
-            return 1;
+                // increment uploaded count
+                sessionsUploaded++;
+            }
+
+            // meaning (n) session uploaded successfully
+            return sessionsUploaded;
         }
 
         /// <summary>

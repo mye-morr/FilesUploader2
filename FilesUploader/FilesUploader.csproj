@@ -334,6 +334,7 @@
     <Compile Include="Utilities\ScheduleGridBuilder.cs" />
     <Compile Include="Utilities\SmsCommandParser.cs" />
     <Compile Include="Utilities\TempDataStore.cs" />
+    <Compile Include="Utilities\UIUtilities.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
     <Compile Include="Utilities\UserTableGridBuilder.cs" />
   </ItemGroup>

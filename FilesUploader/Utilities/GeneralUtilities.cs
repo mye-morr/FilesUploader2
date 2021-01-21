@@ -186,14 +186,39 @@ namespace FilesUploader.Utilities
         }
 
         /// <summary>
-        /// Returns phone number avaialble with application
+        /// Returns phone numbers avaialble with application except the default one
         /// </summary>
         /// <returns></returns>
         public static List<string> GetPhoneNumbers()
         {
             List<string> phoneNumbers = new List<string>(GeneralConstants.PHONE_NUMBERS_LIST.Length);
             Array.ForEach(GeneralConstants.PHONE_NUMBERS_LIST, phoneNum => phoneNumbers.Add(phoneNum.Trim()));
+            // skip first one which is treated as default
+            return phoneNumbers.GetRange(1, phoneNumbers.Count - 1);
+        }
+
+        /// <summary>
+        /// Returns all phone numbers avaialble with application
+        /// </summary>
+        /// <returns></returns>
+        public static List<string> GetAllPhoneNumbers()
+        {
+            List<string> phoneNumbers = new List<string>(GeneralConstants.PHONE_NUMBERS_LIST.Length);
+            Array.ForEach(GeneralConstants.PHONE_NUMBERS_LIST, phoneNum => phoneNumbers.Add(phoneNum.Trim()));
+            // return all
             return phoneNumbers;
+        }
+
+        /// <summary>
+        /// Returns default phone number available with application
+        /// </summary>
+        /// <returns></returns>
+        public static string GetDefaultPhoneNumber()
+        {
+            List<string> phoneNumbers = new List<string>(GeneralConstants.PHONE_NUMBERS_LIST.Length);
+            Array.ForEach(GeneralConstants.PHONE_NUMBERS_LIST, phoneNum => phoneNumbers.Add(phoneNum.Trim()));
+            // return the first phone number
+            return phoneNumbers != null && phoneNumbers.Count > 0 ? phoneNumbers[0] : null;
         }
     }
 }
