@@ -16,23 +16,30 @@ namespace FilesUploader.Utilities
     public class PlansGridBuilder
     {
         // Reference to our DAOs
-        TablePlansDAO tablePlansDAO = null;
-        TableChargesDAO tableChargesDAO = null;
-        TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
-        TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
+        #region DAOs
+        readonly TablePlansDAO tablePlansDAO = null;
+        readonly TableChargesDAO tableChargesDAO = null;
+        readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
+        readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
+        readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        #endregion
 
+        #region CTOR
         /// <summary>
         /// Just a constructor
         /// </summary>
         public PlansGridBuilder(TablePlansDAO tablePlansDAO, TableChargesDAO tableChargesDAO,
                                 TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO,
-                                TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO)
+                                TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO,
+                                TableUserTimezoneDAO tableUserTimezoneDAO)
         {
             this.tablePlansDAO = tablePlansDAO;
             this.tableChargesDAO = tableChargesDAO;
             this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
             this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
+            this.tableUserTimezoneDAO = tableUserTimezoneDAO;
         }
+        #endregion
 
         /// <summary>
         /// Builds a Plan in Tabular Form containing below columns
@@ -64,18 +71,24 @@ namespace FilesUploader.Utilities
             // if we got any rows
             if (dbRows != null)
             {
+                // get timezone for this user
+                var timezoneName = tableUserTimezoneDAO.Select(userId);
+
                 // and go over each row returned
                 for (int rowInx = 0; rowInx < dbRows.Count; rowInx++)
                 {
                     // Retrieve a row at this index
                     string[] dbRow = dbRows[rowInx];
 
+                    // convert time in UTC to time in user's time zone
+                    var zoneDateTime = DateTimeUtilities.GetDateTime(DateTime.ParseExact(dbRow[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture), timezoneName);
+
                     // and build a plan object
                     Plan plan = new Plan()
                     {
                         Id = Int64.Parse(dbRow[TablePlansDAO.TBL_COL_ID]),
                         Name = dbRow[TablePlansDAO.TBL_COL_NAME],
-                        DtDue = DateTime.ParseExact(dbRow[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture),
+                        DtDue = zoneDateTime.ToString(GeneralConstants.DATE_FORMAT_PLANS_GUI, CultureInfo.InvariantCulture),
                         Amount = dbRow[TablePlansDAO.TBL_COL_AMT] != null ? Int64.Parse(dbRow[TablePlansDAO.TBL_COL_AMT]) / 100f : 0,
                         Outcome = dbRow[TablePlansDAO.TBL_COL_OUTCOME],
                         NumTimesPlanned = Int32.Parse(dbRow[TablePlansDAO.TBL_COL_TIMES_PLANNED]),
@@ -120,6 +133,7 @@ namespace FilesUploader.Utilities
                     }
                 }
             }
+
             // return what we built
             return plans.Values.ToList();
         }

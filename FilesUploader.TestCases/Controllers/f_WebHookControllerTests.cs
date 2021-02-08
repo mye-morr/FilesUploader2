@@ -43,7 +43,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Single(plans);
 
             // update this plan's due date to 10minutes past
-            var updated = genericDAO.InsertUpdateRow($"UPDATE { TestConstants.TBL_PLANS } SET DtDue = Convert(datetime, '{ DateTime.Now.Subtract(TimeSpan.FromHours(2.5)).ToString(GeneralConstants.DATE_FORMAT_GUI) }', 103) WHERE UserId = { accountId } AND Id = { plans[0][TablePlansDAO.TBL_COL_ID] }", null);
+            var updated = genericDAO.InsertUpdateRow($"UPDATE { TestConstants.TBL_PLANS } SET DtDue = Convert(datetime, '{ DateTime.UtcNow.Subtract(TimeSpan.FromHours(2.5)).ToString(GeneralConstants.DATE_FORMAT_GUI) }', 103) WHERE UserId = { accountId } AND Id = { plans[0][TablePlansDAO.TBL_COL_ID] }", null);
 
             // 1 row will be updated
             Assert.Equal(1, updated);

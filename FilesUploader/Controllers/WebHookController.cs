@@ -11,6 +11,7 @@ using System.Reflection;
 using System.Net;
 using System.Web.Helpers;
 using Newtonsoft.Json;
+using System.Globalization;
 
 namespace FilesUploader.Controllers
 {
@@ -215,7 +216,7 @@ namespace FilesUploader.Controllers
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
-                // Get all expired plans
+                // Get all expired plans as per UTC time
                 List<string[]> expiredPlans = webHookHandler.GetExpiredPlans();
 
                 // Go over each one
@@ -225,6 +226,21 @@ namespace FilesUploader.Controllers
                     {
                         // Pick fields from this row
                         var userId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_USER_ID]);
+                        // get this user's timezone name
+                        var userTimezone = tableUserTimezoneDAO.Select(userId);
+                        // convert time in UTC to time in user's time zone
+                        var planDueDateTime = DateTimeUtilities.GetDateTime(DateTime.ParseExact(expiredPlan[TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, CultureInfo.InvariantCulture), userTimezone);
+                        // get current time in user's timezone now
+                        var userTimeNow = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone);
+
+                        // If the plan due date time is more than the time now (in user's timezone)
+                        // then it means that plan is not yet due
+                        if(planDueDateTime.ToInstant().CompareTo(userTimeNow.ToInstant()) > 0 )
+                        {
+                            // so skip moving ahead
+                            continue;
+                        }
+
                         var planId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]);
                         var planName = expiredPlan[TablePlansDAO.TBL_COL_NAME];
                         Int64.TryParse(expiredPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);

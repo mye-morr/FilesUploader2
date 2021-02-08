@@ -35,7 +35,7 @@ namespace FilesUploader.Handlers
         /// </summary>
         /// <param name="tablename">name of the table</param>
         /// <param name="schemaRows">rows containing the schema information</param>
-        public void CreateTable(string tablename, List<UserTableSchemaRow> schemaRows)
+        public void CreateTable(string tablename, List<UserTableSchemaCol> schemaRows)
         {
             if (schemaRows != null && schemaRows.Count > 0)
             {
@@ -48,7 +48,7 @@ namespace FilesUploader.Handlers
                 }
 
                 // Go over each schema row
-                foreach (UserTableSchemaRow schemaRow in schemaRows)
+                foreach (UserTableSchemaCol schemaRow in schemaRows)
                 {
                     // if we find invalid data type
                     if (!GeneralUtilities.IsValidDataType(schemaRow.DataType))

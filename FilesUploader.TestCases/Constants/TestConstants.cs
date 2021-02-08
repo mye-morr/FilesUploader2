@@ -14,6 +14,7 @@ namespace FilesUploader.TestCases.Constants
     {
         /// Table names in database
         public const string TBL_LOGIN_INFO                  = "TblLoginInfo";
+        public const string TBL_USER_TIMEZONE               = "TblUserTimeZone";
         public const string TBL_USER_BANK_ACCOUNTS          = "TblUserBankAccounts";
         public const string TBL_USER_BANK_ACCOUNTS_DETAIL   = "TblUserBankAccountsDetail";
         public const string TBL_CHARGES                     = "TblCharges";
@@ -31,6 +32,7 @@ namespace FilesUploader.TestCases.Constants
         public const string TEST_ACCOUNT_PASSWORD       = "testpassword";
         public const string TEST_ACCOUNT_MOBILE         = "+19999999999";
         public const string TEST_ACCOUNT_EMAIL          = "test@shabbatlit.com";
+        public const string TEST_ACCOUNT_TIMEZONE       = "Asia/Kolkata";
         public const string TEST_ACCOUNT_BANK_ACC_NAME  = "Test Name";
         public const string TEST_ACCOUNT_BANK_ACC       = "000123456789";
         public const string TEST_ACCOUNT_BANK_ROUTING   = "110000000";

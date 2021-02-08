@@ -28,15 +28,17 @@ namespace FilesUploader.DAO
 
         /// <summary>
         /// Gets all expired plan rows in the table
+        /// In database, the date time is stored in UTC
         /// </summary>
+        /// <param name="cutOffDate">date less than which plans are to be retrieved, satisfying other crieteria</param>
         /// <returns>rows present in database</returns>
-        public List<string[]> SelectAllExpired()
+        public List<string[]> SelectAllExpired(string cutOffDate)
         {
-            return Select(" SELECT * FROM " + TBL_NAME + 
-                          " WHERE DtDue < CURRENT_TIMESTAMP " +
-                          " AND Outcome = '" + DbConstants.PLAN_OUTCOME_IN_PROGRESS + "'" +
-                          " AND TimesAchieved < TimesPlanned " +
-                          " ORDER BY UserId DESC", null);
+            return Select($" SELECT * FROM { TBL_NAME }"  + 
+                          $" WHERE DtDue < '{ cutOffDate }' " +
+                          $" AND Outcome = '{ DbConstants.PLAN_OUTCOME_IN_PROGRESS }'" +
+                          $" AND TimesAchieved < TimesPlanned " +
+                          $" ORDER BY UserId DESC", null);
         }
 
         /// <summary>

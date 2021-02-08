@@ -648,10 +648,10 @@ namespace FilesUploader.TestCases.Controllers
             #region Failure Scenario - Create a table without first column as 'Id'
 
             // Create a table without first column as 'Id'
-            var redirect = homeController.Tables("testtable", new List<UserTableSchemaRow>()
+            var redirect = homeController.Tables("testtable", new List<UserTableSchemaCol>()
             {
-                new UserTableSchemaRow() { Name = "TestCol1", DataType = "varchar(100)" },
-                new UserTableSchemaRow() { Name = "TestCol2", DataType = "int" }
+                new UserTableSchemaCol() { Name = "TestCol1", DataType = "varchar(100)" },
+                new UserTableSchemaCol() { Name = "TestCol2", DataType = "int" }
             }) as RedirectToRouteResult;
 
             // View must be null as creation failed
@@ -661,11 +661,11 @@ namespace FilesUploader.TestCases.Controllers
             #region Success Scenario - Create a new table with two columns
 
             // Create a new table with two columns
-            redirect = homeController.Tables(TestConstants.TEST_TABLE_NAME, new List<UserTableSchemaRow>()
+            redirect = homeController.Tables(TestConstants.TEST_TABLE_NAME, new List<UserTableSchemaCol>()
             {
-                new UserTableSchemaRow() { Name = "Id", DataType = "bigint" },
-                new UserTableSchemaRow() { Name = "TestCol1", DataType = "varchar(100)" },
-                new UserTableSchemaRow() { Name = "TestCol2", DataType = "int" }
+                new UserTableSchemaCol() { Name = "Id", DataType = "bigint" },
+                new UserTableSchemaCol() { Name = "TestCol1", DataType = "varchar(100)" },
+                new UserTableSchemaCol() { Name = "TestCol2", DataType = "int" }
             }) as RedirectToRouteResult;
 
             // View must be not null

@@ -1,5 +1,6 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -16,7 +17,7 @@ namespace FilesUploader.Handlers
     {
         // Reference to the DAO
         private TablePlansDAO tablePlansDAO;
-
+        
         /// <summary>
         /// Just a constructor
         /// </summary>
@@ -39,7 +40,9 @@ namespace FilesUploader.Handlers
             // if we have some name / userId provided
             if (!string.IsNullOrWhiteSpace(name) && userId > 0)
             {
-                DateTime dateTime = DateTime.ParseExact(datetimeStr, GeneralConstants.DATE_FORMAT_GUI, CultureInfo.InvariantCulture);
+                // parse date time to UTC
+                DateTime dateTime = DateTimeUtilities.TimeZoneToUtc(datetimeStr, GeneralConstants.DATE_FORMAT_PLANS_GUI);
+                //DateTime dateTime = DateTime.ParseExact(datetimeStr, GeneralConstants.DATE_FORMAT_GUI, CultureInfo.InvariantCulture);
                 tablePlansDAO.InsertRow(name, dateTime, timesPlanned, userId, DbConstants.PLAN_OUTCOME_IN_PROGRESS, Int64.Parse((amount * 100).ToString()));
             }
         }

@@ -36,7 +36,8 @@ namespace FilesUploader.Controllers
         // Handler for the events
         private ScheduleHandler scheduleHandler = null;
 
-        // Reference to Database
+        // Reference to DAOs
+        #region Reference to DAOs
         private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
         private UserTablesDAO userTablesDAO = null;
@@ -47,7 +48,9 @@ namespace FilesUploader.Controllers
         private TableEventsDAO tableEventsDAO = null;
         private TableScheduleDAO tableScheduleDAO = null;
         private TableUserTimezoneDAO tableUserTimezoneDAO = null;
+        #endregion
 
+        #region Grid Builders
         // builder utility for files grid
         FilesGridBuilder gridBuilder = null;
 
@@ -62,6 +65,7 @@ namespace FilesUploader.Controllers
 
         // builder for events
         EventsGridBuilder eventsGridBuilder = null;
+        #endregion
 
         /// <summary>
         /// Constructor
@@ -88,7 +92,7 @@ namespace FilesUploader.Controllers
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);
-            plansGridBuilder = new PlansGridBuilder(tablePlansDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUserBankAccountsDetailDAO);
+            plansGridBuilder = new PlansGridBuilder(tablePlansDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUserBankAccountsDetailDAO, tableUserTimezoneDAO);
             userTableGridBuilder = new UserTableGridBuilder(userTablesDAO);
             eventsGridBuilder = new EventsGridBuilder(tableEventsDAO);
             scheduleGridBuilder = new ScheduleGridBuilder(tableScheduleDAO);
@@ -405,9 +409,9 @@ namespace FilesUploader.Controllers
                         {
                             CreateTableForm = new CreateTableForm()
                             {
-                                SchemaRows = new List<UserTableSchemaRow>() {
-                                            new UserTableSchemaRow() { Name = DbConstants.USR_CUSTOM_TABLE_COL_ID, DataType = DbConstants.USR_CUSTOM_TABLE_COL_ID_DTYPE },
-                                            new UserTableSchemaRow() { Name = string.Empty, DataType = string.Empty }
+                                SchemaCols = new List<UserTableSchemaCol>() {
+                                            new UserTableSchemaCol() { Name = DbConstants.USR_CUSTOM_TABLE_COL_ID, DataType = DbConstants.USR_CUSTOM_TABLE_COL_ID_DTYPE },
+                                            new UserTableSchemaCol() { Name = string.Empty, DataType = string.Empty, Optional = true }
                                         }
                             }
                         };
@@ -456,38 +460,37 @@ namespace FilesUploader.Controllers
         /// <param name="createTable"></param>
         /// <returns></returns>
         [HttpPost]
-        public ActionResult Tables(string tablename, List<UserTableSchemaRow> userTableSchemaRows)
+        public ActionResult Tables(string tablename, List<UserTableSchemaCol> userTableSchemaCols)
         {
-            // Populate model with incoming values which may have to return 
-            // in case of an error
-            ViewBag.Title = UIConstants.ADD_NEW_TABLE;
-
-            // Populate ViewBag Data
-            PopulateViewBag("Tables");
-
-            // Create model
-            UserTablesModel userTablesModel = new UserTablesModel()
-            {
-                CreateTableForm = new CreateTableForm()
-                {
-                    TableName = tablename,
-                    SchemaRows = userTableSchemaRows
-                }
-            };
-
-            // If our model has a valid state
-            if (ModelState.IsValid)
+            if(ModelState.IsValid)
             {
                 // If the session is established
                 if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
                 {
+                    // Populate model with incoming values which may have to return 
+                    // in case of an error
+                    ViewBag.Title = UIConstants.ADD_NEW_TABLE;
+
+                    // Populate ViewBag Data
+                    PopulateViewBag("Tables");
+
+                    // Create model
+                    UserTablesModel userTablesModel = new UserTablesModel()
+                    {
+                        CreateTableForm = new CreateTableForm()
+                        {
+                            TableName = tablename,
+                            SchemaCols = userTableSchemaCols
+                        }
+                    };
+
                     // prefix username to tablename
                     string fullTablename = GeneralUtilities.GetTableName(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), tablename);
 
                     try
                     {
                         // try to create this table
-                        tablesHandler.CreateTable(fullTablename, userTableSchemaRows);
+                        tablesHandler.CreateTable(fullTablename, userTableSchemaCols);
                     }
                     catch (Exception e)
                     {
@@ -505,13 +508,12 @@ namespace FilesUploader.Controllers
                     // Redirect now to the view page to display this table
                     return RedirectToAction("Tables", "Home", new { tableName = tablename });
                 }
-
                 // else redirect user to login page
                 return RedirectToAction("Login", "Account", new { r = "auth" });
             }
 
             // else return the model back to same page view
-            return View(userTablesModel);
+            return View(userTableSchemaCols);
         }
 
         /// <summary>

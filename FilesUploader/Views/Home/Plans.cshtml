@@ -8,10 +8,17 @@
 
 <!-- ======== [SCRIPTS   SECTION] ====== -->
 <!-- Rquired for bootstrap datetimepicker framework -->
+<!--
 <script src="~/Scripts/moment.min.js"></script>
 <script src="~/Scripts/bootstrap-datetimepicker.min.js"></script>
 <link rel="stylesheet" href="~/Content/bootstrap-datetimepicker.min.css" />
 <link rel="stylesheet" href="~/Content/bootstrap-datetimepicker-standalone.css" />
+    -->
+<!-- Datetime Stylesheet -->
+<link rel="stylesheet" href="~/Content/TailDatetime/tail.datetime-default-blue.css" />
+<!-- Datetime JavaScript -->
+<script src="~/Scripts/tail.datetime.min.js"></script>
+
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/home_plans.css?version=22" />
 <!-- Custom JS events / functions -->
@@ -55,7 +62,7 @@
                                 <div class="col-8">
                                     <label class="control-label">Date Due</label>
                                     <div class="input-group" id="duedatetime-picker">
-                                        @Html.TextBoxFor(m => m.CreatePlan.DtDue, new { @class = "form-control", @placeholder = "Select date when plan is due" })
+                                        @Html.TextBoxFor(m => m.CreatePlan.DtDue, new { @class = "form-control", @placeholder = "Select date when plan is due", @autocomplete = "off", @id= "duedatetime-picker-field" })
                                         <div class="input-group-addon">
                                             <div class="calender-append">
                                                 <span class="fa fa-calendar"></span>
@@ -96,7 +103,7 @@
                             {
                                 <div class="form-group w-100">
                                     @Html.LabelFor(model => model.CreatePlan.Amount, new { @class = "control-label" })
-                                    @Html.TextBoxFor(model => model.CreatePlan.Amount, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "$0.00", @value="0.00", @disabled = "true" })
+                                    @Html.TextBoxFor(model => model.CreatePlan.Amount, htmlAttributes: new { @type = "text", @class = "form-control", placeholder = "$0.00", @value = "0.00", @disabled = "true" })
                                     <small class="form-text text-muted">
                                         To enable committing an amount to this plan, @Html.ActionLink("Add a Bank Account", "All", "Settings", null, new { @class = "link-simple" }).
                                     </small>
@@ -138,100 +145,99 @@
             <tbody>
                 @foreach (var plan in Model.Plans)
                 {
-                <tr>
-                    <td class="text-center plans-table-col-id">
-                        @plan.Id
-                    </td>
-                    <td class="plans-table-col-name">
-                        <div>@plan.Name</div>
+                    <tr>
+                        <td class="text-center plans-table-col-id">
+                            @plan.Id
+                        </td>
+                        <td class="plans-table-col-name">
+                            <div>@plan.Name</div>
 
-                        <!-- Mobile View bottom bar for Amount, Achieved Count, Outcome -->
-                        <div class="d-flex justify-content-between d-block d-md-none mt-2 pt-1 border-top complex-data">
-                            <div class="flex-column min-width-3pt5r">
-                                @if (plan.Amount > 0)
-                                {
-                                    <div class="@(plan.IsCharged ? "charge-status" : "")"
-                                         title="@(plan.IsCharged ? plan.ChargeDescription : "")" 
-                                         data-charge-status="@plan.ChargeStatus">
-                                        <span class="ls-01">
-                                            <small>$@(String.Format("{0:00.00}", plan.Amount))</small>
-                                        </span>
-                                    </div>
-                                }
-                                else
-                                {
-                                    <span class="text-muted"><small>N/A</small></span>
-                                }
-                            </div>
-                            <div class="flex-column">
-                                <div class="bread-crumb-border-dashed min-width-3r mt-1 text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
-                                    @(plan.NumTimesAchieved) / @(plan.NumTimesPlanned)
-                                </div>
-                            </div>
-                            <div class="flex-column text-right min-width-6r">
-                                <small>@plan.Outcome</small>
-                                @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
-                                {
-                                    <img src="~/Content/Icons/plan_achieved.svg" style="height: 1rem; width: 1rem;" />
-                                }
-                                else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
-                                {
-                                    <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1rem; width: 1rem;" />
-                                }
-                                else
-                                {
-                                    <img src="~/Content/Icons/plan_not_achieved.svg" style="height: 1rem; width: 1rem;" />
-                                }
-                            </div>
-                        </div>
-                    </td>
-                    <td class="text-center plans-table-col-dt-due">
-                        @plan.DtDue
-                    </td>
-                    <td class="text-center plans-table-col-amount d-none d-md-table-cell">
-                        @if(plan.Amount > 0)
-                        {
-                        <div class="@(plan.IsCharged ? "charge-status" : "")"
-                             title="@(plan.IsCharged ? plan.ChargeDescription : "")"  
-                             data-charge-status="@plan.ChargeStatus"
-                             >
-                            <span class="ls-01 @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "text-muted" : "")">
-                                $@(String.Format("{0:00.00}", plan.Amount))
-                            </span>
-                        </div>
-                        }
-                        else
-                        {
-                            <span class="text-muted">N/A</span>
-                        }
-                    </td>
-                    <td class="text-center plans-table-col-outcome d-none d-md-table-cell">
-                        <table class="border-0 p-0 mx-auto w-100">
-                            <tr>
-                                <td class="border-0 p-0 text-left" style="width: 20px;">
-                                    @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
+                            <!-- Mobile View bottom bar for Amount, Achieved Count, Outcome -->
+                            <div class="d-flex justify-content-between d-block d-md-none mt-2 pt-1 border-top complex-data">
+                                <div class="flex-column min-width-3pt5r">
+                                    @if (plan.Amount > 0)
                                     {
-                                        <img src="~/Content/Icons/plan_achieved.svg" style="height: 1.5rem; width: 1.5rem;" />
-                                    }
-                                    else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
-                                    {
-                                        <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1.5rem; width: 1.5rem;" />
+                                        <div class="@(plan.IsCharged ? "charge-status" : "")"
+                                             title="@(plan.IsCharged ? plan.ChargeDescription : "")"
+                                             data-charge-status="@plan.ChargeStatus">
+                                            <span class="ls-01">
+                                                <small>$@(String.Format("{0:00.00}", plan.Amount))</small>
+                                            </span>
+                                        </div>
                                     }
                                     else
                                     {
-                                        <img src="~/Content/Icons/plan_not_achieved.svg" style="height: 1.5rem; width: 1.5rem;" />
+                                        <span class="text-muted"><small>N/A</small></span>
                                     }
-                                </td>
-                                <td class="border-0 p-0 pl-3 text-left">
-                                    @plan.Outcome
-                                    <div class="bread-crumb-border-dashed mw-3r text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
+                                </div>
+                                <div class="flex-column">
+                                    <div class="bread-crumb-border-dashed min-width-3r mt-1 text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
                                         @(plan.NumTimesAchieved) / @(plan.NumTimesPlanned)
                                     </div>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
+                                </div>
+                                <div class="flex-column text-right min-width-6r">
+                                    <small>@plan.Outcome</small>
+                                    @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
+                                    {
+                                        <img src="~/Content/Icons/plan_achieved.svg" style="height: 1rem; width: 1rem;" />
+                                    }
+                                    else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                                    {
+                                        <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1rem; width: 1rem;" />
+                                    }
+                                    else
+                                    {
+                                        <img src="~/Content/Icons/plan_not_achieved.svg" style="height: 1rem; width: 1rem;" />
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center plans-table-col-dt-due">
+                            @plan.DtDue
+                        </td>
+                        <td class="text-center plans-table-col-amount d-none d-md-table-cell">
+                            @if (plan.Amount > 0)
+                            {
+                                <div class="@(plan.IsCharged ? "charge-status" : "")"
+                                     title="@(plan.IsCharged ? plan.ChargeDescription : "")"
+                                     data-charge-status="@plan.ChargeStatus">
+                                    <span class="ls-01 @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "text-muted" : "")">
+                                        $@(String.Format("{0:00.00}", plan.Amount))
+                                    </span>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">N/A</span>
+                            }
+                        </td>
+                        <td class="text-center plans-table-col-outcome d-none d-md-table-cell">
+                            <table class="border-0 p-0 mx-auto w-100">
+                                <tr>
+                                    <td class="border-0 p-0 text-left" style="width: 20px;">
+                                        @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
+                                        {
+                                            <img src="~/Content/Icons/plan_achieved.svg" style="height: 1.5rem; width: 1.5rem;" />
+                                        }
+                                        else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                                        {
+                                            <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1.5rem; width: 1.5rem;" />
+                                        }
+                                        else
+                                        {
+                                            <img src="~/Content/Icons/plan_not_achieved.svg" style="height: 1.5rem; width: 1.5rem;" />
+                                        }
+                                    </td>
+                                    <td class="border-0 p-0 pl-3 text-left">
+                                        @plan.Outcome
+                                        <div class="bread-crumb-border-dashed mw-3r text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
+                                            @(plan.NumTimesAchieved) / @(plan.NumTimesPlanned)
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
                 }
             </tbody>
         </table>

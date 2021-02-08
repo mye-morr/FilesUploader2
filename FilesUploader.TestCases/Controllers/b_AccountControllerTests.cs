@@ -123,7 +123,8 @@ namespace FilesUploader.TestCases.Controllers
                     BankAccountName = TestConstants.TEST_ACCOUNT_BANK_ACC_NAME,
                     BankAccountNumber = TestConstants.TEST_ACCOUNT_BANK_ACC, // Stripe Test account
                     BankRoutingNumber = TestConstants.TEST_ACCOUNT_BANK_ROUTING,  // Stripe test routing
-                }
+                },
+                TimezoneName = TestConstants.TEST_ACCOUNT_TIMEZONE
             }) as RedirectToRouteResult;
 
             // View must be not null

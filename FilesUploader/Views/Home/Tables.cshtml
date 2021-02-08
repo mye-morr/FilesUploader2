@@ -9,7 +9,7 @@
 <!-- CSS for customizations for look feel -->
 <link rel="stylesheet" href="~/Content/Css/home_tables.css?version=10" />
 <!-- Custom JS events / functions -->
-<script type="module" src="~/Scripts/Js/home_tables.js?version=41"></script>
+<script type="module" src="~/Scripts/Js/home_tables.js?version=3001"></script>
 
 <!-- Error Message -->
 
@@ -73,31 +73,26 @@
                         <div class="col">
                             <label>Columns</label>
                         </div>
-                        <div class="col text-right">
-                            <button id="addNewColumn" class="btn btn-sm btn-outline-primary mx-auto" title="Click to add new column" type="button">
-                                <i class="fa fa-plus"></i>
-                            </button>
-                        </div>
                     </div>
                     <div>
                         <table class="w-100">
                             <tbody id="columnsContainer">
-                                @for (int inx = 0; inx < Model.CreateTableForm.SchemaRows.Count; inx++)
+                                @for (int inx = 0; inx < Model.CreateTableForm.SchemaCols.Count; inx++)
                                 {
-                                    UserTableSchemaRow schemaRow = Model.CreateTableForm.SchemaRows[inx];
+                                    UserTableSchemaCol schemaCol = Model.CreateTableForm.SchemaCols[inx];
 
                                     <tr>
                                         <td>
-                                            <div class="form-row @(schemaRow.Name == "Id" ? "" : "mt-2 column-row")">
-                                                @if (schemaRow.Name == "Id")
+                                            <div class="form-row @(schemaCol.Name == "Id" ? "" : "mt-2 column-row")">
+                                                @if (schemaCol.Name == "Id")
                                                 {
                                                     <div class="col-6">
-                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaRow.Name" readonly>
+                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaCol.Name" readonly>
                                                         <span class="text-danger field-validation-error" data-valmsg-for="[@(inx)].Name">
                                                         </span>
                                                     </div>
                                                     <div class="col-6">
-                                                        <input class="form-control" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaRow.DataType" readonly>
+                                                        <input class="form-control" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaCol.DataType" readonly>
                                                         <span class="text-danger field-validation-error" data-valmsg-for="[@(inx)].DataType">
                                                         </span>
                                                     </div>
@@ -106,15 +101,20 @@
                                                 else
                                                 {
                                                     <div class="col-6">
-                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaRow.Name">
+                                                        <input class="form-control" data-val="true" id="@(inx)__Name" name="[@(inx)].Name" placeholder="Column name" type="text" value="@schemaCol.Name">
                                                         <span class="text-danger column-error-field field-validation-error" data-valmsg-for="[@(inx)].Name">
                                                         </span>
                                                     </div>
-                                                    <div class="col-5">
-                                                        <input class="form-control input-tt" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaRow.DataType">
+                                                    <div class="col-4">
+                                                        <input class="form-control input-tt" data-val="true" id="@(inx)__DataType" name="[@(inx)].DataType" placeholder="Data type" type="text" value="@schemaCol.DataType">
                                                         <small class="form-text text-muted">like varchar(100), decimal(5,2)</small>
                                                         <span class="text-danger column-error-field field-validation-error" data-valmsg-for="[@(inx)].DataType">
                                                         </span>
+                                                    </div>
+                                                    <div class="col-1 pt-2">
+                                                        <input class="form-control" id="CreateTableForm_SchemaCols_@(inx)__Optional" name="[@(inx)].Optional" type="checkbox" value="true">
+                                                        <input name="[@(inx)].Optional" type="hidden" value="false">
+                                                        <small class="text-micro text-muted">Optional</small>
                                                     </div>
                                                     <div class="col-1 text-right align-baseline" title="Remove column">
                                                         <a class="btn btn-sm mx-auto btn-remove-column">
@@ -130,6 +130,12 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="mt-2">
+                        <button id="addNewColumn" class="btn btn-sm btn-outline-secondary mx-auto" title="Click to add new column" type="button">
+                            <i class="fa fa-plus mr-2"></i>
+                            Add New Column
+                        </button>
+                    </div>
                     <div class="form-group text-center mt-5">
                         <button type="submit" id="btnCreateNewTable" class="btn btn-primary mx-auto col">Create new table</button>
                     </div>
@@ -143,40 +149,42 @@
 
             if (Model.ColumnNames != null && Model.ColumnNames.Length > 0)
             {
-                <div class="row scroll-x">
-                    <table id="userTable" class="table table-bordered">
-                        <thead class="bg-dark text-light">
-                            <tr>
-                                @foreach (string columnName in Model.ColumnNames)
-                                {
-                                    <th scope="col" class="mw-10 @(columnName == DbConstants.USR_CUSTOM_TABLE_COL_ID ? "text-center" : "")">@columnName</th>
-                                }
-                                <th data-orderable="false" class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")" style="width: 30px;"></th>
-                            </tr>
-                        </thead>
-                        @if (Model.DataRows != null && Model.DataRows.Count > 0)
-                        {
-                            <tbody>
-                                @foreach (string[] row in Model.DataRows)
-                                {
-                                    <tr>
-                                        @for (int colInx = 0; colInx < row.Length; colInx++)
-                                        {
-                                            <td class="@(colInx == 0 ? "font-weight-bold text-center" : "")">@row[colInx]</td>
-                                        }
+                <div class="row scroll-x-auto">
+                    <div class="col-sm-12 col-md-12 pr-0 pl-0">
+                        <table id="userTable" class="table table-bordered">
+                            <thead class="bg-dark text-light">
+                                <tr>
+                                    @foreach (string columnName in Model.ColumnNames)
+                                    {
+                                        <th scope="col" class="mw-10 @(columnName == DbConstants.USR_CUSTOM_TABLE_COL_ID ? "text-center" : "")">@columnName</th>
+                                    }
+                                    <th data-orderable="false" class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")" style="width: 30px;"></th>
+                                </tr>
+                            </thead>
+                            @if (Model.DataRows != null && Model.DataRows.Count > 0)
+                            {
+                                <tbody>
+                                    @foreach (string[] row in Model.DataRows)
+                                    {
+                                        <tr>
+                                            @for (int colInx = 0; colInx < row.Length; colInx++)
+                                            {
+                                                <td class="@(colInx == 0 ? "font-weight-bold text-center" : "")">@row[colInx]</td>
+                                            }
 
-                                        <!-- Filled Form Download Button for this row -->
-                                        <td class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")">
-                                            <a class="btn btn-outline-secondary btn-sm" title="Download form with row values"
-                                                    href="@Url.Action("DownloadForm", "Home", new { id = @row[0], table = ViewBag.Title })">
-                                                <i class="fa fa-download"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        }
-                    </table>
+                                            <!-- Filled Form Download Button for this row -->
+                                            <td class="text-center @(ViewBag.FormFileName == null ? "d-none" : "")">
+                                                <a class="btn btn-outline-secondary btn-sm" title="Download form with row values"
+                                                   href="@Url.Action("DownloadForm", "Home", new { id = @row[0], table = ViewBag.Title })">
+                                                    <i class="fa fa-download"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            }
+                        </table>
+                    </div>
                 </div>
             }
 

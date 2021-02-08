@@ -13,6 +13,6 @@ namespace FilesUploader.Models
         public string TableName { get; set; }
 
         // Schema rows
-        public IList<UserTableSchemaRow> SchemaRows { get; set; }
+        public IList<UserTableSchemaCol> SchemaCols { get; set; }
     }
 }

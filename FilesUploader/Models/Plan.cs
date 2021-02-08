@@ -15,7 +15,7 @@ namespace FilesUploader.Models
     {
         public long Id { get; set; }
         public string Name { get; set; }
-        public DateTime DtDue { get; set; }
+        public string DtDue { get; set; }
         public float Amount { get; set; }
         public int NumTimesPlanned { get; set; }
         public int NumTimesAchieved { get; set; }

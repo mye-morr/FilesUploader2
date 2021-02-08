@@ -29,10 +29,11 @@ namespace FilesUploader.Constants
         public const string DT_FORMAT = "yyyy-MM-dd";
         public const string DT_FORMAT2 = "dd-MMM-yyyy";
         public const string TIME_FORMAT = @"hh\:mm\:ss";
-        public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.SSS";
+        public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.fff";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
         public const string DATE_FORMAT_EVENTS = "yyyy'-'MM'-'dd'T'HH':'mm':'ss";
         public const string DATE_FORMAT_EVENTS_GUI = "yyyy'-'MM'-'dd'T'HH':'mm':'sszzz";
+        public const string DATE_FORMAT_PLANS_GUI = "dd-MM-yyyy h:mm:ss tt";
         public const string DATE_FORMAT_UTC = "yyyy'-'MM'-'dd'T'HH':'mm':'ss'Z'";
 
         public const string DEFAULT_TOPIC = "Home";
@@ -48,10 +49,10 @@ namespace FilesUploader.Constants
         public static bool   SMTP_MAIL_SERVER_SSL   = Boolean.Parse(ConfigurationManager.AppSettings["SMTP_MAIL_SERVER_SSL"]);
 
         // Possible phones number available with application
-        public static readonly string[] PHONE_NUMBERS_LIST = ConfigurationManager.AppSettings["PHONE_NUMBERS"].Split(',');
+        public static readonly string[] PHONE_NUMBERS_LIST = ConfigurationManager.AppSettings["PHONE_NUMBERS"].Split(',').Select(number => number.Trim()).ToArray();
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "2.9";
+        public const string APP_VERSION = "3.0";
 
     }
 }

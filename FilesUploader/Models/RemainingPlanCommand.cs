@@ -17,7 +17,7 @@ namespace FilesUploader.Models
         public string planName;
 
         // Regular expression for this command
-        public const string REGEX = @"(remaining)\s[\w\d]+\s[\w\d\s]+";
+        public const string REGEX = @"(remaining)\s[\w\d]+";
 
         /// <summary>
         /// Construtor

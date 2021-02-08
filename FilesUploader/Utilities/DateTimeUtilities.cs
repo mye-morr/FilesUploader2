@@ -54,10 +54,9 @@ namespace FilesUploader.Utilities
         /// </summary>
         /// <param name="dateTimeStr">date time string in ISO format</param>
         /// <returns></returns>
-        public static DateTime TimeZoneToUtc(string dateTimeStr)
+        public static DateTime TimeZoneToUtc(string dateTimeStr, string format = GeneralConstants.DATE_FORMAT_EVENTS_GUI)
         {
-            return DateTimeOffset.ParseExact(dateTimeStr, GeneralConstants.DATE_FORMAT_EVENTS_GUI,
-                                                          CultureInfo.InvariantCulture).UtcDateTime;
+            return DateTimeOffset.ParseExact(dateTimeStr, format, CultureInfo.InvariantCulture).UtcDateTime;
         }
 
         /// <summary>

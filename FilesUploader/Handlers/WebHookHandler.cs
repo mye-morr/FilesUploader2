@@ -68,7 +68,7 @@ namespace FilesUploader.Handlers
         public List<string[]> GetExpiredPlans() {
 
             // get all expired plans
-            return tablePlansDAO.SelectAllExpired();
+            return tablePlansDAO.SelectAllExpired(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT));
         }
 
         /// <summary>

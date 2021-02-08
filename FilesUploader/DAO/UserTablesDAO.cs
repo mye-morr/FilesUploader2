@@ -180,17 +180,17 @@ namespace FilesUploader.DAO
         /// Creates new table in database
         /// </summary>
         /// <param name="tablename">name of the table to be created</param>
-        /// <param name="schemaRows">rows ofschema information</param>
-        public void CreateTable(string tablename, List<UserTableSchemaRow> schemaRows)
+        /// <param name="schemaCols">rows ofschema information</param>
+        public void CreateTable(string tablename, List<UserTableSchemaCol> schemaCols)
         {
             // form initially query
             string query = "CREATE TABLE " + tablename + " (";
             
             // go over each schema row
-            foreach(UserTableSchemaRow schemaRow in schemaRows)
+            foreach(UserTableSchemaCol schemaCol in schemaCols)
             {
                 // form query
-                query += "" + schemaRow.Name + " " + schemaRow.DataType + " " + ("Id".Equals(schemaRow.Name) ? "IDENTITY(1,1)" : "") + " NOT NULL, ";
+                query += "" + schemaCol.Name + " " + schemaCol.DataType + " " + ("Id".Equals(schemaCol.Name) ? "IDENTITY(1,1)" : "") + " " + (!schemaCol.Optional ? "NOT NULL" : "") + ", ";
             }
 
             // close the query

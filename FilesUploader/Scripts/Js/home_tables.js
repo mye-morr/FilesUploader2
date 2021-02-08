@@ -141,12 +141,17 @@ $(document).ready(function () {
                 "<span class=\"text-danger column-error-field field-validation-error\" data-valmsg-for=\"["+ id +"].Name\">" + 
                 "</span>" + 
             "</div>" + 
-            "<div class=\"col-5\">" + 
+            "<div class=\"col-4\">" + 
                 "<input class=\"form-control\" data-val=\"true\" id=\""+ id +"__DataType\" name=\"["+ id +"].DataType\" placeholder=\"Data type\" type=\"text\" value=\"\">" + 
                 "<small class=\"form-text text-muted\">like varchar(100), decimal(5,2)</small>" + 
                 "<span class=\"text-danger column-error-field field-validation-error\" data-valmsg-for=\"[" + id + "].DataType\">" + 
                 "</span>" + 
             "</div>" + 
+            "<div class=\"col-1 pt-2\">" +
+                "<input class=\"form-control\" id=\"CreateTableForm_SchemaCols_" + id + "__Optional\" name=\"[" + id +"].Optional\" type=\"checkbox\" value=\"true\">" +
+                "<input name=\"["+ id +"].Optional\" type=\"hidden\" value=\"false\">" +
+                "<small class=\"text-micro text-muted\">Optional</small>" +
+            "</div>" +
             "<div class=\"col-1 text-right align-baseline\" title=\"Remove column\">" + 
                 "<a class=\"btn btn-sm mx-auto btn-remove-column\">" + 
                     "<i class=\"fa fa-remove\">" + "</i>" + 
@@ -188,7 +193,7 @@ $(document).ready(function () {
         for (var inx = 0; inx < inputsWithinRow.length; inx++) {
             // and set the ID as supplied 
             // (one more than existing, as Id start from 1 in our case)
-            resetInputId(inputsWithinRow[inx], (index + 1));
+            resetInputId(inputsWithinRow[inx], inx, (index + 1));
         }
 
         // Get columns within this column row
@@ -214,17 +219,46 @@ $(document).ready(function () {
     };
 
     // Resets the html ids of particular field
-    var resetInputId = function (field, inx) {
+    var resetInputId = function (field, inx, id) {
 
-        if ($(field).attr('id').endsWith("Name")) {
-            // Set values for existing attributes
-            $(field).attr('id', "" + inx + "__Name");
-            $(field).attr('name', "[" + inx + "].Name");
-        }
-        else {
-            // Set values for existing attributes
-            $(field).attr('id', "" + inx + "__DataType");
-            $(field).attr('name', "[" + inx + "].DataType");
+        // reset based on col index
+        switch (inx) {
+
+            case 0: {
+
+                // Set values for existing attributes
+                $(field).attr('id', "" + id + "__Name");
+                $(field).attr('name', "[" + id + "].Name");
+
+                break;
+            }
+
+            case 1: {
+
+                // Set values for existing attributes
+                $(field).attr('id', "" + id + "__DataType");
+                $(field).attr('name', "[" + id + "].DataType");
+                break;
+            }
+
+            case 2: {
+
+                // Set values for existing attributes
+                $(field).attr('id', "" + id + "__Optional");
+                $(field).attr('name', "[" + id + "].Optional");
+                break;
+
+                break;
+            }
+
+            case 3: {
+
+                // Set values for existing attributes
+                $(field).attr('name', "[" + id + "].Optional");
+                break;
+
+                break;
+            }
         }
     }
 
@@ -336,7 +370,7 @@ $(document).ready(function () {
             var inputsInCol = $($(allColumns.item(colInx)).find('input'));
 
             // go over each input
-            for (var inpInx = 0; inpInx < inputsInCol.length; inpInx++) {
+            for (var inpInx = 0; inpInx < inputsInCol.length - 1; inpInx++) {
 
                 // if the input value is not provided, show error
                 if ($(inputsInCol[inpInx]).val() == "") {
@@ -425,26 +459,42 @@ $(document).ready(function () {
     // of search box
     var moveUploadDiv = function () {
 
-        // Get reference to the div containing show [10] items drop down
-        var entriesChoiceList = $('#userTable_wrapper .row:eq(0) div:eq(0)');
+        // if this is not a create table page
+        if (document.getElementById('createTableDiv') == null) {
 
-        // and add / remove few css classes for better look
-        entriesChoiceList.removeClass('col-md-6');
-        entriesChoiceList.removeClass('col-sm-12');
-        entriesChoiceList.addClass('col-sm-6');
-        entriesChoiceList.addClass('col-md-4');
-        entriesChoiceList.addClass('col-7');
-        entriesChoiceList.addClass('d-flex');
-        entriesChoiceList.addClass('align-items-center');
+            // Get reference to the div containing show [10] items drop down
+            var entriesChoiceList = $('#userTable_wrapper .row:eq(0) div:eq(0)');
 
-        // get refernce to search bxo
-        var searchBox = $('#userTable_wrapper .row:eq(0) div:eq(2)');
-        searchBox.addClass('d-flex');
-        searchBox.addClass('align-items-center');        
+            if (entriesChoiceList.length > 0) {
 
-        // and finally add our upload button in this div
-        var htmlToPrepend = $('#fileDiv').html();
-        $('#userTable_wrapper .row:eq(0)').prepend(htmlToPrepend);
+                // and add / remove few css classes for better look
+                entriesChoiceList.removeClass('col-md-6');
+                entriesChoiceList.removeClass('col-sm-12');
+                entriesChoiceList.addClass('col-sm-6');
+                entriesChoiceList.addClass('col-md-4');
+                entriesChoiceList.addClass('col-7');
+                entriesChoiceList.addClass('d-flex');
+                entriesChoiceList.addClass('align-items-center');
+
+                // get refernce to search bxo
+                var searchBox = $('#userTable_wrapper .row:eq(0) div:eq(2)');
+                searchBox.addClass('d-flex');
+                searchBox.addClass('align-items-center');
+
+                // and finally add our upload button in this div
+                var htmlToPrepend = $('#fileDiv').html();
+                $('#userTable_wrapper .row:eq(0)').prepend(htmlToPrepend);
+            }
+            else {
+                var fileDiv = document.getElementById('fileDiv');
+                fileDiv.classList.remove('d-none');
+                fileDiv.classList.add('ml-md-5');
+                fileDiv.classList.add('pl-md-1');
+
+                //document.getElementById('userTable').classList.add('container-fluid');
+                
+            }
+        }
 
     }.apply();
 
