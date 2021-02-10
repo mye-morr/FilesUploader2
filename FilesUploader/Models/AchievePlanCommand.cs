@@ -40,16 +40,33 @@ namespace FilesUploader.Models
             var planInDb = tablePlansDAO.Select(userId, planName);
 
             // If we didnt get a plan for current user with this name
-            // or if we got it, but the count is not just one
-            if(planInDb == null || planInDb.Count != 1)
+            if(planInDb == null)
             {
                 // then throw
                 // "Error: Plan with specified name does not exist"
                 throw new Exception(UIConstants.SMS_ERRORS[4]);
             }
+
+            // pick first plan
+            string[] choosenPlan = planInDb[0];
+
+            // but if we got plans and the count is not just one
+            if (planInDb.Count != 1)
+            {
+                // then go over returned plans
+                foreach (var plan in planInDb)
+                {
+                    // and if the plan is in progress
+                    if (plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                    {
+                        // choose that
+                        choosenPlan = plan;
+                    }
+                }
+            }
+
             // If plan is not in progress stage
-            else 
-            if(planInDb[0][TablePlansDAO.TBL_COL_OUTCOME] != DbConstants.PLAN_OUTCOME_IN_PROGRESS)
+            if (choosenPlan[TablePlansDAO.TBL_COL_OUTCOME] != DbConstants.PLAN_OUTCOME_IN_PROGRESS)
             {
                 // then outcome can't be set
                 // "Error: Status can be updated for 'In Progress' plans only"
@@ -59,14 +76,14 @@ namespace FilesUploader.Models
             // placeholder for rows updated in database
             int rowsUpdated;
             // id of the plan being updated
-            var planId = Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_ID]);
+            var planId = Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_ID]);
 
             // If the difference between
             // number of times a task was planned 
             // and the number of times is achieved so far
             // is one, this means with this SMS, task would be Achieved
-            if (Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_PLANNED]) -
-                Int64.Parse(planInDb[0][TablePlansDAO.TBL_COL_TIMES_ACHIEVED]) == 1)
+            if (Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_PLANNED]) -
+                Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_ACHIEVED]) == 1)
             {
 
                 // Update the outcome if plan is in progress stage
