@@ -11,20 +11,26 @@ using System.Xml;
 using System.IO;
 using File = System.IO.File;
 using HtmlAgilityPack;
+using FilesUploader.Commands;
 using NodaTime;
+using static FilesUploader.Constants.LoggingConstants;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.Handlers
 {
     public class WebHookHandler
     {
         // reference to DAO
-        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
-        private TablePlansDAO tablePlansDAO;
-        private UserTablesDAO userTablesDAO;
-        private TableScheduleDAO tableScheduleDAO;
-        private TableUserTimezoneDAO tableUserTimezoneDAO;
-        private TableLoginInfoDAO tableLoginInfoDAO;
-        private TableUserCommunicationDAO tableUserCommunicationDAO;
+        private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
+        private readonly TablePlansDAO tablePlansDAO;
+        private readonly UserTablesDAO userTablesDAO;
+        private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
+
+        // reference to Logger
+        private readonly ILogger logger;
 
         // Constructor
         public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, 
@@ -38,6 +44,8 @@ namespace FilesUploader.Handlers
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
             this.tableUserCommunicationDAO = tableUserCommunicationDAO;
             this.tableLoginInfoDAO = tableLoginInfoDAO;
+
+            logger = new Logger<WebHookHandler>();
         }
 
         /// <summary>
@@ -68,7 +76,16 @@ namespace FilesUploader.Handlers
         public List<string[]> GetExpiredPlans() {
 
             // get all expired plans
-            return tablePlansDAO.SelectAllExpired(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT));
+            return tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), PlanOutcomes.IN_PROGRESS);
+        }
+
+        /// <summary>
+        /// Checks for plans whose appeal has been rejected
+        /// </summary>
+        public List<string[]> GetAppealRejectedPlans()
+        {
+            // get all rejected plans
+            return tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), PlanOutcomes.APPEAL_REJECTED);
         }
 
         /// <summary>
@@ -141,7 +158,7 @@ namespace FilesUploader.Handlers
             //------------------------------------------------------------------
 
             // Select users to whom we have sent communication today
-            var communicationSentForUsers = tableUserCommunicationDAO.Select(utcNow, DbConstants.COMMUNICATION_MODE_EMAIL, DbConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+            var communicationSentForUsers = tableUserCommunicationDAO.Select(utcNow, CommunicationConstants.COMMUNICATION_MODE_EMAIL, CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
 
             // placholder to store userIds for whom daily schedule has been sent
             List<long> userIdForWhomDailyScheduleSent = new List<long>();
@@ -151,7 +168,8 @@ namespace FilesUploader.Handlers
             {
                 communicationSentForUsers.ForEach(row => userIdForWhomDailyScheduleSent.Add(Int64.Parse(row[TableUserCommunicationDAO.TBL_COL_USER_ID])));
 
-                Log($"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
 
                 response.Add($"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
             }
@@ -170,7 +188,8 @@ namespace FilesUploader.Handlers
 
             if (usersSchedule != null)
             {
-                Log($"All users schedule from { DateTime.UtcNow.AddDays(-1) } to { DateTime.UtcNow.AddDays(1) } : { usersSchedule.Count }");
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"All users schedule from { DateTime.UtcNow.AddDays(-1) } to { DateTime.UtcNow.AddDays(1) } : { usersSchedule.Count }");
 
                 // Build the dictionary which will contain all userIds for whom daily schedule has not been sent today
                 usersSchedule.ForEach(element => AddToDictionary(userIdForWhomDailyScheduleSent, ref userScheduleDictionary,
@@ -198,7 +217,8 @@ namespace FilesUploader.Handlers
                         // add with null schedule as user doesn't have any schedule
                         userScheduleDictionary.Add(userId, null);
 
-                        Log($"Added [userId = { userId }] without any schedule to user schedule dictionary");
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary");
                     }
                 }
             }
@@ -206,7 +226,8 @@ namespace FilesUploader.Handlers
             // If we got any schedule summary to send
             if (userScheduleDictionary != null && userScheduleDictionary.Count > 0)
             {
-                Log($"We finally have to potentially send schedule mail to { userScheduleDictionary.Count } users");
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"We finally have to potentially send schedule mail to { userScheduleDictionary.Count } users");
 
                 // response text placeholder
                 string responseTxt = string.Empty;
@@ -231,7 +252,8 @@ namespace FilesUploader.Handlers
                         userTimeZoneName = DateTimeUtilities.GetServerTimezone().ToString();
                     }
 
-                    Log($"[userId = { userId }] is in timezone { userTimeZoneName }");
+                    // add log
+                    logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] is in timezone { userTimeZoneName }");
 
                     // If we have midnight in user's time zone
                     if (DateTimeUtilities.IsMidnight(utcNow, userTimeZoneName))
@@ -246,7 +268,8 @@ namespace FilesUploader.Handlers
                         // Get time in user timezone
                         var usersDay = DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName);
 
-                        Log($"[userId = { userId }] has midnight and time there is { usersDay }/{userTimeZoneName}");
+                        // add log
+                        logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has midnight and time there is { usersDay }/{userTimeZoneName}");
 
                         // Move three hours back from midnight (as midnight is till 2:55am)
                         var aDayPrevious = usersDay.PlusHours(-3);
@@ -254,7 +277,8 @@ namespace FilesUploader.Handlers
                         // set the date which is in user's timezone a day before
                         string dateInUserTimezone = aDayPrevious.Date.ToString(GeneralConstants.DT_FORMAT2, CultureInfo.InvariantCulture);
 
-                        Log($"[userId = { userId }] we get a schedule mail for { dateInUserTimezone }");
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] we get a schedule mail for { dateInUserTimezone }");
 
                         // placeholer for filtered scheduled based on date in user's timezone
                         List<string[]> filteredSchedules;
@@ -270,8 +294,8 @@ namespace FilesUploader.Handlers
                             // remain in the list
                             (filteredSchedules = FilterSchedules(utcNow, userSchedule, userTimeZoneName, aDayPrevious)) != null)
                         {
-
-                            Log($"[userId = { userId }] has { filteredSchedules.Count } schedule items for { dateInUserTimezone }.");
+                            // add log
+                            logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has { filteredSchedules.Count } schedule items for { dateInUserTimezone }.");
 
                             // Build category wise totals
                             int totalMinsLogged;
@@ -280,7 +304,8 @@ namespace FilesUploader.Handlers
                             // if we got them
                             if (categoryWiseTotals != null && categoryWiseTotals.Count > 0)
                             {
-                                Log($"[userId = { userId }] has schedule items for { dateInUserTimezone }.");
+                                // add log
+                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has schedule items for { dateInUserTimezone }.");
 
                                 //------------------------------------------------------------------
                                 // STEP-5 : Read email template and populate it with user data
@@ -288,9 +313,10 @@ namespace FilesUploader.Handlers
                                 //------------------------------------------------------------------
 
                                 // Write in HTML form the category wise totals
-                                scheduleSummaryInHtml = BuildScheduleSummary(scheduleTemplateFilePath, username, totalMinsLogged, categoryWiseTotals);
+                                scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, totalMinsLogged, categoryWiseTotals);
 
-                                Log($"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
+                                // add log
+                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
                                 responseTxt += $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.";
                             }
                         }
@@ -302,12 +328,14 @@ namespace FilesUploader.Handlers
                             //          populate it with user data and send the mail
                             //------------------------------------------------------------------
 
-                            Log($"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
+                            // add log
+                            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
 
                             // Write in HTML form the category wise totals
-                            scheduleSummaryInHtml = BuildScheduleSummary(noScheduleTemplateFilePath, username, 0, null);
+                            scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, 0, null);
 
-                            Log($"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
+                            // add log
+                            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
                             responseTxt += $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.";
                         }
 
@@ -317,11 +345,12 @@ namespace FilesUploader.Handlers
                             try
                             {
                                 // Email this summary to user
-                                GeneralUtilities.SendEmail(username, userEmail,
-                                                            String.Format(GeneralConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
-                                                            scheduleSummaryInHtml);
-
-                                Log($"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
+                                CommunicationUtilities.SendEmail(username, userEmail,
+                                                                 String.Format(CommunicationConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
+                                                                 scheduleSummaryInHtml);
+                                
+                                // add log
+                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
                                 responseTxt += $", [userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.";
 
                                 //------------------------------------------------------------------
@@ -331,21 +360,24 @@ namespace FilesUploader.Handlers
 
                                 // now that summary is sent, insert an entry for this user
                                 // we only store first 5000 chars of email to save space
-                                tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, DbConstants.COMMUNICATION_MODE_EMAIL, DbConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+                                tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, CommunicationConstants.COMMUNICATION_MODE_EMAIL, CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
 
-                                Log($"[userId = { userId }] Communication table updated.");
+                                // add log
+                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Communication table updated.");
                                 responseTxt += $", [userId = { userId }] Communication table updated.";
                             }
                             catch(Exception e)
                             {
-                                Log($"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
+                                // add log
+                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
                                 responseTxt += $", [userId = { userId }] Failed to send email to user. Error occured : { e.Message }";
                             }
                         }
                     }
                     else
                     {
-                        Log($"[userId = { userId }] it isn't midnight. It is { DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName) }");
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] it isn't midnight. It is { DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName) }");
                     }
 
                     // add to response
@@ -408,7 +440,8 @@ namespace FilesUploader.Handlers
             // if communication has already been sent
             if (userIdForWhomDailyScheduleSent.Contains(userId))
             {
-                Log($"Skipped adding [userId = { userId } | { element } to ] user schedule dictionary");
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Skipped adding [userId = { userId } | { element } to ] user schedule dictionary");
                 return; // just return
             }
 
@@ -426,7 +459,8 @@ namespace FilesUploader.Handlers
             // and add an item
             listRef.Add(element);
 
-            Log($"Added [userId = { userId } | { element } to ] user schedule dictionary");
+            // add log
+            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId } | { element } to ] user schedule dictionary");
         }
 
         /// <summary>
@@ -480,71 +514,5 @@ namespace FilesUploader.Handlers
             // return what we populated
             return categoryWiseMinTotals;
         }
-
-        /// <summary>
-        /// Builds summary of user schedules
-        /// </summary>
-        /// <param name="templateFilePath">path of the email template file</param>
-        /// <param name="username">user name of user</param>
-        /// <param name="totalMinsLogged">totals minutes logged for a day</param>
-        /// <param name="categoryWiseMinTotals">dictionary of totals as per category</param>
-        /// <returns></returns>
-        private string BuildScheduleSummary(string templateFilePath, string username, int totalMinsLogged, SortedDictionary<string, int> categoryWiseMinTotals)
-        {
-            // placeholder for summary
-            string schedulesSummary = null;
-
-            // Load Html Email Template file
-            var htmlTemplate = new HtmlDocument();
-            htmlTemplate.Load(templateFilePath);
-
-            // Populate value in username placeholder
-            var usernameNode = htmlTemplate.DocumentNode.SelectSingleNode("//strong[contains(@class, 'user-name')]");
-            usernameNode.InnerHtml = String.Format(usernameNode.InnerHtml, username);
-
-            // if user has logged some time
-            if (totalMinsLogged > 0 && categoryWiseMinTotals != null && categoryWiseMinTotals.Count > 0)
-            {
-                // Populate value in total minutes placeholder
-                var totalMinsLoggedNode = htmlTemplate.DocumentNode.SelectSingleNode("//p[contains(@class, 'total-minutes-logged')]");
-                totalMinsLoggedNode.InnerHtml = String.Format(totalMinsLoggedNode.InnerHtml, totalMinsLogged);
-
-                // Get the category wise row template
-                var categoryWiseSummaryNode = htmlTemplate.DocumentNode.SelectSingleNode("//tr[contains(@class, 'category-wise-details-row')]");
-
-                // remove this template as will be append content populated rows
-                var categoryWiseSummaryRowParent = categoryWiseSummaryNode.ParentNode;
-                categoryWiseSummaryRowParent.RemoveChild(categoryWiseSummaryNode);
-
-                // Go over the categories stored
-                foreach (var _category in categoryWiseMinTotals)
-                {
-                    var category = _category.Key;
-                    var totalMins = _category.Value;
-                    var percentage = Math.Round((float)((float)totalMins / (float)totalMinsLogged) * 100, 0);
-
-                    // Place in HTML
-                    // Populate row with data
-                    var categoryWiseSummaryIthNode = categoryWiseSummaryNode.CloneNode(true);
-                    categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml, category, totalMins, percentage);
-
-                    // and append to the parent
-                    categoryWiseSummaryRowParent.AppendChild(categoryWiseSummaryIthNode);
-                }
-            }
-
-            // Get the copyright year
-            var copyrightYearNode = htmlTemplate.DocumentNode.SelectSingleNode("//span[contains(@class, 'copyright-year')]");
-            var copyRightYear = $"{ DateTime.UtcNow.Year }-{ Int32.Parse(DateTime.UtcNow.Date.ToString("yy")) + 1 }";
-            copyrightYearNode.InnerHtml = String.Format(copyrightYearNode.InnerHtml, copyRightYear);
-
-            // Finally set the html as summary
-            schedulesSummary = htmlTemplate.DocumentNode.OuterHtml;
-
-            // return the summary we created
-            return schedulesSummary;
-        }
-
-        private void Log(string msg) => Logger.GetInstance().Debug(msg); 
     }
 }

@@ -108,7 +108,7 @@ namespace FilesUploader.Controllers
 
                     // if not all the phone numbers are not stored, then we need to populate 
                     // more phone numbers in the model
-                    var phoneNumbers = GeneralUtilities.GetPhoneNumbers();
+                    var phoneNumbers = CommunicationUtilities.GetPhoneNumbers();
                     if (phoneNumberToCustomTableRows.Count != phoneNumbers.Count)
                     {
                         // go over all phone numbers
@@ -139,7 +139,7 @@ namespace FilesUploader.Controllers
                 else
                 {
                     // otherwise over defined numbers and add to model
-                    foreach(var phoneNum in GeneralUtilities.GetPhoneNumbers())
+                    foreach(var phoneNum in CommunicationUtilities.GetPhoneNumbers())
                     {
                         phoneNumbersToCustomTableModel.Add(new PhoneNumberCustomTableModel() { PhoneNumber = phoneNum });
                     }

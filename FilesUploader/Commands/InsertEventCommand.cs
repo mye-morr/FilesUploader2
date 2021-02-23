@@ -5,12 +5,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 
-namespace FilesUploader.Models
+namespace FilesUploader.Commands
 {
     /// <summary>
     /// Command for inserting values in TblEvents
     /// </summary>
-    public class InsertEventCommand : SmsCommand
+    public class InsertEventCommand : ISmsCommand
     {
         // Regular expression for this command
         public const string REGEX = @"(done)\s[\w\d]+\s[\w\d\s]+";
@@ -22,7 +22,7 @@ namespace FilesUploader.Models
         /// Construtor
         /// </summary>
         /// <param name="valuesToInsert">values to be inserted</param>
-        public InsertEventCommand(string[] valuesToInsert) : base(TYPE_INSERT_EVENT)
+        public InsertEventCommand(string[] valuesToInsert) : base(SmsCommands.InsertEvent)
         {
             this.tablename = TableEventsDAO.TBL_NAME;
             this.values = new List<string>(valuesToInsert);
@@ -87,6 +87,11 @@ namespace FilesUploader.Models
 
             // return what we found
             return returnValue;
+        }
+
+        public override string Execute(List<DAO.DAO> dao)
+        {
+            throw new NotImplementedException();
         }
     }
 }

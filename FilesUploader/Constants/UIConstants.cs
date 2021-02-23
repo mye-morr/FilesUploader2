@@ -15,7 +15,9 @@ namespace FilesUploader.Constants
                                                                 "Error: Failed to insert row",
                                                                 "Error: Plan with specified name does not exist",
                                                                 "Error: Status can be updated for 'In Progress' plans only",
-                                                                "Error: Unknown error has occured, please try again."
+                                                                "Error: Unknown error has occured, please try again.",
+                                                                "Error: Overseer {0} does not exists",
+                                                                "Error: Only flagged plan can be appealed"
                                                                };
 
         public static readonly string ADD_NEW_TOPIC = "Add New Topic";

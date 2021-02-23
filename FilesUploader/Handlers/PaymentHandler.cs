@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Web;
+using static FilesUploader.Constants.LoggingConstants;
 
 namespace FilesUploader.Handlers
 {
@@ -18,10 +19,13 @@ namespace FilesUploader.Handlers
     public class PaymentHandler
     {
         // Reference to DAOs
-        private TableUserBankAccountsDAO tableUserBankAccountsDAO;
-        private TableChargesDAO tableChargesDAO;
-        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
-        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        private readonly TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private readonly TableChargesDAO tableChargesDAO;
+        private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+        private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+
+        // reference to logger
+        private readonly ILogger logger;
 
         // Constructor
         public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO, 
@@ -32,6 +36,8 @@ namespace FilesUploader.Handlers
             this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
             this.tableChargesDAO = tableChargesDAO;
             this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
+
+            logger = new Logger<PaymentHandler>();
         }
 
 
@@ -55,6 +61,9 @@ namespace FilesUploader.Handlers
             // If there are no bank accounts with us
             if(userBankAccounts == null || userBankAccounts.Count == 0)
             {
+                // add error
+                logger.Error(nameof(LogCategories.Payment), $"Failed to charge userId { userId } a sum of { chargeItemPrice } cents due to no bank account registered");
+
                 throw new Exception($"Failed to charge userId { userId } a sum of { chargeItemPrice } cents due to no bank account registered");
             }
 
@@ -114,12 +123,9 @@ namespace FilesUploader.Handlers
                     {
                         // This means we failed. So move on to the next bank account
                         // and charge that one
-                        
-                        // Log to database
-                        Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE, 
-                                                    se.StripeError.Message, 
-                                                    se.StackTrace,
-                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeItemPrice={ chargeItemPrice }, chargeItemDesc={ chargeItemDesc }");
+                        logger.Error(nameof(LogCategories.Payment), se.StripeError.Message,
+                                     clob: se.StackTrace,
+                                     extraInfo: $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeItemPrice={ chargeItemPrice }, chargeItemDesc={ chargeItemDesc }");
                     }
                 }
             }

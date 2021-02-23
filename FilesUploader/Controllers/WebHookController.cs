@@ -12,6 +12,8 @@ using System.Net;
 using System.Web.Helpers;
 using Newtonsoft.Json;
 using System.Globalization;
+using static FilesUploader.Constants.LoggingConstants;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.Controllers
 {
@@ -24,28 +26,31 @@ namespace FilesUploader.Controllers
     {
         #region Handlers
         // reference to handler
-        private WebHookHandler webHookHandler;
-        private PaymentHandler paymentHandler;
+        private readonly WebHookHandler webHookHandler;
+        private readonly PaymentHandler paymentHandler;
         #endregion
 
         #region DAOs
         // reference to DAO
-        private TableUserBankAccountsDAO tableUserBankAccountsDAO;
-        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
-        private TablePlansDAO tablePlansDAO;
-        private TableChargesDAO tableChargesDAO;
-        private TableScheduleDAO tableScheduleDAO;
-        private UserTablesDAO userTablesDAO;
-        private TableUserTimezoneDAO tableUserTimezoneDAO;
-        private TableUserCommunicationDAO tableUserCommunicationDAO;
-        private TableLoginInfoDAO tableLoginInfoDAO;
-        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        private readonly TableUserBankAccountsDAO tableUserBankAccountsDAO;
+        private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
+        private readonly TablePlansDAO tablePlansDAO;
+        private readonly TableChargesDAO tableChargesDAO;
+        private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly UserTablesDAO userTablesDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
         #endregion
 
         #region Stripe
         // Stripe client needed for Stripe related operations
-        private StripeClient stripeClient;
+        private readonly StripeClient stripeClient;
         #endregion
+
+        // reference to Logger
+        private readonly ILogger logger;
 
         #region CTOR
         // Constructor
@@ -70,6 +75,9 @@ namespace FilesUploader.Controllers
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO, 
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO);
+
+            // instantitate logger
+            logger = new Logger<WebHookController>();
         }
         #endregion
 
@@ -133,75 +141,11 @@ namespace FilesUploader.Controllers
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
-                // proceed based on the user's bank account verification status
-                switch(BankUtilities.HasVerifiedBankAccount(userId, tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO))
-                {
-                    // Has account verified
-                    case true: 
-                        {
-                            #region Charge from bank account
-                            try
-                            {
-                                // then debit from bank account the amount committed
-                                Charge charge = paymentHandler.DebitBankAccount(stripeClient,
-                                                                                userId,
-                                                                                amountInCents,
-                                                                                reason);
-
-                                // and insert an entry in database for this charge
-                                paymentHandler.InsertEntryForCharge(userId,
-                                                                    PaymentConstants.ChargeFor.ChillPill,
-                                                                    -1,
-                                                                    charge);
-                            }
-                            catch (Exception ex)
-                            {
-                                // Store in database 
-                                Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE,
-                                                            ex.Message,
-                                                            ex.StackTrace,
-                                                            $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeReason={ reason }, amountCommitted={ amountInCents }");
-
-                                // return 0 indicating no one was charged
-                                return Json(new { response = 0 });
-                            }
-
-                            break;
-                            #endregion
-                        }
-
-                    // Has no account / no account verified
-                    case false: 
-                        {
-                            #region Open and charge from donation account 
-                            // if user doesn't have donation account
-                            if (!BankUtilities.HasDonationAccount(userId, tableUserBankAccountsDAO))
-                                // then open one
-                                BankUtilities.OpenDonationAccount(userId, tableUserBankAccountsDAO);
-
-
-                            // insert an entry in database for this charge
-                            paymentHandler.InsertEntryForCharge(userId,
-                                                                PaymentConstants.ChargeFor.ChillPill,
-                                                                -1,
-                                                                new Charge() {
-                                                                    Id = BankUtilities.GetRandomChargeId(),
-                                                                    Source = new BankAccount() { Id = BankUtilities.GetDonationBankAccountToken(userId) },
-                                                                    Description = "Non Committment of Chill Pill",
-                                                                    Amount = amountInCents,
-                                                                    Status = Enum.GetName(typeof(PaymentConstants.ChargeStatus), PaymentConstants.ChargeStatus.Pending).ToLower(),
-                                                                    Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
-                                                                },
-                                                                sessionJson);
-
-                            break;
-                            #endregion
-                        }
-                }
+                return Charge(userId, amountInCents, reason, sessionJson, PaymentConstants.ChargeFor.ChillPill);
             }
 
-            // all good so return amount indicating user was charged
-            return Json(new { response = amountInCents });
+            // return 0 indicating no one was charged
+            return Json(new { response = 0 });
         }
         #endregion
 
@@ -209,6 +153,7 @@ namespace FilesUploader.Controllers
         /// <summary>
         /// Invoked by Plesk periodically as per configuration
         /// in admin panel
+        /// It checks what plans are expired and flags them
         /// </summary>
         /// <returns></returns>
         public ActionResult CheckForExpiredPlans(string authKey)
@@ -250,32 +195,33 @@ namespace FilesUploader.Controllers
                             // If user had committed some amount for this plan
                             if (amountCommitted > 0)
                             {
-                                // then debit from bank account the amount committed
-                                Charge charge = paymentHandler.DebitBankAccount(stripeClient,
-                                                                                userId,
-                                                                                amountCommitted,
-                                                                                $"Non commitment of { planName } (Id={ planId })");
+                                // and update status of the plan as flagged
+                                webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
+                                                                    PlanOutcomes.FLAGGED);
 
-                                // and insert an entry in database for this charge
-                                paymentHandler.InsertEntryForCharge(userId,
-                                                                    PaymentConstants.ChargeFor.Plan,
-                                                                    planId,
-                                                                    charge);
+                                // add log
+                                logger.Debug(nameof(LogCategories.Plan), $"Updated outcome to '{PlanOutcomes.FLAGGED}' for userId={userId} for planId={planId}/planName={planName}");
                             }
+                            else
+                            {
+                                // and update status of the plan
+                                webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
+                                                                    PlanOutcomes.NOT_ACHIEVED);
 
-                            // and update status of the plan
-                            webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
-                                                                DbConstants.PLAN_OUTCOME_NOT_ACHIEVED);
+                                // add log
+                                logger.Debug(nameof(LogCategories.Plan), $"Updated outcome to '{PlanOutcomes.NOT_ACHIEVED}' for userId={userId} for planId={planId}/planName={planName}");
+                            }
                         }
                         catch (Exception ex)
                         {
-                            // Store in database 
-
-                            Logger.GetInstance().Error(Logger.CATEGORY_PAYMENT_FAILURE,
-                                                        ex.Message,
-                                                        ex.StackTrace,
-                                                        $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
-
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Plan),
+                                         ex.Message,
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
+                            #endregion
                         }
                     }
                 }
@@ -287,7 +233,74 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public ActionResult UploadSession(long userId, List<string> sessionsJson, string authKey)
+        #region public ActionResult CheckForAppealRejectedPlans(string authKey)
+        /// <summary>
+        /// Invoked by Plesk periodically as per configuration
+        /// in admin panel
+        /// It checks plans which are rejected by appeal and charges user the amount
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult CheckForAppealRejectedPlans(string authKey)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                // Get all rejected plans as per UTC time
+                List<string[]> appealRejectedPlans = webHookHandler.GetAppealRejectedPlans();
+
+                // Go over each one
+                if (appealRejectedPlans != null && appealRejectedPlans.Count > 0)
+                {
+                    foreach (string[] expiredPlan in appealRejectedPlans)
+                    {
+                        // Pick fields from this row
+                        var userId = Utils.ToLong(expiredPlan[TablePlansDAO.TBL_COL_USER_ID]);
+                        
+                        var planId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]);
+                        var planName = expiredPlan[TablePlansDAO.TBL_COL_NAME];
+                        Int64.TryParse(expiredPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
+
+                        try
+                        {
+                            // If user had committed some amount for this plan
+                            if (amountCommitted > 0)
+                            {
+                                // charge user
+                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId })", string.Empty, PaymentConstants.ChargeFor.Plan);
+
+                                // add log
+                                logger.Debug(nameof(LogCategories.Plan), $"Charged userId={userId} for planId={planId}/planName={planName} and amount={amountCommitted}");
+                            }
+
+                            // and update status of the plan
+                            webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]),
+                                                                PlanOutcomes.NOT_ACHIEVED);
+
+                            // add log
+                            logger.Debug(nameof(LogCategories.Plan), $"Updated outcome to '{PlanOutcomes.NOT_ACHIEVED}' for userId={userId} for planId={planId}/planName={planName}");
+                        }
+                        catch (Exception ex)
+                        {
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Plan),
+                                         ex.Message,
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
+                            #endregion
+                        }
+                    }
+                }
+
+                return Ok();
+            }
+
+            return Unauthorized();
+        }
+        #endregion
+
+        #region public ActionResult UploadSessions(long userId, List<string> sessionsJson, string authKey)
         /// <summary>
         /// Invoked on request to WebHook/UploadSession
         /// and is used for uploading session from android application 
@@ -305,9 +318,18 @@ namespace FilesUploader.Controllers
                     // process via handler
                     return Json(new { response = webHookHandler.UploadSessions(userId, sessionsJson) });
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
-                    return Error(e.Message);
+                    #region Log error
+                    System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                    logger.Error(nameof(LoggingConstants.LogCategories.UploadSession),
+                                 ex.Message,
+                                 clob: ex.StackTrace,
+                                 extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                            $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, sessionsJson={ sessionsJson }");
+                    #endregion
+
+                    return Error(ex.Message);
                 }
             }
 
@@ -335,15 +357,14 @@ namespace FilesUploader.Controllers
                     // by providing a template file path
                     var response = webHookHandler.SendDailyScheduleMail(scheduleTemplateFilePath: Path
                                                                                      .Combine(Server
-                                                                                     .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
-                                                                                               FileConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL),
+                                                                                     .MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER),
+                                                                                               CommunicationConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL),
                                                                         noScheduleTemplateFilePath: Path
                                                                                        .Combine(Server
-                                                                                       .MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER),
-                                                                                                FileConstants.TemplateFiles.DAILY_NO_SCHEDULE_SUMMARY_EMAIL));
+                                                                                       .MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER),
+                                                                                                CommunicationConstants.TemplateFiles.DAILY_NO_SCHEDULE_SUMMARY_EMAIL));
 
                     // all good
-                    //return Ok();
                     return View(response);
                 }
                 catch (Exception e)
@@ -353,6 +374,97 @@ namespace FilesUploader.Controllers
             }
 
             return Unauthorized();
+        }
+        #endregion
+
+        //
+        // Private Helper Methods
+        //
+
+        #region private ActionResult Charge(long userId, long amountInCents, string reason, string extraTxt, PaymentConstants.ChargeFor chargeFor)
+        /// <summary>
+        /// Charges a given user a specified amount for stated reason
+        /// </summary>
+        /// <param name="userId">Id of user to be charged</param>
+        /// <param name="amountInCents">Amount in cents to be charged</param>
+        /// <param name="reason">reason for charge</param>
+        /// <param name="extraTxt">extra tet like JSON for the object to be stored in charge</param>
+        /// <param name="chargeFor">Reason for charge to be stored in charge row</param>
+        /// <returns>amount charged from user</returns>
+        private ActionResult Charge(long userId, long amountInCents, string reason, string extraTxt, PaymentConstants.ChargeFor chargeFor)
+        {
+            // proceed based on the user's bank account verification status
+            switch (BankUtilities.HasVerifiedBankAccount(userId, tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO))
+            {
+                // Has account verified
+                case true:
+                    {
+                        #region Charge from bank account
+                        try
+                        {
+                            // then debit from bank account the amount committed
+                            Charge charge = paymentHandler.DebitBankAccount(stripeClient,
+                                                                            userId,
+                                                                            amountInCents,
+                                                                            reason);
+
+                            // and insert an entry in database for this charge
+                            paymentHandler.InsertEntryForCharge(userId,
+                                                                chargeFor,
+                                                                -1,
+                                                                charge);
+                        }
+                        catch (Exception ex)
+                        {
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Charge),
+                                         ex.Message,
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeReason={ reason }, amountCommitted={ amountInCents }");
+                            #endregion
+
+                            // return 0 indicating no one was charged
+                            return Json(new { response = 0 });
+                        }
+
+                        break;
+                        #endregion
+                    }
+
+                // Has no account / no account verified
+                case false:
+                    {
+                        #region Open and charge from donation account 
+                        // if user doesn't have donation account
+                        if (!BankUtilities.HasDonationAccount(userId, tableUserBankAccountsDAO))
+                            // then open one
+                            BankUtilities.OpenDonationAccount(userId, tableUserBankAccountsDAO);
+
+
+                        // insert an entry in database for this charge
+                        paymentHandler.InsertEntryForCharge(userId,
+                                                            PaymentConstants.ChargeFor.ChillPill,
+                                                            -1,
+                                                            new Charge()
+                                                            {
+                                                                Id = BankUtilities.GetRandomChargeId(),
+                                                                Source = new BankAccount() { Id = BankUtilities.GetDonationBankAccountToken(userId) },
+                                                                Description = reason,
+                                                                Amount = amountInCents,
+                                                                Status = Enum.GetName(typeof(PaymentConstants.ChargeStatus), PaymentConstants.ChargeStatus.Pending).ToLower(),
+                                                                Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
+                                                            },
+                                                            extraTxt);
+
+                        break;
+                        #endregion
+                    }
+            }
+
+            // all good so return amount indicating user was charged
+            return Json(new { response = amountInCents });
         }
         #endregion
 

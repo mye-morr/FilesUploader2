@@ -69,8 +69,11 @@
                 foreach (var row in Model)
                 {
                     <tr>
-                        <td>@row[TableErrorsDAO.TBL_COL_TIMESTAMP]</td>
-                        <td>@row[TableErrorsDAO.TBL_COL_ERROR_TEXT]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_LEVEL]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_TIMESTAMP]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_CATERGORY]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_TEXT]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_EXTRA_INFO]</td>
                     </tr>
                 }
             }

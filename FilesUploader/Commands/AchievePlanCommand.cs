@@ -1,14 +1,18 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Web;
+using FilesUploader.Commands;
+using static FilesUploader.Constants.LoggingConstants;
+using static FilesUploader.Constants.PlanConstants;
 
-namespace FilesUploader.Models
+namespace FilesUploader.Commands
 {
-    public class AchievePlanCommand : SmsCommand
+    public class AchievePlanCommand : ISmsCommand
     {
         // placeholder for plan to update as achieved
         public string planName;
@@ -16,14 +20,18 @@ namespace FilesUploader.Models
         // Regular expression for this command
         public const string REGEX = @"(completed)\s[\w\d]+";
 
+        // refernce to logger
+        private readonly ILogger logger;
+
         /// <summary>
         /// Construtor
         /// </summary>
         /// <param name="planName">name of plan to update as achieved</param>
-        public AchievePlanCommand(string planName) : base(TYPE_ACHIEVE_PLAN)
+        public AchievePlanCommand(string planName) : base(SmsCommands.AchievePlan)
         {
             this.tablename = TablePlansDAO.TBL_NAME;
             this.planName = planName;
+            logger = new Logger<AchievePlanCommand>();
         }
 
         /// <summary>
@@ -33,6 +41,9 @@ namespace FilesUploader.Models
         /// <returns></returns>
         public override string Execute(DAO.DAO dao)
         {
+            // placeholder for response
+            string response = null;
+
             // get DAO object
             TablePlansDAO tablePlansDAO = dao as TablePlansDAO;
 
@@ -43,8 +54,7 @@ namespace FilesUploader.Models
             if(planInDb == null)
             {
                 // then throw
-                // "Error: Plan with specified name does not exist"
-                throw new Exception(UIConstants.SMS_ERRORS[4]);
+                throw new Exception(Strings.NonExistentPlan);
             }
 
             // pick first plan
@@ -57,7 +67,7 @@ namespace FilesUploader.Models
                 foreach (var plan in planInDb)
                 {
                     // and if the plan is in progress
-                    if (plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                    if (plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(PlanOutcomes.IN_PROGRESS))
                     {
                         // choose that
                         choosenPlan = plan;
@@ -66,11 +76,10 @@ namespace FilesUploader.Models
             }
 
             // If plan is not in progress stage
-            if (choosenPlan[TablePlansDAO.TBL_COL_OUTCOME] != DbConstants.PLAN_OUTCOME_IN_PROGRESS)
+            if (choosenPlan[TablePlansDAO.TBL_COL_OUTCOME] != PlanOutcomes.IN_PROGRESS)
             {
                 // then outcome can't be set
-                // "Error: Status can be updated for 'In Progress' plans only"
-                throw new Exception(UIConstants.SMS_ERRORS[5]);
+                throw new Exception(Strings.PlanStatusNotInProgress);
             }
 
             // placeholder for rows updated in database
@@ -78,19 +87,28 @@ namespace FilesUploader.Models
             // id of the plan being updated
             var planId = Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_ID]);
 
+            // get plan details
+            var timesPlanned = Utils.ToInt(choosenPlan[TablePlansDAO.TBL_COL_TIMES_PLANNED]);
+            var timesAchieved = Utils.ToInt(choosenPlan[TablePlansDAO.TBL_COL_TIMES_ACHIEVED]);
+
             // If the difference between
             // number of times a task was planned 
             // and the number of times is achieved so far
             // is one, this means with this SMS, task would be Achieved
-            if (Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_PLANNED]) -
-                Int64.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_ACHIEVED]) == 1)
+            if (timesPlanned - timesAchieved == 1)
             {
 
                 // Update the outcome if plan is in progress stage
                 rowsUpdated = tablePlansDAO.UpdateOutcome(id: planId,
                                                           updateTimesAchieved: true,
-                                                          outcome: DbConstants.PLAN_OUTCOME_ACHIEVED,
-                                                          existingExpectedOutcome: DbConstants.PLAN_OUTCOME_IN_PROGRESS);
+                                                          outcome: PlanOutcomes.ACHIEVED,
+                                                          existingExpectedOutcome: PlanOutcomes.IN_PROGRESS);
+                
+                // respond to user
+                response = String.Format(Strings.AchievePlanCongratulations);
+
+                // insert log
+                logger.Debug(nameof(LogCategories.Plan), $"Updating outcome to '{ PlanOutcomes.ACHIEVED }' for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");
             }
             // otherwise user is informing us
             // that he/she has achieved a plan one (more) time
@@ -98,18 +116,28 @@ namespace FilesUploader.Models
             else
             {
                 rowsUpdated = tablePlansDAO.IncrementTimesAchieved(id: planId);
+
+                // respond to user
+                response = String.Format(Strings.AchievePlanRemainingCongratulations, timesAchieved - 1);
+
+                // insert log
+                logger.Debug(nameof(LogCategories.Plan), $"Incrementing Times Achieved for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");
             }
 
             // If update didn't happen
             if (rowsUpdated != 1)
             {
-                // "Error: Unknown error has occured, please try again."
-                throw new Exception(UIConstants.SMS_ERRORS[6]);
+                throw new Exception(Strings.UnknownError);
             }
 
             // return the status
             // No response to be sent on success
-            return null;
+            return response;
+        }
+
+        public override string Execute(List<DAO.DAO> dao)
+        {
+            throw new NotImplementedException();
         }
     }
 }

@@ -26,6 +26,9 @@ namespace FilesUploader.TestCases.Constants
         public const string TBL_TRANSACTIONS_MANAGEMENT     = "TblTransactionsManagement";
         public const string TBL_SCHEDULE                    = "TblSchedule";
         public const string TBL_EVENTS                      = "TblEvents";
+        public const string TBL_OVERSEER_INFO               = "TblOverseerInfo";
+        public const string TBL_OVERSEER_ACCESS_CODES       = "TblOverseerAccessCodes";
+        public const string TBL_PLANS_APPEALS               = "TblPlansAppeals";
 
         // Test account
         public const string TEST_ACCOUNT_NAME           = "testaccount";
@@ -54,6 +57,12 @@ namespace FilesUploader.TestCases.Constants
         public const string TEST_PLAN_2                 = "Do laundry";
         public const    int TEST_PLAN_2_TIMES           = 1;
         public const  float TEST_PLAN_2_AMT             = 1.5f;
+        public const string TEST_PLAN_3                 = "Watch Money Heist series";
+        public const    int TEST_PLAN_3_TIMES           = 1;
+        public const  float TEST_PLAN_3_AMT             = 1.75f;
+        public const string TEST_PLAN_4                 = "Watch SuperBowl";
+        public const    int TEST_PLAN_4_TIMES           = 1;
+        public const  float TEST_PLAN_4_AMT             = 1.45f;
 
         // Test meeting
         // R means used in Reschedule

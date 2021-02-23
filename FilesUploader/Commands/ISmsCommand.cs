@@ -5,25 +5,28 @@ using System.Web;
 using FilesUploader.DAO;
 using FilesUploader.Utilities;
 
-namespace FilesUploader.Models
-{
+namespace FilesUploader.Commands 
+{ 
+
+    #region public enum SmsCommands
+    public enum SmsCommands
+    {
+        InsertRow,
+        SchemaQuery,
+        AchievePlan,
+        RemainingPlan,
+        InsertEvent,
+        AppealCharge
+    }
+    #endregion
+
     /// <summary>
     /// Skeleton of the command
     /// </summary>
-    public abstract class SmsCommand
+    public abstract class ISmsCommand
     {
-        // Possible commands
-        public const string TYPE_INSERT_ROW = "Insert";
-        public const string TYPE_SCHEMA_QUERY = "SchemaQuery";
-        public const string TYPE_ACHIEVE_PLAN = "AchievePlan";
-        public const string TYPE_REMAINING_PLAN = "RemainingPlan";
-        public const string TYPE_INSERT_EVENT = "InsertEvent";
-
-        // Command Regex
-        public const string REGEX_TABLE_NAME = @"[#]([a-z]|[A-Z])+";
-
         // Holds concrete type of this command
-        public string TYPE;
+        public SmsCommands Type { get; set; }
 
         // username which triggered this command
         protected string username;
@@ -35,10 +38,13 @@ namespace FilesUploader.Models
         protected string tablename;
 
         // Constructor
-        protected SmsCommand(string type) { TYPE = type; }
+        protected ISmsCommand(SmsCommands type) { Type = type; }
 
         // Fires this command for execution
         public abstract string Execute(DAO.DAO dao);
+
+        // Fires this command for execution
+        public abstract string Execute(List<DAO.DAO> dao);
 
         // Sets user which triggered this command
         public void SetUser(string username) { this.username = username; }

@@ -7,6 +7,8 @@ using System.IO;
 using Xunit;
 using FilesUploader.TestCases.Utilities;
 using FilesUploader.TestCases.Constants;
+using Twilio;
+using FilesUploader.Constants;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -35,6 +37,9 @@ namespace FilesUploader.TestCases.Controllers
         public void b_InitializeLogFile()
         {
             Utils.Logln($"Test cases run started at { DateTime.Now }");
+
+            // Instantiate Twilio Client - used for sending messages
+            TwilioClient.Init(CommunicationConstants.TWILIO_ACC_SID, CommunicationConstants.TWILIO_AUTH_TOKEN);
         }
 
         /// <summary>

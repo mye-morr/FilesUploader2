@@ -171,17 +171,17 @@
                                     }
                                 </div>
                                 <div class="flex-column">
-                                    <div class="bread-crumb-border-dashed min-width-3r mt-1 text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
+                                    <div class="bread-crumb-border-dashed min-width-3r mt-1 text-center fs-pt8r @(plan.Outcome.Equals(PlanConstants.PlanOutcomes.ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(PlanConstants.PlanOutcomes.IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
                                         @(plan.NumTimesAchieved) / @(plan.NumTimesPlanned)
                                     </div>
                                 </div>
                                 <div class="flex-column text-right min-width-6r">
                                     <small>@plan.Outcome</small>
-                                    @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
+                                    @if (plan.Outcome.Equals(PlanConstants.PlanOutcomes.ACHIEVED) || plan.Outcome.Equals(PlanConstants.PlanOutcomes.APPEAL_CONSIDERED))
                                     {
                                         <img src="~/Content/Icons/plan_achieved.svg" style="height: 1rem; width: 1rem;" />
                                     }
-                                    else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                                    else if (plan.Outcome.Equals(PlanConstants.PlanOutcomes.IN_PROGRESS))
                                     {
                                         <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1rem; width: 1rem;" />
                                     }
@@ -201,7 +201,7 @@
                                 <div class="@(plan.IsCharged ? "charge-status" : "")"
                                      title="@(plan.IsCharged ? plan.ChargeDescription : "")"
                                      data-charge-status="@plan.ChargeStatus">
-                                    <span class="ls-01 @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "text-muted" : "")">
+                                    <span class="ls-01 @(plan.Outcome.Equals(PlanConstants.PlanOutcomes.ACHIEVED) ? "text-muted" : "")">
                                         $@(String.Format("{0:00.00}", plan.Amount))
                                     </span>
                                 </div>
@@ -215,11 +215,11 @@
                             <table class="border-0 p-0 mx-auto w-100">
                                 <tr>
                                     <td class="border-0 p-0 text-left" style="width: 20px;">
-                                        @if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED))
+                                        @if (plan.Outcome.Equals(PlanConstants.PlanOutcomes.ACHIEVED) || plan.Outcome.Equals(PlanConstants.PlanOutcomes.APPEAL_CONSIDERED))
                                         {
                                             <img src="~/Content/Icons/plan_achieved.svg" style="height: 1.5rem; width: 1.5rem;" />
                                         }
-                                        else if (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                                        else if (plan.Outcome.Equals(PlanConstants.PlanOutcomes.IN_PROGRESS))
                                         {
                                             <img src="~/Content/Icons/plan_in_progress.svg" style="height: 1.5rem; width: 1.5rem;" />
                                         }
@@ -230,7 +230,7 @@
                                     </td>
                                     <td class="border-0 p-0 pl-3 text-left">
                                         @plan.Outcome
-                                        <div class="bread-crumb-border-dashed mw-3r text-center fs-pt8r @(plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
+                                        <div class="bread-crumb-border-dashed mw-3r text-center fs-pt8r @(plan.Outcome.Equals(PlanConstants.PlanOutcomes.ACHIEVED) ? "bc-lightgreen" : (plan.Outcome.Equals(PlanConstants.PlanOutcomes.IN_PROGRESS) ? "bc-lightyellow" : "bc-lightred") )">
                                             @(plan.NumTimesAchieved) / @(plan.NumTimesPlanned)
                                         </div>
                                     </td>

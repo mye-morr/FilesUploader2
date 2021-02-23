@@ -6,6 +6,7 @@ using FilesUploader.Constants;
 using FilesUploader.DAO;
 using FilesUploader.Models;
 using FilesUploader.Utilities;
+using FilesUploader.Commands;
 
 namespace FilesUploader.Handlers
 {
@@ -15,24 +16,30 @@ namespace FilesUploader.Handlers
     public class ReceiveSmsHandler
     {
         // reference to DAO
-        private TableLoginInfoDAO tableLoginInfoDAO;
-        private TableUserDevicesDAO tableUserDevicesDAO;
-        private UserTablesDAO userTablesDAO;
-        private TablePlansDAO tablePlansDAO;
-        private TableTransactionsManagementDAO tableTransactionsManagementDAO;
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableUserDevicesDAO tableUserDevicesDAO;
+        private readonly UserTablesDAO userTablesDAO;
+        private readonly TablePlansDAO tablePlansDAO;
+        private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
+        private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
+        private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
-        /// <param name="tableUserInfoDAO"></param>
         public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, 
-                                 TablePlansDAO tablePlansDAO, TableTransactionsManagementDAO tableTransactionsManagementDAO)
+                                 TablePlansDAO tablePlansDAO, TableTransactionsManagementDAO tableTransactionsManagementDAO,
+                                 TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.userTablesDAO = userTablesDAO;
             this.tablePlansDAO = tablePlansDAO;
             this.tableTransactionsManagementDAO = tableTransactionsManagementDAO;
+            this.tableOverseerInfoDAO = tableOverseerInfoDAO;
+            this.tablePlansAppealsDAO = tablePlansAppealsDAO;
+            this.tableOverseerAccessCodesDAO = tableOverseerAccessCodesDAO;
         }
 
         /// <summary>
@@ -65,7 +72,7 @@ namespace FilesUploader.Handlers
                     string defaultInsertTable = tableTransactionsManagementDAO.Select(userId, to);
 
                     // STEP - 4 : Parse a command
-                    SmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable);
+                    ISmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable);
 
                     // set userId for it
                     command.SetUserId(userId);
@@ -73,8 +80,18 @@ namespace FilesUploader.Handlers
                     // set user for it
                     command.SetUser(username);
 
-                    // STEP - 5 : and excute it
-                    response = command.Execute(GetDataSource(command.TYPE));
+                    if(command is AppealPlanCommand)
+                    {
+                        // STEP - 5 : and excute it
+                        response = command.Execute(new List<DAO.DAO> { tablePlansDAO, tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO });
+                    }
+                    else
+                    {
+                        // STEP - 5 : and excute it
+                        response = command.Execute(GetDataSource(command.Type));
+                    }
+
+                    
                 }
                 catch (Exception ex)
                 {
@@ -96,12 +113,12 @@ namespace FilesUploader.Handlers
         /// Gets a data source for the command based on type
         /// </summary>
         /// <returns></returns>
-        private DAO.DAO GetDataSource(string commandType)
+        private DAO.DAO GetDataSource(SmsCommands commandType)
         {
             switch(commandType)
             {
-                case SmsCommand.TYPE_REMAINING_PLAN:
-                case SmsCommand.TYPE_ACHIEVE_PLAN: return tablePlansDAO;
+                case SmsCommands.RemainingPlan:
+                case SmsCommands.AchievePlan: return tablePlansDAO;
                 default: return userTablesDAO;
             }
         }

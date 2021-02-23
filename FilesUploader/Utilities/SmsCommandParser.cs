@@ -6,6 +6,7 @@ using System.Web;
 using FilesUploader.Constants;
 using FilesUploader.DAO;
 using FilesUploader.Models;
+using FilesUploader.Commands;
 
 namespace FilesUploader.Utilities
 {
@@ -26,7 +27,7 @@ namespace FilesUploader.Utilities
         /// <param name="userTables">custom tables of this user</param>
         /// <param name="insertTableName">name of the table where inserts should go if mapped to phone number</param>
         /// <returns>SmsCommand object</returns>
-        public static SmsCommand Parse(string command, string[] userTables, string insertTableName)
+        public static ISmsCommand Parse(string command, string[] userTables, string insertTableName)
         {
             // -------------------------------------------------------------------------------------
             // We will insert the command the user's mapped table, if table insert name is given
@@ -65,7 +66,7 @@ namespace FilesUploader.Utilities
                 if (commandRegex.IsMatch(command))
                 {
                     // return the object of that command
-                    return new AchievePlanCommand(command.Substring("complete".Length).Trim());
+                    return new AchievePlanCommand(command.Substring("completed".Length).Trim());
                 }
 
                 // Check if this is Schema Query Command
@@ -82,6 +83,29 @@ namespace FilesUploader.Utilities
                 {
                     // return the object of that command
                     return new RemainingPlanCommand(command.Substring("remaining".Length).Trim());
+                }
+
+                // Check if this is Appeal Plan Command
+                commandRegex = new Regex(AppealPlanCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    string NAME_REGEX = @"appeal?(\s+[\w\d]+[\w\d\s]+?)for?[\w\d\s]*";
+                    var nameRegex = new Regex(NAME_REGEX);
+                    var match = nameRegex.Match(command);
+                    string overseerName = match.Groups[1].Value.Trim();
+
+                    string PLAN_NAME_REGEX = @"appeal?[\w\d\s]+?for?(\s+[\w\d]+?[\w\d\s]+?)reason?[\w\d\s]*";
+                    var planNameRegex = new Regex(PLAN_NAME_REGEX);
+                    match = planNameRegex.Match(command);
+                    string planName = match.Groups[1].Value.Trim();
+
+                    string REASON_REGEX = @"appeal?[\w\d\s]+?for[\w\d\s]+?reason?(\s+[\w\d]+?[\w\d\s]+)";
+                    var reasonRegex = new Regex(REASON_REGEX);
+                    match = reasonRegex.Match(command);
+                    string failureReason = match.Groups[1].Value.Trim();
+
+                    // return the object of that command
+                    return new AppealPlanCommand(overseerName, planName, failureReason);
                 }
 
                 // -----------------------------------------------------------------------------

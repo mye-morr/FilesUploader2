@@ -188,7 +188,7 @@
                             <div class="form-group w-100">
                                 @Html.LabelFor(model => model.PhoneNumbersToCustomTable[inx].PhoneNumber, new { @class = "control-label" })
                                 <select class="form-control" name="[@inx].PhoneNumber">
-                                    @foreach (var number in GeneralUtilities.GetPhoneNumbers())
+                                    @foreach (var number in CommunicationUtilities.GetPhoneNumbers())
                                     {
                                         if (Model.PhoneNumbersToCustomTable[inx].PhoneNumber.Equals(number))
                                         {

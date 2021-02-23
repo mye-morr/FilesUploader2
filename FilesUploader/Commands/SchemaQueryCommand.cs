@@ -5,9 +5,9 @@ using System.Web;
 using FilesUploader.Constants;
 using FilesUploader.DAO;
 
-namespace FilesUploader.Models
+namespace FilesUploader.Commands
 {
-    public class SchemaQueryCommand : SmsCommand
+    public class SchemaQueryCommand : ISmsCommand
     {
         // Regular expression for this command
         public const string REGEX = @"(what)\s[\w\d]+";
@@ -16,7 +16,7 @@ namespace FilesUploader.Models
         /// Construtor
         /// </summary>
         /// <param name="tablename">table name whose schema is to be found</param>
-        public SchemaQueryCommand(string tablename) : base(TYPE_SCHEMA_QUERY)
+        public SchemaQueryCommand(string tablename) : base(SmsCommands.SchemaQuery)
         {
             this.tablename = tablename;
         }
@@ -63,6 +63,11 @@ namespace FilesUploader.Models
 
             // finally return what we found
             return response;
+        }
+
+        public override string Execute(List<DAO.DAO> dao)
+        {
+            throw new NotImplementedException();
         }
     }
 }

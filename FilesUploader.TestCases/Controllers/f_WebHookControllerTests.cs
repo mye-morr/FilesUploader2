@@ -8,6 +8,8 @@ using FilesUploader.Constants;
 using FilesUploader.Utilities;
 using FilesUploader.DAO;
 using System.Collections.Generic;
+using Utils = FilesUploader.TestCases.Utilities.Utils;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -37,10 +39,10 @@ namespace FilesUploader.TestCases.Controllers
             GenericDAO genericDAO = new GenericDAO();
 
             // query database to get plans
-            var plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Outcome = '{ DbConstants.PLAN_OUTCOME_IN_PROGRESS }'", null);
+            var plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Outcome = '{ PlanOutcomes.IN_PROGRESS }'", null);
 
             // we will get one plan which is in progress state
-            Assert.Single(plans);
+            Assert.Equal(2, plans.Count);
 
             // update this plan's due date to 10minutes past
             var updated = genericDAO.InsertUpdateRow($"UPDATE { TestConstants.TBL_PLANS } SET DtDue = Convert(datetime, '{ DateTime.UtcNow.Subtract(TimeSpan.FromHours(2.5)).ToString(GeneralConstants.DATE_FORMAT_GUI) }', 103) WHERE UserId = { accountId } AND Id = { plans[0][TablePlansDAO.TBL_COL_ID] }", null);
@@ -58,10 +60,70 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Equal("200", result.StatusCode.ToString());
 
             // query database to get plans
-            plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Outcome = '{ DbConstants.PLAN_OUTCOME_IN_PROGRESS }'", null);
+            plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Outcome = '{ PlanOutcomes.IN_PROGRESS }'", null);
 
             // we will not any plans with in progress status
             Assert.Null(plans);
+
+            // query database to get plans which are flagged 
+            plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Outcome = '{ PlanOutcomes.FLAGGED }'", null);
+
+            // we will not any plans with in progress status
+            Assert.Equal(2, plans.Count);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Invoked CheckForAppealRejectedPlans on WebHook
+        /// </summary>
+        [Fact]
+        public void b_CheckForAppealRejectedPlans_GetTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // instantiate the controller
+            var webhookController = new WebHookController();
+
+            // get id of test account 
+            var accountId = Utils.GetMockUserId();
+
+            // create DAO
+            GenericDAO genericDAO = new GenericDAO();
+
+            // query database to get plans
+            var plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Name = '{ TestConstants.TEST_PLAN_3 }'", null);
+
+            // we will get one plan we queried for
+            Assert.Single(plans);
+
+            // update this plan's due date to 10minutes past and reject appeal
+            var updated = genericDAO.InsertUpdateRow($" UPDATE { TestConstants.TBL_PLANS } " +
+                                                     $" SET DtDue = Convert(datetime, '{ DateTime.UtcNow.Subtract(TimeSpan.FromHours(2.5)).ToString(GeneralConstants.DATE_FORMAT_GUI) }', 103) " +
+                                                     $" ,Outcome = '{ PlanOutcomes.APPEAL_REJECTED }' " +
+                                                     $" WHERE Id = { plans[0][TablePlansDAO.TBL_COL_ID] }", null);
+
+            // 1 row will be updated
+            Assert.Equal(1, updated);
+
+            // invoke the action to check for plans which appeal rejected. This plan is expired.
+            var result = webhookController.CheckForAppealRejectedPlans(GeneralConstants.API_AUTH_KEY) as HttpStatusCodeResult;
+
+            // we must get result
+            Assert.NotNull(result);
+
+            // and we should get Okay as status
+            Assert.Equal("200", result.StatusCode.ToString());
+
+            // query database to get plans
+            plans = genericDAO.Select($"SELECT * FROM { TestConstants.TBL_PLANS } WHERE UserId = { accountId } AND Name = '{ TestConstants.TEST_PLAN_3 }'", null);
+
+            // we will one plan with in progress status
+            Assert.Single(plans);
+
+            Assert.Equal(PlanOutcomes.NOT_ACHIEVED, plans[0][TablePlansDAO.TBL_COL_OUTCOME]);
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
@@ -71,7 +133,7 @@ namespace FilesUploader.TestCases.Controllers
         /// Tests the GET on /WebHook/UploadSession
         /// </summary>
         [Fact]
-        public void b_UploadSessions_GetTest()
+        public void c_UploadSessions_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -123,7 +185,7 @@ namespace FilesUploader.TestCases.Controllers
         /// Sanity Only
         /// </summary>
         [Fact]
-        public void c_SendDailyScheduleMail_GetTest()
+        public void d_SendDailyScheduleMail_GetTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
@@ -152,7 +214,7 @@ namespace FilesUploader.TestCases.Controllers
         /// Sanity Only
         /// </summary>
         [Fact]
-        public void d_Charge_PostTest()
+        public void e_Charge_PostTest()
         {
             // Show log
             Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");

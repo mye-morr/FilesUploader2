@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using static FilesUploader.Constants.LoggingConstants;
 
 namespace FilesUploader.Controllers
 {
@@ -18,29 +19,45 @@ namespace FilesUploader.Controllers
     public class LogsController : Controller
     {
         // reference to DAO
-        private TableErrorsDAO tableErrorsDAO;
-        private TableLoginInfoDAO tableLoginInfoDAO;
-        private TableScheduleDAO tableScheduleDAO;
-        private TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TblLogsDAO tblLogsDAO;
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
 
         // Constructor
         public LogsController()
         {
-            tableErrorsDAO = new TableErrorsDAO();
+            tblLogsDAO = new TblLogsDAO();
             tableLoginInfoDAO = new TableLoginInfoDAO();
             tableScheduleDAO = new TableScheduleDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
         }
 
-        // GET: Logs
+        /// <summary>
+        /// Shows all logs present in table
+        /// </summary>
+        /// <returns></returns>
         public ActionResult Index()
         {
             ViewBag.Message = TempData["Message"];
             ViewBag.Error = TempData["Error"];
 
-            // get all rows for debug
-            var rows = tableErrorsDAO.Select(Logger.CATEGORY_DEBUG);
+            // get all rows in logs
+            var rows = tblLogsDAO.SelectAll();
             
+            // provide model to view
+            return View(rows);
+        }
+
+        // GET: Plans
+        public ActionResult Plans()
+        {
+            ViewBag.Message = TempData["Message"];
+            ViewBag.Error = TempData["Error"];
+
+            // get all rows for debug
+            var rows = tblLogsDAO.SelectByCategory(nameof(LogCategories.Plan));
+
             // provide model to view
             return View(rows);
         }

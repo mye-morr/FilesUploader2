@@ -18,6 +18,8 @@ using FilesUploader.TestCases.Constants;
 using Newtonsoft.Json;
 using Twilio.AspNet.Common;
 using Twilio.AspNet.Mvc;
+using Utils = FilesUploader.TestCases.Utilities.Utils;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -573,7 +575,7 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Single(model.Plans);
             
             // that plan will be in progress
-            Assert.Equal(DbConstants.PLAN_OUTCOME_IN_PROGRESS, model.Plans[0].Outcome);
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, model.Plans[0].Outcome);
             // and planned to be achieved two times
             Assert.Equal(TestConstants.TEST_PLAN_1_TIMES, model.Plans[0].NumTimesPlanned);
             // and amount committed is given
@@ -619,7 +621,7 @@ namespace FilesUploader.TestCases.Controllers
                 inx = 1;
 
             // that plan will be in progress
-            Assert.Equal(DbConstants.PLAN_OUTCOME_IN_PROGRESS, model.Plans[inx].Outcome);
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, model.Plans[inx].Outcome);
             // and planned to be achieved two times
             Assert.Equal(TestConstants.TEST_PLAN_2_TIMES, model.Plans[inx].NumTimesPlanned);
             // and amount committed is given
@@ -628,6 +630,126 @@ namespace FilesUploader.TestCases.Controllers
             Assert.Equal(0, model.Plans[inx].NumTimesAchieved);
             // and plan is not charged
             Assert.False(model.Plans[inx].IsCharged);
+
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests creating a new plan via call to /Home/Plans
+        /// </summary>
+        [Fact]
+        public void f03_Plans_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // Get mock controller which looks as if user logged in
+            var homeController = Utils.GetMockControllerPostLogin(new HomeController()) as HomeController;
+
+            #region Create one plan which has expired
+            // Create a plan
+            var redirect = homeController.Plans(new CreatePlan()
+            {
+                Name = TestConstants.TEST_PLAN_3,
+                // plan is set to expired by setting due date 15 mins earlier
+                DtDue = DateTime.Now.AddMinutes(-15).ToString(GeneralConstants.DATE_FORMAT_GUI),
+                Amount = TestConstants.TEST_PLAN_3_AMT,
+                NumTimes = TestConstants.TEST_PLAN_3_TIMES
+            }) as RedirectToRouteResult;
+
+            // View must be not null
+            Assert.NotNull(redirect);
+
+            // and redirection would be to Plans action
+            Assert.Equal("Plans", redirect.RouteValues["action"]);
+
+            // invoke the get view to verify result
+            var view = homeController.Plans() as ViewResult;
+
+            // it should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            var model = view.Model as PlansModel;
+
+            // it should not be null
+            Assert.NotNull(model);
+
+            // and there would be two plans created so far
+            Assert.Equal(3, model.Plans.Count);
+
+            // placeholer for inx to query
+            var inx = 0;
+            for (int i = 0; i < model.Plans.Count; i++)
+            {
+                if (model.Plans[i].Name == TestConstants.TEST_PLAN_3)
+                    inx = i;
+            }
+
+            // that plan will be in progress
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, model.Plans[inx].Outcome);
+            // and planned to be achieved two times
+            Assert.Equal(TestConstants.TEST_PLAN_3_TIMES, model.Plans[inx].NumTimesPlanned);
+            // and amount committed is given
+            Assert.Equal(TestConstants.TEST_PLAN_3_AMT, model.Plans[inx].Amount);
+            // and not achieved any time
+            Assert.Equal(0, model.Plans[inx].NumTimesAchieved);
+            // and plan is not charged
+            Assert.False(model.Plans[inx].IsCharged);
+            #endregion
+
+            #region Create another plan which has expired
+            // Create a plan
+            redirect = homeController.Plans(new CreatePlan()
+            {
+                Name = TestConstants.TEST_PLAN_4,
+                // plan is set to expired by setting due date 15 mins earlier
+                DtDue = DateTime.Now.AddMinutes(-15).ToString(GeneralConstants.DATE_FORMAT_GUI),
+                Amount = TestConstants.TEST_PLAN_4_AMT,
+                NumTimes = TestConstants.TEST_PLAN_4_TIMES
+            }) as RedirectToRouteResult;
+
+            // View must be not null
+            Assert.NotNull(redirect);
+
+            // and redirection would be to Plans action
+            Assert.Equal("Plans", redirect.RouteValues["action"]);
+
+            // invoke the get view to verify result
+            view = homeController.Plans() as ViewResult;
+
+            // it should not be null
+            Assert.NotNull(view);
+
+            // get model for view
+            model = view.Model as PlansModel;
+
+            // it should not be null
+            Assert.NotNull(model);
+
+            // and there would be two plans created so far
+            Assert.Equal(4, model.Plans.Count);
+
+            // placeholer for inx to query
+            inx = 0;
+            for (int i = 0; i < model.Plans.Count; i++)
+            {
+                if (model.Plans[i].Name == TestConstants.TEST_PLAN_4)
+                    inx = i;
+            }
+
+            // that plan will be in progress
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, model.Plans[inx].Outcome);
+            // and planned to be achieved two times
+            Assert.Equal(TestConstants.TEST_PLAN_4_TIMES, model.Plans[inx].NumTimesPlanned);
+            // and amount committed is given
+            Assert.Equal(TestConstants.TEST_PLAN_4_AMT, model.Plans[inx].Amount);
+            // and not achieved any time
+            Assert.Equal(0, model.Plans[inx].NumTimesAchieved);
+            // and plan is not charged
+            Assert.False(model.Plans[inx].IsCharged);
+            #endregion
 
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
@@ -786,7 +908,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for User Table - Insert New Row
             smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_TABLE_NAME } { TestConstants.TEST_TABLE_INSERT_2_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_2_COL_2_VALUE }"
             });

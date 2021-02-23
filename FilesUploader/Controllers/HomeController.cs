@@ -22,32 +22,32 @@ namespace FilesUploader.Controllers
     public class HomeController : Controller
     {
         // Query string fro topic
-        private static string QUERY_STR_TOPIC = "t";
+        private const string QUERY_STR_TOPIC = "t";
 
         // Handler for the files which are uploaded
-        private FileHandler fileHandler = null;
+        private readonly FileHandler fileHandler = null;
 
         // Handler for the plans which are uploaded
-        private PlanHandler planHandler = null;
+        private readonly PlanHandler planHandler = null;
 
         // Handler for the custom tables of users
-        private TablesHandler tablesHandler = null;
+        private readonly TablesHandler tablesHandler = null;
 
         // Handler for the events
-        private ScheduleHandler scheduleHandler = null;
+        private readonly ScheduleHandler scheduleHandler = null;
 
         // Reference to DAOs
         #region Reference to DAOs
-        private TableFilesDAO tableFilesDAO = null;
-        private TablePlansDAO tablePlansDAO = null;
-        private UserTablesDAO userTablesDAO = null;
-        private TableUserBankAccountsDAO tableUserBankAccountsDAO = null;
-        private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
-        private TableChargesDAO tableChargesDAO = null;
-        private TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
-        private TableEventsDAO tableEventsDAO = null;
-        private TableScheduleDAO tableScheduleDAO = null;
-        private TableUserTimezoneDAO tableUserTimezoneDAO = null;
+        private readonly TableFilesDAO tableFilesDAO = null;
+        private readonly TablePlansDAO tablePlansDAO = null;
+        private readonly UserTablesDAO userTablesDAO = null;
+        private readonly TableUserBankAccountsDAO tableUserBankAccountsDAO = null;
+        private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
+        private readonly TableChargesDAO tableChargesDAO = null;
+        private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO = null;
+        private readonly TableEventsDAO tableEventsDAO = null;
+        private readonly TableScheduleDAO tableScheduleDAO = null;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO = null;
         #endregion
 
         #region Grid Builders
@@ -452,7 +452,6 @@ namespace FilesUploader.Controllers
             // else redirect user to login page
             return RedirectToAction("Login", "Account", new { r = "auth" });
         }
-
 
         /// <summary>
         /// Invoked for creating new custom table

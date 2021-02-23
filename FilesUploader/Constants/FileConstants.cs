@@ -71,11 +71,5 @@ namespace FilesUploader.Constants
             public const string EXCEL_XLSX  = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
             public const string UNDEF       = "UNDEFINED";
         }
-
-        public class TemplateFiles
-        {
-            public const string DAILY_SCHEDULE_SUMMARY_EMAIL = "DailyScheduleSummaryEmailTemplate.html";
-            public const string DAILY_NO_SCHEDULE_SUMMARY_EMAIL = "DailyNoScheduleSummaryEmailTemplate.html";
-        }
     }
 }

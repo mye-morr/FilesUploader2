@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Web;
+using static FilesUploader.Constants.LoggingConstants;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.Handlers
 {
@@ -16,8 +18,11 @@ namespace FilesUploader.Handlers
     public class PlanHandler
     {
         // Reference to the DAO
-        private TablePlansDAO tablePlansDAO;
-        
+        private readonly TablePlansDAO tablePlansDAO;
+
+        // reference to logger
+        private readonly ILogger logger;
+
         /// <summary>
         /// Just a constructor
         /// </summary>
@@ -25,6 +30,9 @@ namespace FilesUploader.Handlers
         {
             // hold dao for future
             this.tablePlansDAO = tablePlansDAO;
+
+            // instantiate logger
+            logger = new Logger<PlanHandler>();
         }
 
         /// <summary>
@@ -43,7 +51,10 @@ namespace FilesUploader.Handlers
                 // parse date time to UTC
                 DateTime dateTime = DateTimeUtilities.TimeZoneToUtc(datetimeStr, GeneralConstants.DATE_FORMAT_PLANS_GUI);
                 //DateTime dateTime = DateTime.ParseExact(datetimeStr, GeneralConstants.DATE_FORMAT_GUI, CultureInfo.InvariantCulture);
-                tablePlansDAO.InsertRow(name, dateTime, timesPlanned, userId, DbConstants.PLAN_OUTCOME_IN_PROGRESS, Int64.Parse((amount * 100).ToString()));
+                tablePlansDAO.InsertRow(name, dateTime, timesPlanned, userId, PlanOutcomes.IN_PROGRESS, Int64.Parse((amount * 100).ToString()));
+
+                // insert log
+                logger.Debug(nameof(LogCategories.Plan), $"Plan Created userId={ userId }, name={ name }, datetimeStr={ datetimeStr } / utc={ dateTime }, timesPlanned={ timesPlanned }, amount={ amount }");
             }
         }
 

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using static FilesUploader.Constants.PlanConstants;
 
 namespace FilesUploader.DAO
 {
@@ -31,12 +32,13 @@ namespace FilesUploader.DAO
         /// In database, the date time is stored in UTC
         /// </summary>
         /// <param name="cutOffDate">date less than which plans are to be retrieved, satisfying other crieteria</param>
+        /// <param name="outcome">outcome of the plan</param>
         /// <returns>rows present in database</returns>
-        public List<string[]> SelectAllExpired(string cutOffDate)
+        public List<string[]> SelectByOutcome(string cutOffDate, string outcome)
         {
             return Select($" SELECT * FROM { TBL_NAME }"  + 
                           $" WHERE DtDue < '{ cutOffDate }' " +
-                          $" AND Outcome = '{ DbConstants.PLAN_OUTCOME_IN_PROGRESS }'" +
+                          $" AND Outcome = '{ outcome }'" +
                           $" AND TimesAchieved < TimesPlanned " +
                           $" ORDER BY UserId DESC", null);
         }
@@ -69,6 +71,23 @@ namespace FilesUploader.DAO
             sqlParams.Add("@Name", name);
 
             return Select("SELECT * FROM TblPlans WHERE UserId = @UserId AND Name = @Name", sqlParams);
+        }
+
+        /// <summary>
+        /// Gets current rows for given plan id
+        /// </summary>
+        /// <param name="planId">Id of the plan to retrieve</param>
+        public string[] SelectByPlanId(long planId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@Id", planId);
+
+            // get rows for this planId
+            var rows = Select("SELECT * FROM TblPlans WHERE Id = @Id", sqlParams);
+
+            // return just one row, we get get one row with one id anyways
+            return rows?[0];
         }
 
         /// <summary>

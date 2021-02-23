@@ -1,0 +1,40 @@
+﻿@using FilesUploader.DAO
+@using FilesUploader.Constants
+@model List<string[]>
+@{
+    ViewBag.Title = "Plans Logs";
+}
+
+<div class="container">
+
+    <div class="row">
+        <div class="col text-center mt-3">
+            <h4 class="mx-auto">Logs for Plans</h4>
+        </div>
+    </div>
+
+    <div class="row mt-2 pt-2 border-top">
+        <table class="w-100" style="font-family:Consolas">
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var row in Model)
+                {
+                    <tr>
+                        <td style="width: 80px; vertical-align: top" class="text-center small">@row[TblLogsDAO.TBL_COL_LEVEL]</td>
+                        <td style="width: 170px; vertical-align: top" class="text-center small">@row[TblLogsDAO.TBL_COL_TIMESTAMP]</td>
+                        <td style="width: 80px; vertical-align: top" class="text-center small">@row[TblLogsDAO.TBL_COL_CATERGORY]</td>
+                        <td style="vertical-align: top" class="small">@row[TblLogsDAO.TBL_COL_TEXT]</td>
+                        <td style="vertical-align: top" class="small">@row[TblLogsDAO.TBL_COL_EXTRA_INFO]</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td class="w-100 text-center">No Logs to show</td>
+                </tr>
+            }
+        </table>
+    </div>
+</div>
+

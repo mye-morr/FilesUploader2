@@ -5,9 +5,9 @@ using System.Web;
 using FilesUploader.Constants;
 using FilesUploader.DAO;
 
-namespace FilesUploader.Models
+namespace FilesUploader.Commands
 {
-    public class InsertRowCommand : SmsCommand
+    public class InsertRowCommand : ISmsCommand
     {
         // placeholder for values to insert
         public string[] values;
@@ -19,7 +19,7 @@ namespace FilesUploader.Models
         /// Construtor
         /// </summary>
         /// <param name="values">values to be inserted</param>
-        public InsertRowCommand(string tablename, string[] values) : base(TYPE_INSERT_ROW)
+        public InsertRowCommand(string tablename, string[] values) : base(SmsCommands.InsertRow)
         {
             this.tablename = tablename;
             this.values = values;
@@ -94,6 +94,11 @@ namespace FilesUploader.Models
 
             // return what we found
             return returnValue;
+        }
+
+        public override string Execute(List<DAO.DAO> dao)
+        {
+            throw new NotImplementedException();
         }
     }
 }

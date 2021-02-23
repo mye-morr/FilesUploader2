@@ -15,11 +15,14 @@ namespace FilesUploader.Controllers
     public class SmsController : TwilioController
     {
         // Reference to DAOs
-        private TableLoginInfoDAO tableLoginInfoDAO;
-        private TableUserDevicesDAO tableUserDevicesDAO;
-        private UserTablesDAO userTablesDAO;
-        private TablePlansDAO tablePlansDAO;
-        private TableTransactionsManagementDAO tableTransactionsManagementDAO;
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableUserDevicesDAO tableUserDevicesDAO;
+        private readonly UserTablesDAO userTablesDAO;
+        private readonly TablePlansDAO tablePlansDAO;
+        private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
+        private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
+        private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
 
         // Reference to handler
         private ReceiveSmsHandler receiveSmsHandler;
@@ -35,9 +38,13 @@ namespace FilesUploader.Controllers
             userTablesDAO = new UserTablesDAO();
             tablePlansDAO = new TablePlansDAO();
             tableTransactionsManagementDAO = new TableTransactionsManagementDAO();
+            tableOverseerInfoDAO = new TableOverseerInfoDAO();
+            tablePlansAppealsDAO = new TablePlansAppealsDAO();
+            tableOverseerAccessCodesDAO = new TableOverseerAccessCodesDAO();
 
             // instantiate our handler
-            receiveSmsHandler = new ReceiveSmsHandler(tableLoginInfoDAO, tableUserDevicesDAO, userTablesDAO, tablePlansDAO, tableTransactionsManagementDAO);
+            receiveSmsHandler = new ReceiveSmsHandler(tableLoginInfoDAO, tableUserDevicesDAO, userTablesDAO, tablePlansDAO, tableTransactionsManagementDAO,
+                                                      tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO);
 
             // Initialize data store for sms
             TempDataStore.Initialize();

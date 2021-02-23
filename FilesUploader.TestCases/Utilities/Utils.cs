@@ -84,7 +84,7 @@ namespace FilesUploader.TestCases.Utilities
 
             //set up mock to return known value on call.
             server.Setup(x => x.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER)).Returns(GetTempDirectory());
-            server.Setup(x => x.MapPath(GeneralConstants.TEMPLATE_DIR_RELATIVE_SERVER)).Returns(GetTemplateDirectory());
+            server.Setup(x => x.MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER)).Returns(GetTemplateDirectory());
             
             var mockHttpContext = new Mock<HttpContextBase>();
             mockHttpContext.Setup(c => c.Request).Returns(mockRequest.Object);

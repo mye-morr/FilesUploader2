@@ -4,14 +4,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using static FilesUploader.Constants.PlanConstants;
 
-namespace FilesUploader.Models
+namespace FilesUploader.Commands
 {
     /// <summary>
     /// SMS Command to find out remaining details for a plan
     /// remaining [name of plan] => returns due date and [num_times_planned] - [num_times_achieved]
     /// </summary>
-    public class RemainingPlanCommand : SmsCommand
+    public class RemainingPlanCommand : ISmsCommand
     {
         // placeholder for plan to update as achieved
         public string planName;
@@ -23,7 +24,7 @@ namespace FilesUploader.Models
         /// Construtor
         /// </summary>
         /// <param name="planName">name of plan to update as achieved</param>
-        public RemainingPlanCommand(string planName) : base(TYPE_REMAINING_PLAN)
+        public RemainingPlanCommand(string planName) : base(SmsCommands.RemainingPlan)
         {
             this.tablename = TablePlansDAO.TBL_NAME;
             this.planName = planName;
@@ -63,7 +64,7 @@ namespace FilesUploader.Models
                 foreach(var plan in planInDb)
                 {
                     // and if the plan is in progress
-                    if(plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+                    if(plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(PlanOutcomes.IN_PROGRESS))
                     {
                         // choose that
                         choosenPlan = plan;
@@ -72,7 +73,7 @@ namespace FilesUploader.Models
             }
 
             // if plan status is in progress
-            if (choosenPlan[TablePlansDAO.TBL_COL_OUTCOME].Equals(DbConstants.PLAN_OUTCOME_IN_PROGRESS))
+            if (choosenPlan[TablePlansDAO.TBL_COL_OUTCOME].Equals(PlanOutcomes.IN_PROGRESS))
             {
                 // find times remaining
                 var timesRemaining = (Int32.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_PLANNED]) - Int32.Parse(choosenPlan[TablePlansDAO.TBL_COL_TIMES_ACHIEVED]));
@@ -88,6 +89,11 @@ namespace FilesUploader.Models
 
             // return what we decided
             return commandReturnTxt;
+        }
+
+        public override string Execute(List<DAO.DAO> dao)
+        {
+            throw new NotImplementedException();
         }
     }
 }

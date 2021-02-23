@@ -242,15 +242,20 @@
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="Commands\AppealPlanCommand.cs" />
+    <Compile Include="Constants\CommunicationConstants.cs" />
     <Compile Include="Constants\DbConstants.cs" />
     <Compile Include="Constants\FileConstants.cs" />
     <Compile Include="Constants\GeneralConstants.cs" />
+    <Compile Include="Constants\LoggingConstants.cs" />
     <Compile Include="Constants\PaymentConstants.cs" />
+    <Compile Include="Constants\PlanConstants.cs" />
     <Compile Include="Constants\Timezones.cs" />
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LogsController.cs" />
+    <Compile Include="Controllers\PlansController.cs" />
     <Compile Include="Controllers\SettingsController.cs" />
     <Compile Include="Controllers\SmsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
@@ -258,11 +263,13 @@
     <Compile Include="DAO\DAO.cs" />
     <Compile Include="DAO\TableChargesDAO.cs" />
     <Compile Include="DAO\TableChargesAndRefundsDetailDAO.cs" />
-    <Compile Include="DAO\TableErrorsDAO.cs" />
     <Compile Include="DAO\TableEventsDAO.cs" />
     <Compile Include="DAO\TableFilesDAO.cs" />
     <Compile Include="DAO\TableLoginInfoDAO.cs" />
+    <Compile Include="DAO\TableOverseerAccessCodesDAO.cs" />
+    <Compile Include="DAO\TableOverseerInfoDAO.cs" />
     <Compile Include="DAO\TableOverseesInfoDAO.cs" />
+    <Compile Include="DAO\TablePlansAppealsDAO.cs" />
     <Compile Include="DAO\TablePlansDAO.cs" />
     <Compile Include="DAO\TableRoleInfoDAO.cs" />
     <Compile Include="DAO\TableScheduleDAO.cs" />
@@ -272,6 +279,7 @@
     <Compile Include="DAO\TableUserCommunicationDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
     <Compile Include="DAO\TableUserTimezoneDAO.cs" />
+    <Compile Include="DAO\TblLogsDAO.cs" />
     <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -288,7 +296,7 @@
     <Compile Include="Handlers\UserHandler.cs" />
     <Compile Include="Handlers\UserManagementHandler.cs" />
     <Compile Include="Handlers\WebHookHandler.cs" />
-    <Compile Include="Models\AchievePlanCommand.cs" />
+    <Compile Include="Commands\AchievePlanCommand.cs" />
     <Compile Include="Models\BankAccount.cs" />
     <Compile Include="Models\BankAccountForm.cs" />
     <Compile Include="Models\BankAccountType.cs" />
@@ -296,22 +304,24 @@
     <Compile Include="Models\CreatePlan.cs" />
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
-    <Compile Include="Models\InsertEventCommand.cs" />
+    <Compile Include="Commands\InsertEventCommand.cs" />
     <Compile Include="Models\PhoneNumberTableModel.cs" />
+    <Compile Include="Models\Plans\AppealedPlan.cs" />
+    <Compile Include="Models\Plans\BoardModel.cs" />
     <Compile Include="Models\ScheduleEventModel.cs" />
     <Compile Include="Models\HomeModel.cs" />
-    <Compile Include="Models\InsertRowCommand.cs" />
+    <Compile Include="Commands\InsertRowCommand.cs" />
     <Compile Include="Models\LoginModel.cs" />
     <Compile Include="Models\MoveFileForm.cs" />
     <Compile Include="Models\PaymentModel.cs" />
     <Compile Include="Models\Plan.cs" />
     <Compile Include="Models\PlansModel.cs" />
-    <Compile Include="Models\RemainingPlanCommand.cs" />
-    <Compile Include="Models\SchemaQueryCommand.cs" />
+    <Compile Include="Commands\RemainingPlanCommand.cs" />
+    <Compile Include="Commands\SchemaQueryCommand.cs" />
     <Compile Include="Models\SessionR.cs" />
     <Compile Include="Models\SettingsModel.cs" />
     <Compile Include="Models\Sms.cs" />
-    <Compile Include="Models\SmsCommand.cs" />
+    <Compile Include="Commands\ISmsCommand.cs" />
     <Compile Include="Models\UserTableSchemaCol.cs" />
     <Compile Include="Models\UploadedItem.cs" />
     <Compile Include="Models\UploadForm.cs" />
@@ -321,8 +331,14 @@
     <Compile Include="Models\UserTablesModel.cs" />
     <Compile Include="Models\VerifyBankAccountForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Strings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Strings.resx</DependentUpon>
+    </Compile>
     <Compile Include="Utilities\BankAccountsGridBuilder.cs" />
     <Compile Include="Utilities\BankUtilities.cs" />
+    <Compile Include="Utilities\CommunicationUtilities.cs" />
     <Compile Include="Utilities\DateTimeUtilities.cs" />
     <Compile Include="Utilities\EventsGridBuilder.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
@@ -337,6 +353,7 @@
     <Compile Include="Utilities\UIUtilities.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
     <Compile Include="Utilities\UserTableGridBuilder.cs" />
+    <Compile Include="Utilities\Utils.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-datetimepicker-standalone.css" />
@@ -695,6 +712,7 @@
     <Content Include="Scripts\umd\popper-utils.min.js" />
     <Content Include="Scripts\umd\popper.js" />
     <Content Include="Scripts\umd\popper.min.js" />
+    <Content Include="Templates\AppealMailToOverseer.html" />
     <Content Include="Templates\DailyNoScheduleSummaryEmailTemplate.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
@@ -735,6 +753,9 @@
     <Content Include="Views\Home\Schedule.cshtml" />
     <Content Include="Views\Logs\Index.cshtml" />
     <Content Include="Views\WebHook\SendDailyScheduleMail.cshtml" />
+    <Content Include="Views\Logs\Plans.cshtml" />
+    <Content Include="Views\Plans\Board.cshtml" />
+    <Content Include="Views\Shared\_LayoutNavBar.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
@@ -750,6 +771,12 @@
   </ItemGroup>
   <ItemGroup>
     <Service Include="{4A0DDDB5-7A95-4FBF-97CC-616D07737A77}" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Strings.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Strings.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

@@ -13,6 +13,8 @@ using Twilio.AspNet.Common;
 using Twilio.AspNet.Mvc;
 using Twilio.TwiML;
 using Xunit;
+using static FilesUploader.Constants.PlanConstants;
+using Utils = FilesUploader.TestCases.Utilities.Utils;
 
 namespace FilesUploader.TestCases.Controllers
 {
@@ -40,7 +42,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Schema Query - Invalid
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE + "0",
                 Body = $"what { TestConstants.TEST_TABLE_NAME }"
             }) as TwiMLResult;
@@ -73,7 +75,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Table does not exists
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "what TestTab"
             }) as TwiMLResult;
@@ -89,7 +91,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"what { TestConstants.TEST_TABLE_NAME }"
             }) as TwiMLResult;
@@ -119,7 +121,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for User Table - Insert New Row
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_TABLE_INSERT_1_COL_1_VALUE }, { TestConstants.TEST_TABLE_INSERT_1_COL_2_VALUE }"
             }) as TwiMLResult;
@@ -163,7 +165,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -183,7 +185,7 @@ namespace FilesUploader.TestCases.Controllers
             // we must get them
             Assert.NotNull(plans);
             // and they should be two
-            Assert.Equal(2, plans.Count);
+            Assert.Equal(4, plans.Count);
 
             // paceholder for inx to query
             var inx = 0;
@@ -195,7 +197,7 @@ namespace FilesUploader.TestCases.Controllers
             // planned should be same as original
             Assert.Equal(TestConstants.TEST_PLAN_1_TIMES.ToString(), plans[inx][TablePlansDAO.TBL_COL_TIMES_PLANNED]);
             // and outcome will be in progress
-            Assert.Equal(DbConstants.PLAN_OUTCOME_IN_PROGRESS, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
 
             // Match the command response with value in database
             Assert.Equal($"Due 2 times until { DateTime.ParseExact(plans[inx][TablePlansDAO.TBL_COL_DT_DUE], GeneralConstants.DATE_FORMAT, System.Globalization.CultureInfo.InvariantCulture).ToString(GeneralConstants.DATE_FORMAT_GUI) }", response.Data.Document.Element("Response").Value.Trim());
@@ -223,14 +225,14 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Does not exist
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = "complete non existent plan"
             }) as TwiMLResult;
 
             // We will get response
             Assert.NotNull(response);
-            Assert.Equal(UIConstants.SMS_ERRORS[4], response.Data.Document.Element("Response").Value.Trim());
+            Assert.Equal(UIConstants.SMS_ERRORS[2], response.Data.Document.Element("Response").Value.Trim());
 
             #endregion
 
@@ -239,9 +241,9 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Update Progress
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"complete { TestConstants.TEST_PLAN_1 }"
+                Body = $"completed { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
 
             // We will get response
@@ -260,7 +262,7 @@ namespace FilesUploader.TestCases.Controllers
             // we must get them
             Assert.NotNull(plans);
             // and they should be two
-            Assert.Equal(2, plans.Count);
+            Assert.Equal(4, plans.Count);
 
             // paceholder for inx to query
             var inx = 0;
@@ -272,7 +274,7 @@ namespace FilesUploader.TestCases.Controllers
             // but planned should be same as original
             Assert.Equal(TestConstants.TEST_PLAN_1_TIMES.ToString(), plans[inx][TablePlansDAO.TBL_COL_TIMES_PLANNED]);
             // and outcome will be in progress
-            Assert.Equal(DbConstants.PLAN_OUTCOME_IN_PROGRESS, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
+            Assert.Equal(PlanOutcomes.IN_PROGRESS, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
 
             #endregion
 
@@ -281,9 +283,9 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Achieve Plan
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
-                Body = $"complete { TestConstants.TEST_PLAN_1 }"
+                Body = $"completed { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
 
             // We will get response
@@ -296,7 +298,7 @@ namespace FilesUploader.TestCases.Controllers
             // we must get them
             Assert.NotNull(plans);
             // and they should be two
-            Assert.Equal(2, plans.Count);
+            Assert.Equal(4, plans.Count);
 
             // paceholder for inx to query
             inx = 0;
@@ -308,7 +310,7 @@ namespace FilesUploader.TestCases.Controllers
             // but planned should be same as original
             Assert.Equal(TestConstants.TEST_PLAN_1_TIMES.ToString(), plans[inx][TablePlansDAO.TBL_COL_TIMES_PLANNED]);
             // and outcome will be achieved
-            Assert.Equal(DbConstants.PLAN_OUTCOME_ACHIEVED, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
+            Assert.Equal(PlanOutcomes.ACHIEVED, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
 
             #endregion
 
@@ -333,7 +335,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Plans - Valid query - Find plan details
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetDefaultPhoneNumber(),
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"remaining { TestConstants.TEST_PLAN_1 }"
             }) as TwiMLResult;
@@ -353,7 +355,7 @@ namespace FilesUploader.TestCases.Controllers
             // we must get them
             Assert.NotNull(plans);
             // and they should be two
-            Assert.Equal(2, plans.Count);
+            Assert.Equal(4, plans.Count);
 
             // paceholder for inx to query
             var inx = 0;
@@ -365,7 +367,7 @@ namespace FilesUploader.TestCases.Controllers
             // but planned should be same as original
             Assert.Equal(TestConstants.TEST_PLAN_1_TIMES.ToString(), plans[inx][TablePlansDAO.TBL_COL_TIMES_PLANNED]);
             // and outcome will be in progress
-            Assert.Equal(DbConstants.PLAN_OUTCOME_ACHIEVED, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
+            Assert.Equal(PlanOutcomes.ACHIEVED, plans[inx][TablePlansDAO.TBL_COL_OUTCOME]);
 
             // Match the command response with value in database
             Assert.Equal($"Achieved { plans[inx][TablePlansDAO.TBL_COL_TIMES_ACHIEVED] } of { plans[inx][TablePlansDAO.TBL_COL_TIMES_PLANNED] }" +
@@ -426,7 +428,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Event - Insert Event - Meeting name
             var response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_2_NAME }"
             }) as TwiMLResult;
@@ -462,7 +464,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Event - Insert Event - Meeting name, duration
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }"
             }) as TwiMLResult;
@@ -496,7 +498,7 @@ namespace FilesUploader.TestCases.Controllers
             // Insert Event - Meeting name, duration, category
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_4_NAME }, { TestConstants.TEST_MEETING_4_DURATION_TOTAL_MINS }, { TestConstants.TEST_MEETING_4_CATEGORY }"
             }) as TwiMLResult;
@@ -572,7 +574,7 @@ namespace FilesUploader.TestCases.Controllers
             // Send an SMS for Insert into custom table - Meeting name, duration
             response = smsController.ReceiveSms(new SmsRequest()
             {
-                To = GeneralUtilities.GetPhoneNumbers()[0],
+                To = CommunicationUtilities.GetPhoneNumbers()[0],
                 From = TestConstants.TEST_ACCOUNT_MOBILE,
                 Body = $"{ TestConstants.TEST_MEETING_3_NAME }, { TestConstants.TEST_MEETING_3_DURATION_TOTAL_MINS }"
             }) as TwiMLResult;
@@ -604,6 +606,49 @@ namespace FilesUploader.TestCases.Controllers
 
             #endregion
 
+            // since test case completed, so print success log
+            Utils.Logln("\tSUCCESS");
+        }
+
+        /// <summary>
+        /// Tests Webhook /Sms/ReceiveSms - AppealPlanCommand
+        /// </summary>
+        [Fact]
+        public void h_ReceiveSms_AppealPlanCommand_PostTest()
+        {
+            // Show log
+            Utils.Log($"Running Test: { System.Reflection.MethodBase.GetCurrentMethod().Name }");
+
+            // get mock user id
+            var userId = Utils.GetMockUserId();
+
+            #region Set overseer for user
+            TableOverseerInfoDAO tableOverseerInfoDAO = new TableOverseerInfoDAO();
+            tableOverseerInfoDAO.InsertRow(userId, "Mike Morris", "smiling.ak.git@gmail.com", "+918552807689");
+            #endregion
+
+            #region Set plan status to flagged
+            TablePlansDAO tablePlansDAO = new TablePlansDAO();
+            var planRow = tablePlansDAO.Select(userId, TestConstants.TEST_PLAN_3);
+            Assert.NotNull(planRow);
+            var planId = Int64.Parse(planRow[0][TablePlansDAO.TBL_COL_ID]);
+            tablePlansDAO.UpdateOutcome(planId, false, PlanConstants.PlanOutcomes.FLAGGED);
+            #endregion
+
+            // instantiate the controller
+            var smsController = new SmsController();
+
+            // Send an SMS to appeal plan
+            var response = smsController.ReceiveSms(new SmsRequest()
+            {
+                To = CommunicationUtilities.GetDefaultPhoneNumber(),
+                From = TestConstants.TEST_ACCOUNT_MOBILE,
+                Body = $"appeal  Mike Morris for { TestConstants.TEST_PLAN_3 } reason got a medical emergency"
+            }) as TwiMLResult;
+
+            // we will get this reply
+            Assert.Contains("Your appeal is sent to Mike Morris", response.Data.Root.Value);
+            
             // since test case completed, so print success log
             Utils.Logln("\tSUCCESS");
         }

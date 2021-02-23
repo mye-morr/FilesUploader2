@@ -7,60 +7,97 @@ using System.Web;
 
 namespace FilesUploader.Utilities
 {
+    #region public interface ILogger
+    public interface ILogger
+    {
+        void Debug(string category, string msg, string clob = "", string extraInfo = "");
+        void Error(string category, string msg, string clob = "", string extraInfo = "");
+        void Info(string category, string msg, string clob = "", string extraInfo = "");
+        void Verbose(string category, string msg, string clob = "", string extraInfo = "");
+    }
+    #endregion
+
+    #region public enum LoggingLevels
+    public enum LoggingLevels
+    {
+        Off = 0,
+        Error = 1,
+        Info = 2,
+        Debug = 3,
+        Verbose = 4
+    }
+    #endregion
+
     /// <summary>
     /// Simple database logger
     /// </summary>
-    public class Logger
+    public class Logger<T> : ILogger
     {
-        private static Logger instance;
-        public static string CATEGORY_PAYMENT_FAILURE = "Payment.Failure";
-        public static string CATEGORY_DEBUG = "Debug";
-        public static bool LOG_DEBUG = bool.Parse(ConfigurationManager.AppSettings["LOG_DEBUG"]);
-
         // reference to DAO
-        private TableErrorsDAO tableErrorsDAO;
+        private readonly TblLogsDAO tblLogs;
+        private readonly string LOG_LEVEL = ConfigurationManager.AppSettings["LOG_LEVEL"];
+        private readonly LoggingLevels logLevel;
+        private readonly string loggerClass;
 
         // Constructor
         public Logger()
         {
-            tableErrorsDAO = new TableErrorsDAO();
+            tblLogs = new TblLogsDAO();
+            Enum.TryParse(LOG_LEVEL, out logLevel);
+            loggerClass = typeof(T).FullName;
         }
 
         /// <summary>
-        /// Gets an instance of this class
+        /// Inserts a error log
         /// </summary>
-        /// <returns></returns>
-        public static Logger GetInstance()
-        {
-            if (instance == null)
-                instance = new Logger();
-
-            return instance;
-        }
-
-        /// <summary>
-        /// Stores error in database
-        /// </summary>
-        /// <param name="category">category of error</param>
-        /// <param name="msg">error text</param>
-        /// <param name="clob">Extra information to store</param>
-        public void Error(string category, string msg, string clob, string extraInfo = "")
+        /// <param name="msg">debug text</param>
+        public void Error(string category, string msg, string clob = "", string extraInfo = "")
         {
             // store via DAO
-            tableErrorsDAO.Insert(category, msg, clob, extraInfo);
+            WriteLog(LoggingLevels.Error, category, msg, clob, extraInfo);
+        }
+
+        /// <summary>
+        /// Inserts a info log
+        /// </summary>
+        /// <param name="msg">debug text</param>
+        public void Info(string category, string msg, string clob = "", string extraInfo = "")
+        {
+            // store via DAO
+            WriteLog(LoggingLevels.Info, category, msg, clob, extraInfo);
         }
 
         /// <summary>
         /// Inserts a debug log
         /// </summary>
         /// <param name="msg">debug text</param>
-        public void Debug(string msg, string clob = "", string extraInfo = "")
+        public void Debug(string category, string msg, string clob = "", string extraInfo = "")
         {
-            // if debug is turned on
-            if(LOG_DEBUG)
+            // store via DAO
+            WriteLog(LoggingLevels.Debug, category, msg, clob, extraInfo);
+        }
+
+        /// <summary>
+        /// Inserts a verbose log
+        /// </summary>
+        /// <param name="msg">debug text</param>
+        public void Verbose(string category, string msg, string clob = "", string extraInfo = "")
+        {
+            // store via DAO
+            WriteLog(LoggingLevels.Verbose, category, msg, clob, extraInfo);
+        }
+
+        /// <summary>
+        /// Inserts a debug log
+        /// </summary>
+        /// <param name="msg">debug text</param>
+        public void WriteLog(LoggingLevels level, string category, string msg, string clob = "", string extraInfo = "")
+        {
+            // If logging at this level is ON
+            if (level <= logLevel)
             {
                 // store via DAO
-                tableErrorsDAO.Insert(CATEGORY_DEBUG, msg, clob, extraInfo);
+                tblLogs.Insert(level.ToString(), loggerClass, category, msg, clob, extraInfo);
             }
         }
     }
