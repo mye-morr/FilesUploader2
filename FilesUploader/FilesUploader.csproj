@@ -250,9 +250,12 @@
     <Compile Include="Constants\LoggingConstants.cs" />
     <Compile Include="Constants\PaymentConstants.cs" />
     <Compile Include="Constants\PlanConstants.cs" />
+    <Compile Include="Constants\SessionConstants.cs" />
     <Compile Include="Constants\Timezones.cs" />
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\GoalsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LogsController.cs" />
     <Compile Include="Controllers\PlansController.cs" />
@@ -279,6 +282,9 @@
     <Compile Include="DAO\TableUserCommunicationDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
     <Compile Include="DAO\TableUserTimezoneDAO.cs" />
+    <Compile Include="DAO\TablePenaltiesDAO.cs" />
+    <Compile Include="DAO\TableHabitsDAO.cs" />
+    <Compile Include="DAO\TableGoalsDAO.cs" />
     <Compile Include="DAO\TblLogsDAO.cs" />
     <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
@@ -286,6 +292,7 @@
     </Compile>
     <Compile Include="Handlers\BankHandler.cs" />
     <Compile Include="Handlers\CustomerHandler.cs" />
+    <Compile Include="Handlers\GoalsHandler.cs" />
     <Compile Include="Handlers\ScheduleHandler.cs" />
     <Compile Include="Handlers\FileHandler.cs" />
     <Compile Include="Handlers\PaymentHandler.cs" />
@@ -305,6 +312,13 @@
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Commands\InsertEventCommand.cs" />
+    <Compile Include="Models\Goals\Goal.cs" />
+    <Compile Include="Models\Goals\GoalCategories.cs" />
+    <Compile Include="Models\Goals\GoalUnits.cs" />
+    <Compile Include="Models\Goals\GoalTypes.cs" />
+    <Compile Include="Models\Goals\Habit.cs" />
+    <Compile Include="Models\Goals\Penalty.cs" />
+    <Compile Include="Models\Goals\PenaltyTypes.cs" />
     <Compile Include="Models\PhoneNumberTableModel.cs" />
     <Compile Include="Models\Plans\AppealedPlan.cs" />
     <Compile Include="Models\Plans\BoardModel.cs" />
@@ -341,6 +355,7 @@
     <Compile Include="Utilities\CommunicationUtilities.cs" />
     <Compile Include="Utilities\DateTimeUtilities.cs" />
     <Compile Include="Utilities\EventsGridBuilder.cs" />
+    <Compile Include="Utilities\Extensions.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
@@ -366,6 +381,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\Css\common.css" />
     <Content Include="Content\Css\account_create.css" />
+    <Content Include="Content\Css\goals_index.css" />
     <Content Include="Content\Css\home_schedule.css" />
     <Content Include="Content\Css\home_plans.css" />
     <Content Include="Content\Css\home_tables.css" />
@@ -566,6 +582,7 @@
     <Content Include="Scripts\FullCalendar\locales-all.min.js" />
     <Content Include="Scripts\FullCalendar\main.min.js" />
     <Content Include="Scripts\Js\account_create.js" />
+    <Content Include="Scripts\Js\goals_index.js" />
     <Content Include="Scripts\Js\home_schedule.js" />
     <Content Include="Scripts\Js\home_tables.js" />
     <Content Include="Scripts\Js\home_topics.js" />
@@ -756,6 +773,8 @@
     <Content Include="Views\Logs\Plans.cshtml" />
     <Content Include="Views\Plans\Board.cshtml" />
     <Content Include="Views\Shared\_LayoutNavBar.cshtml" />
+    <Content Include="Views\Goals\Index.cshtml" />
+    <Content Include="Views\Goals\Day.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

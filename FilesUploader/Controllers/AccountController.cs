@@ -115,10 +115,10 @@ namespace FilesUploader.Controllers
                         FormsAuthentication.SetAuthCookie(loginModel.Username, false);
 
                         // and set username and userId in session
-                        Session.Add(GeneralConstants.SESSION_VAR_USERNAME, loginModel.Username);
-                        Session.Add(GeneralConstants.SESSION_VAR_USERID, userId);
+                        Session.Add(SessionConstants.SESSION_VAR_USERNAME, loginModel.Username);
+                        Session.Add(SessionConstants.SESSION_VAR_USERID, userId);
                         // and also add roles to the session 
-                        Session.Add(GeneralConstants.SESSION_VAR_USERROLES, roleHandler.GetRolesForUser(userId));
+                        Session.Add(SessionConstants.SESSION_VAR_USERROLES, roleHandler.GetRolesForUser(userId));
 
                         // Get Bank tokens for this user
                         List<string> bankTokensForUser = tableUserBankAccountsDAO.GetBankTokens(userId);
@@ -135,10 +135,10 @@ namespace FilesUploader.Controllers
                         }
 
                         // and set bank verification status in session
-                        Session.Add(GeneralConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED, ViewBag.BankAccountVerified);
+                        Session.Add(SessionConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED, ViewBag.BankAccountVerified);
                         
                         // redirect based on user role
-                        switch (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]))
+                        switch (GeneralUtilities.GetHighestRole(Session[SessionConstants.SESSION_VAR_USERROLES] as string[]))
                         {
                             // Redirect all users to same page
                             case TableRoleInfoDAO.ROLE_ADMIN    : 

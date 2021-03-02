@@ -110,7 +110,7 @@ $(document).ready(function () {
     });
 
     // Auto fade the alerts after '10' seconds
-    $("#alerts").fadeTo(10000, 'slow').slideUp('slow', function () {
+    $('.auto-dismissible-alert:not(".d-none")').fadeTo(10000, 'slow').slideUp('fast', function () {
         $(this).slideUp('slow');
     });
 

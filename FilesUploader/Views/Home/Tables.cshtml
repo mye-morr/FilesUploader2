@@ -24,7 +24,7 @@
         else
         if (ViewBag.Message != null && !string.IsNullOrEmpty(ViewBag.Message))
         {
-            <div id="errorMsg" class="text-center alert alert-info">
+            <div id="errorMsg" class="text-center alert alert-info auto-dismissible-alert">
                 @ViewBag.Message
             </div>
         }

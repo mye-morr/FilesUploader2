@@ -115,6 +115,51 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to An error has occured.
+        /// </summary>
+        internal static string ErrorOccured {
+            get {
+                return ResourceManager.GetString("ErrorOccured", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Penatly Type.
+        /// </summary>
+        internal static string InvalidPenaltyType {
+            get {
+                return ResourceManager.GetString("InvalidPenaltyType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Session.
+        /// </summary>
+        internal static string InvalidSession {
+            get {
+                return ResourceManager.GetString("InvalidSession", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to InvalidSession.
+        /// </summary>
+        internal static string InvalidSessionCode {
+            get {
+                return ResourceManager.GetString("InvalidSessionCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Events Logged.
+        /// </summary>
+        internal static string NoEventsLogged {
+            get {
+                return ResourceManager.GetString("NoEventsLogged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The overseer {0} has no email address registered.
         /// </summary>
         internal static string NoMailForOverseer {
@@ -138,6 +183,33 @@ namespace FilesUploader {
         internal static string NonExistentPlan {
             get {
                 return ResourceManager.GetString("NonExistentPlan", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Points Logged.
+        /// </summary>
+        internal static string NoPointsLogged {
+            get {
+                return ResourceManager.GetString("NoPointsLogged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Schedule.
+        /// </summary>
+        internal static string NoSchedule {
+            get {
+                return ResourceManager.GetString("NoSchedule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No Weekly Goals.
+        /// </summary>
+        internal static string NoWeeklyGoals {
+            get {
+                return ResourceManager.GetString("NoWeeklyGoals", resourceCulture);
             }
         }
         

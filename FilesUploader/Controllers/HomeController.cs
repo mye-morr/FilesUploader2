@@ -19,7 +19,7 @@ namespace FilesUploader.Controllers
     /// are possible on our Home Page
     /// </summary>
     [Authorize(Roles = TableRoleInfoDAO.ROLE_USER_SUPERUSER_ADMIN)]
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
         // Query string fro topic
         private const string QUERY_STR_TOPIC = "t";
@@ -105,11 +105,11 @@ namespace FilesUploader.Controllers
         public ActionResult Plans()
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // get data for this model
                 PlansModel plansModel = new PlansModel();
-                plansModel.Plans = plansGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+                plansModel.Plans = plansGridBuilder.RetrieveData(UserId);
 
                 // Set title for viewbag
                 ViewBag.Title = "Plans";
@@ -136,10 +136,10 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     // invoke handler funtion to do the job
-                    planHandler.CreatePlan(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                    planHandler.CreatePlan(UserId,
                         createPlan.Name, createPlan.DtDue, createPlan.NumTimes, createPlan.Amount);
 
                     // redirect to plans page
@@ -158,7 +158,7 @@ namespace FilesUploader.Controllers
         public ActionResult Topics()
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // Obtain a topic name from query param
                 string topic = Request.QueryString[QUERY_STR_TOPIC];
@@ -172,7 +172,7 @@ namespace FilesUploader.Controllers
 
                 // Read values from database
                 HomeModel model = new HomeModel();
-                model.UploadedItems = gridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), topic);
+                model.UploadedItems = gridBuilder.RetrieveData(UserId, topic);
 
                 // Set items from TempData to ViewBag for display
                 ViewBag.FilesCount = TempData["FilesCount"];            // UploadFiles
@@ -205,10 +205,10 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     // Perform this action with handler
-                    fileHandler.Save(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                    fileHandler.Save(UserId,
                                  Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
                                  GeneralConstants.UPLOAD_DIR_RELATIVE_WEB,
                                  model.UploadForm.Name,
@@ -242,7 +242,7 @@ namespace FilesUploader.Controllers
             if (!string.IsNullOrEmpty(filePath))
             {
                 // Check if this file belongs to current user
-                if (fileHandler.IsUsersFile(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                if (fileHandler.IsUsersFile(UserId,
                     filePath))
                 {
                     string fileName = Path.GetFileName(filePath);
@@ -266,17 +266,17 @@ namespace FilesUploader.Controllers
         public FileResult DownloadFiles(long id, string dirName)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // if we get some directory name
                 if (!string.IsNullOrEmpty(dirName))
                 {
                     // Check if this file belongs to current user
-                    if (fileHandler.IsUsersFile(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                    if (fileHandler.IsUsersFile(UserId,
                         id))
                     {
                         // then create a zip file
-                        string zipFile = fileHandler.Zip(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                        string zipFile = fileHandler.Zip(UserId,
                                                      Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
                                                      id,
                                                      dirName);
@@ -304,15 +304,15 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     // Check if this file belongs to current user
-                    if (fileHandler.IsUsersFile(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                    if (fileHandler.IsUsersFile(UserId,
                         model.MoveFileForm.ExistingFilePath))
                     {
 
                         // Submit request to our file handler to move the file
-                        fileHandler.Move(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                        fileHandler.Move(UserId,
                                  Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
                                  model.MoveFileForm.ExistingFilePath,
                                  model.MoveFileForm.Name,
@@ -349,15 +349,15 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     // Check if this file belongs to current user
-                    if (fileHandler.IsUsersFile(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                    if (fileHandler.IsUsersFile(UserId,
                         model.DeleteFileForm.ExistingFilePath))
                     {
 
                         // Submit request to our file handler to move the file
-                        fileHandler.Delete(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                        fileHandler.Delete(UserId,
                                      Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
                                      model.DeleteFileForm.ExistingFilePath);
 
@@ -390,7 +390,7 @@ namespace FilesUploader.Controllers
         public ActionResult Tables(string tablename)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // If we got something in tablename
                 if (!string.IsNullOrEmpty(tablename))
@@ -422,7 +422,7 @@ namespace FilesUploader.Controllers
                     else
                     {
                         // create full name of the table which is combination of username and tablename
-                        string fullTablename = GeneralUtilities.GetTableName(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), tablename);
+                        string fullTablename = GeneralUtilities.GetTableName(Username, tablename);
 
                         // get data for this model
                         UserTablesModel userTablesModel = new UserTablesModel();
@@ -434,7 +434,7 @@ namespace FilesUploader.Controllers
                         // Set form file name if it exists
                         ViewBag.FormFileName = tablesHandler.FormFileExists(uploadDir: Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
                                                                             table: ViewBag.Title,
-                                                                            username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString()) ? 
+                                                                            username: Session[SessionConstants.SESSION_VAR_USERNAME].ToString()) ? 
                                                                             ViewBag.Title : null;
 
                         // Set viewbag items
@@ -464,7 +464,7 @@ namespace FilesUploader.Controllers
             if(ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     // Populate model with incoming values which may have to return 
                     // in case of an error
@@ -484,7 +484,7 @@ namespace FilesUploader.Controllers
                     };
 
                     // prefix username to tablename
-                    string fullTablename = GeneralUtilities.GetTableName(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), tablename);
+                    string fullTablename = GeneralUtilities.GetTableName(Username, tablename);
 
                     try
                     {
@@ -529,13 +529,13 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     try
                     {
                         // upload file using handler
                         tablesHandler.UploadFormFile(uploadDir: Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
-                                                     username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                     username: Username,
                                                      table: table,
                                                      file: model.FormFile);
 
@@ -566,11 +566,11 @@ namespace FilesUploader.Controllers
         public ActionResult FormFile(string table)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // Get path of the form file
                 var filePathOnServer = tablesHandler.GetFormFileNameWithPath(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
-                                                                            Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                            Username,
                                                                             table);
                 string filename = Path.GetFileName(filePathOnServer);
                 string contentType = FileUtilities.GetFileType(filename);
@@ -591,13 +591,13 @@ namespace FilesUploader.Controllers
         public ActionResult DeleteFormFile(string table)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 try
                 {
                     // Delete form file using handler
                     tablesHandler.DeleteFormFile(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
-                                                 Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                 Username,
                                                  table);
 
                     TempData["Message"] = "Form File Deleted Successfully";
@@ -624,11 +624,11 @@ namespace FilesUploader.Controllers
         public ActionResult DownloadForm(long id, string table)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // Populate the form file using handler
                 string filledFormFilePath = tablesHandler.FillFormFile(Server.MapPath(GeneralConstants.UPLOAD_DIR_RELATIVE_SERVER),
-                                                                       Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                                                                       Username,
                                                                        table, 
                                                                        id);
 
@@ -657,12 +657,12 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     try
                     {
                         // upload data from file using handler
-                        var rowsUploaded = tablesHandler.UploadDataFromExcel(username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                        var rowsUploaded = tablesHandler.UploadDataFromExcel(username: Username,
                                                                          tablename: table,
                                                                          file: model.ExcelFile);
 
@@ -694,10 +694,10 @@ namespace FilesUploader.Controllers
         public ActionResult ExcelFile(string table)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // Populate the excel using handler
-                byte[] excelData = tablesHandler.DownloadDataInExcel(username: Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(),
+                byte[] excelData = tablesHandler.DownloadDataInExcel(username: Username,
                                                                      tablename: table);
 
                 // form a filename which is same as that of table
@@ -728,9 +728,9 @@ namespace FilesUploader.Controllers
         public string GetSchedule(DateTime start, DateTime end)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
-                return scheduleGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), 
+                return scheduleGridBuilder.RetrieveData(UserId, 
                                                         start.Subtract(TimeSpan.FromDays(1)).Date, // start
                                                         start.AddDays(1).Date);                    // end  
             }
@@ -748,9 +748,9 @@ namespace FilesUploader.Controllers
         public string GetEvents(DateTime start)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
-                return eventsGridBuilder.RetrieveData(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                return eventsGridBuilder.RetrieveData(UserId,
                                                       start.Subtract(TimeSpan.FromDays(1)).Date, // start
                                                       start.AddDays(1).Date);                    // end 
             }
@@ -766,7 +766,7 @@ namespace FilesUploader.Controllers
         public ActionResult Schedule()
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 ViewBag.Message = TempData["Message"];
                 ViewBag.Error = TempData["Error"];
@@ -776,7 +776,7 @@ namespace FilesUploader.Controllers
                 ViewBag.Title = "Schedule";
 
                 // Set user's timezone
-                ViewBag.Timezone = tableUserTimezoneDAO.Select(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+                ViewBag.Timezone = tableUserTimezoneDAO.Select(UserId);
 
                 // Populate common view bag data
                 PopulateViewBag("Schedule");
@@ -804,12 +804,12 @@ namespace FilesUploader.Controllers
             if (ModelState.IsValid)
             {
                 // If the session is established
-                if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+                if (HasValidUserId)
                 {
                     try
                     {
                         // process schedule using handler
-                        scheduleHandler.ProcessSchedule(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), schedule);
+                        scheduleHandler.ProcessSchedule(UserId, schedule);
 
                         // show success
                         TempData["Message"] = "Changes saved on server";
@@ -837,10 +837,10 @@ namespace FilesUploader.Controllers
             ViewBag.PageType = type;
 
             // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
 
             // Set table in viewbag for display in menu
-            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+            ViewBag.Tables = userTablesDAO.GetTables(Username);
         }
     }
 }

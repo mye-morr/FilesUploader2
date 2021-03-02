@@ -16,7 +16,7 @@ namespace FilesUploader.DAO
         public const int TBL_COL_TIMESTAMP          = 1;
         public const int TBL_COL_LEVEL              = 2;
         public const int TBL_COL_CLASS              = 3;
-        public const int TBL_COL_CATERGORY          = 4;
+        public const int TBL_COL_CATEGORY           = 4;
         public const int TBL_COL_TEXT               = 5;
         public const int TBL_COL_CLOB               = 6;
         public const int TBL_COL_EXTRA_INFO         = 7;

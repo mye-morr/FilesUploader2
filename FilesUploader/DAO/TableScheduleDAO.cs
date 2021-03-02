@@ -152,6 +152,32 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Selects distinct categories for given user
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <returns></returns>
+        public List<string> SelectDistinctCategories(long userId)
+        {
+            // placeholder for categories
+            List<string> categories = new List<string>();
+
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+
+            var rows = Select($" SELECT DISTINCT [{ COL_NAMES[TBL_COL_CATEGORY] }] " +
+                              $" FROM { TBL_NAME } " +
+                              $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] } " +
+                              $" AND [{ COL_NAMES[TBL_COL_CATEGORY] }] IS NOT NULL", sqlParams);
+
+            if(rows != null && rows.Count > 0)
+                rows.ForEach(row => categories.Add(row[0]));
+
+            // return categories we found
+            return categories;
+        }
+
+        /// <summary>
         /// Deletes event from table
         /// </summary>
         /// <param name="userId">id of the user</param>

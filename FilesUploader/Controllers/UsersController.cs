@@ -16,7 +16,7 @@ namespace FilesUploader.Controllers
     /// Only User with Role Admin can access this page
     /// </summary>
     [Authorize(Roles = TableRoleInfoDAO.ROLE_ADMIN)]
-    public class UsersController : Controller
+    public class UsersController : BaseController
     {
         // Handler to process requests
         private UserManagementHandler userManagementHandler = null;
@@ -105,10 +105,10 @@ namespace FilesUploader.Controllers
             ViewBag.PageType = type;
 
             // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
 
             // Set table in viewbag for display in menu
-            ViewBag.Tables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+            ViewBag.Tables = userTablesDAO.GetTables(Username);
         }
     }
 }

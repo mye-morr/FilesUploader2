@@ -1,0 +1,378 @@
+﻿
+@{
+    ViewBag.Title = "Goals";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<!-- Moment JS -->
+<script src="~/Scripts/moment.min.js"></script>
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/goals_index.js?version=3200"></script>
+<!-- Custom CSS -->
+<link href="~/Content/Css/goals_index.css" rel="stylesheet" />
+
+<div id="globalMessages" class="auto-dismissible-alert text-center alert alert-info @(ViewBag.Message == null ? "d-none" : "")">
+    @ViewBag.Message
+</div>
+
+<div id="globalErrors" class="text-center alert alert-danger @(ViewBag.Error == null ? "d-none" : "")">
+    @ViewBag.Error
+</div>
+
+<div class="container">
+
+    <!-- Top Row -->
+    <div class="row text-center mt-3">
+        <div class="col d-flex flex-row justify-content-center">
+            <div class="btn-group btn-group-sm w-100 d-flex justify-content-center" role="group" id="weekDate">
+                <button class="btn btn-outline-secondary " onclick="prevWeek()">
+                    <i class="fa fa-arrow-left"></i>
+                </button>
+                <button class="btn btn-outline-secondary w-100 w-md-25 pl-4 pr-4">
+                    Week
+                </button>
+                <button class="btn btn-outline-secondary" onclick="nextWeek()">
+                    <i class="fa fa-arrow-right"></i>
+                </button>
+            </div>
+
+
+        </div>
+    </div>
+
+    <!--- Second Row -->
+    <div class="row mt-3">
+
+        <!-- Daily Goal -->
+        <div class="col-md-6 col-12">
+            <div class="card">
+                <div class="card-header pt-1 pb-1">
+                    <div class="row">
+                        <div class="col-8 pt-1 align-items-center">
+                            <h5 class="card-title align-items-center pt-1">Daily</h5>
+                        </div>
+                        <div class="col-4 pt-1 text-right">
+                            <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addDailyGoalModal">
+                                <i class="fa fa-plus mr-2"></i> Add Goal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="pl-3 mb-0" id="dailyGoals">
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Goal -->
+        <div class="col-md-6 col-12 mt-md-0 mt-4">
+            <div class="card">
+                <div class="card-header pt-1 pb-1">
+                    <div class="row">
+                        <div class="col-8 pt-1 align-items-center">
+                            <h5 class="card-title align-items-center pt-1">Weekly</h5>
+                        </div>
+                        <div class="col-4 pt-1 text-right">
+                            <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addWeeklyGoalModal">
+                                <i class="fa fa-plus mr-2"></i> Add Goal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="pl-3 mb-0" id="weeklyGoals">
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="row mt-3">
+
+        <!-- General Penalties -->
+        <div class="col-md-6 col-12">
+            <div class="card border-0">
+                <div class="card-body pl-md-3 pr-md-3 pl-0 pr-0">
+                    <div class="row">
+                        <div class="col-8">
+                            <h5 class="card-title">General Penalties</h5>
+                        </div>
+                        <div class="col-4 text-right">
+                            <button class="btn btn-outline-secondary btn-sm ml-1" onclick="Penalties.save()">
+                                <i class="fa fa-save mr-2"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-text mt-3">
+                        <table class="table table-sm" id="penalties">
+                            <thead>
+                                <tr>
+                                    <td class="text-left font-weight-bold border-top-0">Type</td>
+                                    <td class="text-right font-weight-bold border-top-0">Amount</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Good Bad Habits -->
+        <div class="col-md-6 col-12">
+            <div class="card border-0">
+                <div class="card-body pr-md-3 pl-0 pr-0">
+                    <div class="row">
+                        <div class="col-8">
+                            <h5 class="card-title">Good / Bad Habits</h5>
+                        </div>
+                        <div class="col-4 text-right">
+                            <button class="btn btn-outline-secondary btn-sm ml-1" onclick="Habits.addHabit()">
+                                <i class="fa fa-save mr-2"></i> Save
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-text mt-3">
+                        <table class="table table-sm" id="habits">
+                            <thead>
+                                <tr>
+                                    <td class="text-left border-top-0 border-right font-weight-bold">Name</td>
+                                    <td class="text-center border-top-0 border-right font-weight-bold">Acronym</td>
+                                    <td class="text-center border-top-0 border-right font-weight-bold">Plus points</td>
+                                    <td class="text-center border-top-0 font-weight-bold">Minus Points</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="addHabitInputs">
+                                    <td class="text-left border-right">
+                                        <input class="form-control form-control-sm" />
+                                    </td>
+                                    <td class="text-center border-right">
+                                        <input class="form-control form-control-sm" />
+                                    </td>
+                                    <td class="text-center border-right">
+                                        <input class="form-control form-control-sm" />
+                                    </td>
+                                    <td class="text-center">
+                                        <input class="form-control form-control-sm" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<!-- Add Daily Goal Modal -->
+<div class="modal fade" id="addDailyGoalModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-100 w-50" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Daily Goal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul style="list-style:none;" class="pl-3">
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="DGoals.checkChanged_GoalMinPoints(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="100" class="goal-input-field text-center border-bottom-black" />
+                                    points.
+                                </span>
+                                <small class="text-muted">Points are accumulated from following habits</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="DGoals.checkChanged_GoalMinMinutesCategory(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="70" class="goal-input-field text-center border-bottom-black" />
+                                    minutes in
+                                    @if (ViewBag.Categories != null && ViewBag.Categories.Count > 0)
+                                    {
+                                        @Html.DropDownList("scheduleCategories", new SelectList(ViewBag.Categories), htmlAttributes: new { @class = "form-control-sm", id = "scheduleCategories" })
+                                    }
+                                    else
+                                    {
+                                        <select id="scheduleCategories">
+                                            <option value="None">None</option>
+                                        </select>
+                                    }
+                                    category.
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="DGoals.checkChanged_GoalMinMinutesSchedule(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="90" class="goal-input-field text-center border-bottom-black" />
+                                    minutes logged in Schedule.
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="DGoals.checkChanged_GoalMinTimesErrand(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have
+                                    <input placeholder="2" class="goal-input-field text-center border-bottom-black" />
+                                    times
+                                    <input placeholder="anything you desire" class="goal-input-field-lg text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Anything that you may want to set your goal for.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="DGoals.save()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Weekly Goal Modal -->
+<div class="modal fade" id="addWeeklyGoalModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-100 w-50" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Weekly Goal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul style="list-style:none;" class="pl-3">
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="WGoals.checkChanged_GoalMinPoints(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="100" class="goal-input-field text-center border-bottom-black" />
+                                    points.
+                                </span>
+                                <small class="text-muted">Points are accumulated from following habits</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="WGoals.checkChanged_GoalMinMinutesCategory(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="70" class="goal-input-field text-center border-bottom-black" />
+                                    minutes in
+                                    @if (ViewBag.Categories != null && ViewBag.Categories.Count > 0)
+                                    {
+                                        @Html.DropDownList("scheduleCategories", new SelectList(ViewBag.Categories), htmlAttributes: new { @class = "form-control-sm", id = "scheduleCategories" })
+                                    }
+                                    else
+                                    {
+                                        <select id="scheduleCategories">
+                                            <option value="None">None</option>
+                                        </select>
+                                    }
+                                    category.
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="WGoals.checkChanged_GoalMinMinutesSchedule(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="90" class="goal-input-field text-center border-bottom-black" />
+                                    minutes logged in Schedule.
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="WGoals.checkChanged_GoalMinTimesErrand(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have
+                                    <input placeholder="2" class="goal-input-field text-center border-bottom-black" />
+                                    times
+                                    <input placeholder="anything you desire" class="goal-input-field-lg text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Anything that you may want to set your goal for.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter values before selecting this Goal</small>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="WGoals.save()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+

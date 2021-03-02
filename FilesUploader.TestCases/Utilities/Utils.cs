@@ -58,9 +58,9 @@ namespace FilesUploader.TestCases.Utilities
             var userId = Utils.GetMockUserId();
 
             var mockSession = new Mock<HttpSessionStateBase>();
-            mockSession.Setup(s => s[GeneralConstants.SESSION_VAR_USERID]).Returns(userId);
-            mockSession.Setup(s => s[GeneralConstants.SESSION_VAR_USERNAME]).Returns("testaccount");
-            mockSession.Setup(s => s[GeneralConstants.SESSION_VAR_USERROLES]).Returns(roleHandler.GetRolesForUser(userId));
+            mockSession.Setup(s => s[SessionConstants.SESSION_VAR_USERID]).Returns(userId);
+            mockSession.Setup(s => s[SessionConstants.SESSION_VAR_USERNAME]).Returns("testaccount");
+            mockSession.Setup(s => s[SessionConstants.SESSION_VAR_USERROLES]).Returns(roleHandler.GetRolesForUser(userId));
 
             // Get Bank tokens for this user
             List<string> bankTokensForUser = tableUserBankAccountsDAO.GetBankTokens(userId);
@@ -77,7 +77,7 @@ namespace FilesUploader.TestCases.Utilities
             }
 
             // and set bank verification status in session
-            mockSession.Setup(s => s[GeneralConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED]).Returns(bankAccountVerified);
+            mockSession.Setup(s => s[SessionConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED]).Returns(bankAccountVerified);
 
             //create mock of HttpServerUtilityBase
             var server = new Mock<HttpServerUtilityBase>();

@@ -135,6 +135,21 @@
   <data name="AppealSmsBody" xml:space="preserve">
     <value>{0} has appealed to you for non committment of plan. Please check your email.</value>
   </data>
+  <data name="ErrorOccured" xml:space="preserve">
+    <value>An error has occured</value>
+  </data>
+  <data name="InvalidPenaltyType" xml:space="preserve">
+    <value>Invalid Penatly Type</value>
+  </data>
+  <data name="InvalidSession" xml:space="preserve">
+    <value>Invalid Session</value>
+  </data>
+  <data name="InvalidSessionCode" xml:space="preserve">
+    <value>InvalidSession</value>
+  </data>
+  <data name="NoEventsLogged" xml:space="preserve">
+    <value>No Events Logged</value>
+  </data>
   <data name="NoMailForOverseer" xml:space="preserve">
     <value>The overseer {0} has no email address registered</value>
   </data>
@@ -143,6 +158,15 @@
   </data>
   <data name="NonExistentPlan" xml:space="preserve">
     <value>Plan with specified name does not exist</value>
+  </data>
+  <data name="NoPointsLogged" xml:space="preserve">
+    <value>No Points Logged</value>
+  </data>
+  <data name="NoSchedule" xml:space="preserve">
+    <value>No Schedule</value>
+  </data>
+  <data name="NoWeeklyGoals" xml:space="preserve">
+    <value>No Weekly Goals</value>
   </data>
   <data name="PlanStatusNotInProgress" xml:space="preserve">
     <value>Status can be updated for 'In Progress' plans only</value>

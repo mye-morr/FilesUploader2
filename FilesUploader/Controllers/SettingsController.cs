@@ -16,7 +16,7 @@ namespace FilesUploader.Controllers
     /// Controller to render and handle user settings page(s)
     /// </summary>
     [Authorize(Roles = TableRoleInfoDAO.ROLE_USER_SUPERUSER_ADMIN)]
-    public class SettingsController : Controller
+    public class SettingsController : BaseController
     {
         // Reference to the DAOs
         private TableUserBankAccountsDAO tableUserBankAccountsDAO;
@@ -79,13 +79,13 @@ namespace FilesUploader.Controllers
                 ViewBag.Message = msg;
 
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // Populate view bag for menu items
                 PopulateViewBag("Settings");
 
                 // ger current user's id
-                long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+                long userId = UserId;
 
                 // create new model for phone number to custom table mapping
                 var phoneNumbersToCustomTableModel = new List<PhoneNumberCustomTableModel>();
@@ -172,12 +172,12 @@ namespace FilesUploader.Controllers
         public ActionResult UpdateTimezone(string timezone)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 try
                 {
                     // insert or update user's timezone
-                    tableUserTimezoneDAO.InsertOrUpdate(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), timezone);
+                    tableUserTimezoneDAO.InsertOrUpdate(UserId, timezone);
                 }
                 catch (Exception e)
                 {
@@ -201,13 +201,13 @@ namespace FilesUploader.Controllers
         public ActionResult UpdateCommunication(string mobileNumber, string email)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 try
                 {
                     // handle via DAOs
-                    tableUserDevicesDAO.Update(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), mobileNumber);
-                    tableLoginInfoDAO.UpdateEmail(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()), email);
+                    tableUserDevicesDAO.Update(UserId, mobileNumber);
+                    tableLoginInfoDAO.UpdateEmail(UserId, email);
                 }
                 catch(Exception e)
                 {
@@ -233,7 +233,7 @@ namespace FilesUploader.Controllers
         public ActionResult VerifyBankAccount(VerifyBankAccountForm verifyBankAccountForm)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // and model state is valid
                 if(ModelState.IsValid)
@@ -242,7 +242,7 @@ namespace FilesUploader.Controllers
                     {
                         // verify via handler
                         bankHandler.VerifyAccount(stripeClient,
-                                              Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()),
+                                              UserId,
                                               verifyBankAccountForm.BankAccount.BankAccountToken,
                                               verifyBankAccountForm.Microdeposit1,
                                               verifyBankAccountForm.Microdeposit2);
@@ -271,7 +271,7 @@ namespace FilesUploader.Controllers
         public ActionResult AddBankAccount(BankAccountForm bankAccountForm)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // and model state is valid
                 if (ModelState.IsValid)
@@ -279,7 +279,7 @@ namespace FilesUploader.Controllers
                     try
                     {
                         // get userid from session
-                        long userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+                        long userId = UserId;
 
                         // fetch user's email
                         var userEmail = tableLoginInfoDAO.Select(userId)[TableLoginInfoDAO.TBL_COL_EMAIL];
@@ -300,7 +300,7 @@ namespace FilesUploader.Controllers
                             // then let us proceed to create a Stripe Customer account
                             // for this user, which is needed for Bank account 
                             // attachment
-                            stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, Session[GeneralConstants.SESSION_VAR_USERNAME].ToString(), userEmail);
+                            stripeCustomerId = customerHandler.CreateAccount(stripeClient, userId, Username, userEmail);
 
                         }
                         // Now that a bank accout has been created, attach it to the customer
@@ -332,7 +332,7 @@ namespace FilesUploader.Controllers
         public ActionResult UpdateTransactionManagement(List<PhoneNumberCustomTableModel> phoneNumberCustomTableModel)
         {
             // If the session is established
-            if (Session[GeneralConstants.SESSION_VAR_USERID] != null)
+            if (HasValidUserId)
             {
                 // and model state is valid
                 if (ModelState.IsValid)
@@ -340,7 +340,7 @@ namespace FilesUploader.Controllers
                     try
                     {
                         // get user for logged in user from session
-                        var userId = Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString());
+                        var userId = UserId;
 
                         // get the id of the device
                         var deviceIdStr = tableUserDevicesDAO.GetDeviceId(userId);
@@ -377,10 +377,10 @@ namespace FilesUploader.Controllers
             ViewBag.PageType = type;
 
             // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(Int64.Parse(Session[GeneralConstants.SESSION_VAR_USERID].ToString()));
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
 
             // get names of user's custom tables
-            var userTables = userTablesDAO.GetTables(Session[GeneralConstants.SESSION_VAR_USERNAME].ToString());
+            var userTables = userTablesDAO.GetTables(Username);
 
             // Set table in viewbag for display in menu
             ViewBag.Tables = userTables;

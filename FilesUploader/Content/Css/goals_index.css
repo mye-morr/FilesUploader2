@@ -1,0 +1,21 @@
+﻿
+
+.goal-input-field {
+    width: 50px;
+    border: none;
+}
+
+.goal-input-field-lg {
+    width: 200px;
+    border: none;
+}
+
+.border-bottom-black {
+    border-bottom: 1px solid black !important;
+    background-color: white;
+}
+
+.border-bottom-red {
+    border-bottom: 1px solid red !important;
+    background-color: cornsilk;
+}

@@ -10,7 +10,7 @@
     <base href="~/" />
     <!-- ======== [SCRIPTS   SECTION] ====== -->
     <!-- CSS for customizations for look feel -->
-    <link rel="stylesheet" href="~/Content/Css/common.css?version=14" />
+    <link rel="stylesheet" href="~/Content/Css/common.css?version=3200" />
     <!-- Bootstrap 4+ -->
     <link rel="stylesheet" href="~/Content/bootstrap.min.css" />
     <!-- Fontawesome is required for button icons -->
@@ -34,7 +34,7 @@
     <!-- Requried for typeahead functionality in search box event handling -->
     <script src="~/Scripts/typeahead.bundle.js"></script>
     <!-- Custom JS events / functions -->
-    <script type="module" src="~/Scripts/Js/common.js?version=3"></script>
+    <script type="module" src="~/Scripts/Js/common.js?version=3200"></script>
 
 </head>
 <body>
@@ -88,6 +88,10 @@
         <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Schedule" ? "selected-nav-item font-weight-bold" : "")">
             <i class="fa fa-calendar margin-right-10 c-green"></i>
             @Html.ActionLink("Schedule", "Schedule", "Home", null, null)
+        </div>
+        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Goals" ? "selected-nav-item font-weight-bold" : "")">
+            <i class="fa fa-soccer-ball-o margin-right-10 c-green"></i>
+            @Html.ActionLink("Goals", "Index", "Goals", null, null)
         </div>
 
         @if (ViewBag.Topics != null)
@@ -146,7 +150,7 @@
         </div>
 
         <!-- Menu to show for Users management -->
-        @if (GeneralUtilities.GetHighestRole(Session[GeneralConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
+        @if (GeneralUtilities.GetHighestRole(Session[SessionConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
         {
             <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
                 <i class="fa fa-users margin-right-10 c-green"></i>

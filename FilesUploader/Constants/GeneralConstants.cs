@@ -12,12 +12,6 @@ namespace FilesUploader.Constants
         public const string UPLOAD_DIR_RELATIVE_WEB = "./Uploads/";
         public const string FILE_UNIQUE_SEP = "_";
 
-        public const string SESSION_VAR_USERID   = "UserId";
-        public const string SESSION_VAR_USERNAME = "Username";
-        public const string SESSION_VAR_USERROLES = "UserRoles";
-        // Indicates that (atleast one) bank account of user is verified
-        public const string SESSION_VAR_BANK_ACCOUNT_VERIFIED = "BankAccountVerified";
-
         // possible actions
         public const string ACTION_SCHEDULE_ADD        = "Add";
         public const string ACTION_SCHEDULE_DELETE     = "Delete";
@@ -37,7 +31,7 @@ namespace FilesUploader.Constants
         public const string DEFAULT_TOPIC = "Home";
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "3.1";
+        public const string APP_VERSION = "3.2";
 
     }
 }

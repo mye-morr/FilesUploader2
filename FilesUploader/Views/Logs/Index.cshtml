@@ -7,7 +7,7 @@
 
 @if (ViewBag.Message != null)
 {
-    <div id="alerts" class="text-center p-1 alert" style="background-color: antiquewhite;">
+    <div class="auto-dismissible-alert text-center p-1 alert" style="background-color: antiquewhite;">
         <div>
             @ViewBag.Message
         </div>
@@ -71,7 +71,7 @@
                     <tr>
                         <td>@row[TblLogsDAO.TBL_COL_LEVEL]</td>
                         <td>@row[TblLogsDAO.TBL_COL_TIMESTAMP]</td>
-                        <td>@row[TblLogsDAO.TBL_COL_CATERGORY]</td>
+                        <td>@row[TblLogsDAO.TBL_COL_CATEGORY]</td>
                         <td>@row[TblLogsDAO.TBL_COL_TEXT]</td>
                         <td>@row[TblLogsDAO.TBL_COL_EXTRA_INFO]</td>
                     </tr>

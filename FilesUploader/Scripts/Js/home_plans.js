@@ -89,7 +89,7 @@ $(document).ready(function () {
     tail.DateTime("#duedatetime-picker-field", {
         dateFormat: "dd-mm-YYYY",
         timeFormat: "GG:ii:ss A",
-        time12h: true, 
+        //time12h: true,    // 12 hr clock is buggy
         position: "right"
     });
 

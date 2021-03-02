@@ -81,7 +81,7 @@
                             </div>
 
                             <!-- If user has atleast one bank account verified, show an amount which can be committed to this plan -->
-                            @if (Boolean.Parse(Session[GeneralConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED].ToString()))
+                            @if (Boolean.Parse(Session[SessionConstants.SESSION_VAR_BANK_ACCOUNT_VERIFIED].ToString()))
                             {
                                 <div class="form-group w-100">
                                     @Html.LabelFor(model => model.CreatePlan.Amount, new { @class = "control-label" })
