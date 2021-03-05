@@ -85,6 +85,7 @@ $(document).ready(function () {
         });
 
 
+    /*
     // Initialize Date time picker from tail
     tail.DateTime("#duedatetime-picker-field", {
         dateFormat: "dd-mm-YYYY",
@@ -92,8 +93,9 @@ $(document).ready(function () {
         //time12h: true,    // 12 hr clock is buggy
         position: "right"
     });
+    */
 
-    /*
+    
     $('#duedatetime-picker').datetimepicker({
         format: 'DD-MM-YYYY h:mm:ss A',
 
@@ -110,6 +112,6 @@ $(document).ready(function () {
             close: 'fa fa-times'
         }
     });
-    */
+    
 
 });

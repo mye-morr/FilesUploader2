@@ -571,6 +571,7 @@
     <Content Include="Content\TailDatetime\tail.datetime-harx-dark.min.css" />
     <Content Include="Content\TailDatetime\tail.datetime-harx-light.css" />
     <Content Include="Content\TailDatetime\tail.datetime-harx-light.min.css" />
+    <Content Include="Content\technovista_bootstrap-datetimepicker.min.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
@@ -724,6 +725,7 @@
     <Content Include="Scripts\popper.js" />
     <Content Include="Scripts\popper.min.js" />
     <Content Include="Scripts\tail.datetime.min.js" />
+    <Content Include="Scripts\technovista_bootstrap-datetimepicker.min.js" />
     <Content Include="Scripts\typeahead.bundle.js" />
     <Content Include="Scripts\umd\popper-utils.js" />
     <Content Include="Scripts\umd\popper-utils.min.js" />

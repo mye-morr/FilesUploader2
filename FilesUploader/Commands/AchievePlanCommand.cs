@@ -110,6 +110,19 @@ namespace FilesUploader.Commands
                 // insert log
                 logger.Debug(nameof(LogCategories.Plan), $"Updating outcome to '{ PlanOutcomes.ACHIEVED }' for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");
             }
+            // otherwise if the times planned and achieved are same
+            else if(timesPlanned == timesAchieved)
+            {
+                // then user has already achieved the plan target
+                // respond to user
+                response = String.Format(Strings.AchievePlanAlreadyCompleted, choosenPlan[TablePlansDAO.TBL_COL_NAME]);
+
+                // to avoid exception
+                rowsUpdated = 1;
+
+                // insert log
+                logger.Debug(nameof(LogCategories.Plan), $"Doing nothing as timesPlanned={timesPlanned} and timesAchieved={timesAchieved} are same for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");
+            }
             // otherwise user is informing us
             // that he/she has achieved a plan one (more) time
             // so increment the times achieved field

@@ -61,6 +61,15 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You have already completed &apos;{0}&apos;.
+        /// </summary>
+        internal static string AchievePlanAlreadyCompleted {
+            get {
+                return ResourceManager.GetString("AchievePlanAlreadyCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Congratulations on achieveing your target.
         /// </summary>
         internal static string AchievePlanCongratulations {
