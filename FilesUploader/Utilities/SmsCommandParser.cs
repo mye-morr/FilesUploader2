@@ -133,10 +133,18 @@ namespace FilesUploader.Utilities
                         return new InsertRowCommand(tablename, valuesToInsert);
                     }
                 }
+
+                // -----------------------------------------------------------------------------
+                // Now that nothing matched, we will insert the command in the TblEvents table
+                // -----------------------------------------------------------------------------
+
+                // If we reach here, means nothing is matching
+                // so insert the command data in events table
+                return new InsertEventCommand(command.Trim().Split(','));
             }
 
             // If we reach here, the command is not valid, so throw exception
-            throw new Exception(UIConstants.SMS_ERRORS[2]);
+            //throw new Exception(UIConstants.SMS_ERRORS[2]);
         }
 
         /// <summary>
