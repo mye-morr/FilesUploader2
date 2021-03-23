@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using System.Globalization;
 using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
+using FilesUploader.Models.Goals;
 
 namespace FilesUploader.Controllers
 {
@@ -28,6 +29,7 @@ namespace FilesUploader.Controllers
         // reference to handler
         private readonly WebHookHandler webHookHandler;
         private readonly PaymentHandler paymentHandler;
+        private readonly GoalsHandler goalsHandler;
         #endregion
 
         #region DAOs
@@ -42,6 +44,10 @@ namespace FilesUploader.Controllers
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
         private readonly TableLoginInfoDAO tableLoginInfoDAO;
         private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
+        private readonly TableEventsDAO tableEventsDAO;
+        private readonly TablePenaltiesDAO tablePenaltiesDAO;
+        private readonly TableGoalsDAO tableGoalsDAO;
         #endregion
 
         #region Stripe
@@ -70,11 +76,17 @@ namespace FilesUploader.Controllers
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
             tableUserCommunicationDAO = new TableUserCommunicationDAO();
             tableLoginInfoDAO = new TableLoginInfoDAO();
+            tableHabitsDAO = new TableHabitsDAO();
+            tableEventsDAO = new TableEventsDAO();
+            tablePenaltiesDAO = new TablePenaltiesDAO();
+            tableGoalsDAO = new TableGoalsDAO();
 
             // instantitate handler
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO, 
-                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO);
+                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, 
+                                                tableEventsDAO);
+            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
 
             // instantitate logger
             logger = new Logger<WebHookController>();
@@ -142,6 +154,29 @@ namespace FilesUploader.Controllers
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
                 return Charge(userId, amountInCents, reason, sessionJson, PaymentConstants.ChargeFor.ChillPill);
+            }
+
+            // return 0 indicating no one was charged
+            return Json(new { response = 0 });
+        }
+        #endregion
+
+        #region public ActionResult DoCharge(long userId, long amountInCents, string reason, PaymentConstants.ChargeFor chargeFor, string sessionJson, string authKey)
+        /// <summary>
+        /// Charges a given user a specified amount for stated reason
+        /// </summary>
+        /// <param name="userId">If of user to be charged</param>
+        /// <param name="amountInCents">Amount in cents to be charged</param>
+        /// <param name="reason">reason for charge</param>
+        /// <param name="sessionJson">JSON for the object to be stored in charge</param>
+        /// <param name="authKey">authorization key for invocation</param>
+        /// <returns>amount charged from user</returns>
+        public ActionResult DoCharge(long userId, long amountInCents, string reason, PaymentConstants.ChargeFor chargeFor, string sessionJson, string authKey)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                return Charge(userId, amountInCents, reason, sessionJson, chargeFor);
             }
 
             // return 0 indicating no one was charged
@@ -371,6 +406,72 @@ namespace FilesUploader.Controllers
                 {
                     return Error(e.Message);
                 }
+            }
+
+            return Unauthorized();
+        }
+        #endregion
+
+        #region public ActionResult ComputePenalty(string authKey)
+        /// <summary>
+        /// Computes penalty for the user for non achievement of goals 
+        /// </summary>
+        /// <param name="authKey">API Authorization key</param>
+        /// <returns></returns>
+        public ActionResult ComputePenalty(string authKey)
+        {
+            // we key is valid, move ahead
+            if(GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                // get current week
+                var currentWeek = DateTime.Now.StartOfWeek(DayOfWeek.Monday);
+
+                // get all users
+                var usersInfo = tableLoginInfoDAO.SelectAll();
+
+                // if we got any
+                if(usersInfo != null)
+                {
+                    // go over each user
+                    foreach(var userInfo in usersInfo)
+                    {
+                        // get id of user
+                        var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
+
+                        // get goals and penalties for user
+                        var dailyGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, currentWeek);
+                        var weeklyGoals = goalsHandler.GetGoals(userId, GoalTypes.Weekly, currentWeek);
+                        var penalties = goalsHandler.GetPenalties(userId);
+
+                        // get state of user in the current week
+                        var userStateData = webHookHandler.ComputeUserStateForPenalty(userId, currentWeek, dailyGoals, weeklyGoals);
+
+                        // Compute penalty charges
+                        var penaltyCharges = webHookHandler.ComputePenalties(dailyGoals, weeklyGoals, penalties,
+                                                                             userStateData.PointsLoggedInHabitsDayWise,
+                                                                             userStateData.MinutesLoggedCategoryWiseDaily,
+                                                                             userStateData.MinutesLoggedDayWise,
+                                                                             userStateData.PointsLoggedInHabitsWeekly,
+                                                                             userStateData.MinutesLoggedCategoryWiseWeekly,
+                                                                             userStateData.MinutesLoggedWeekly,
+                                                                             userStateData.ErrandsLoggedDayWise,
+                                                                             userStateData.ErrandsLoggedWeekly,
+                                                                             userStateData.NoEvents);
+
+                        // go over each charge
+                        foreach (var penaltyCharge in penaltyCharges)
+                        {
+                            // Charge this user
+                            Charge(userId, penaltyCharge.Amount, penaltyCharge.Reason, string.Empty, PaymentConstants.ChargeFor.Penalty);
+
+                            // Insert in log
+                            logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={userId}/{penaltyCharge.Reason}");
+                        }
+                    }
+                }
+
+                // all good
+                return Ok();
             }
 
             return Unauthorized();

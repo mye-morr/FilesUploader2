@@ -84,12 +84,6 @@ namespace FilesUploader.Handlers
 
                     try
                     {
-                        #region Don't charge in reality as of now
-                        /*
-                         * 
-                         * COMMENTED AS WE DO NOT WANT TO CHARGE USER AT THE MOMENT
-                         * 
-                
                         // Create a charge for the user
                         var options = new ChargeCreateOptions
                         {
@@ -101,22 +95,6 @@ namespace FilesUploader.Handlers
                         };
                         var service = new ChargeService(stripeClient);
                         return service.Create(options);
-                        
-                         *
-                         */
-                        #endregion
-
-                        // Return mock charge for testing
-                        // Charge is created with pending status
-                        return new Charge()
-                        {
-                            Id = $"ch_0000{new Random().Next(1000, 9999)}00000000{new Random().Next(1000, 9999)}0000",
-                            Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
-                            Amount = chargeItemPrice,
-                            Status = Events.ChargePending.Split('.')[1],
-                            Source = new BankAccount() { Id = bankAccount },
-                            Description = chargeItemDesc
-                        };
 
                     }
                     catch(StripeException se)

@@ -78,15 +78,8 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static string ToString(object value)
         {
-            // assume nothing initially
-            string convertedValue = null;
-
-            // if we got something
-            if (value != null)
-                convertedValue = value.ToString();
-
             // return what we converted
-            return convertedValue;
+            return value?.ToString();
         }
 
         /// <summary>
@@ -96,7 +89,8 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static long ToLong(object value)
         {
-            return Int64.Parse(value.ToString());
+            Int64.TryParse(value?.ToString(), out long longValue);
+            return longValue;
         }
 
         /// <summary>
@@ -106,7 +100,22 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static int ToInt(object value)
         {
-            return Int32.Parse(value.ToString());
+            Int32.TryParse(value?.ToString(), out int intValue);
+            return intValue; 
         }
+
+        #region public static long ToCents(double amount)
+        public static long ToCents(double amount)
+        {
+            return (long)(amount * 100);
+        }
+        #endregion
+
+        #region public static double ToDollar(long amountInCents) 
+        public static double ToDollar(long amountInCents)
+        {
+            return amountInCents > 0 ? amountInCents / 100f : 0;
+        }
+        #endregion
     }
 }

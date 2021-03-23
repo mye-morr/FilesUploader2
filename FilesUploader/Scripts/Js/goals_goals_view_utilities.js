@@ -1,0 +1,437 @@
+﻿$(document).ready(function () {
+
+    /**********************************************************************/
+    /*                                GOALS                               */
+    /**********************************************************************/
+
+    var GoalsViewUtilities = function () {
+
+        var self = this;
+
+        // Backend API URLs
+        self.UPDATE_GOAL = document.baseURI + '/Goals/UpdateGoal?';
+        self.DELETE_GOAL = document.baseURI + '/Goals/DeleteGoal?';
+
+        // deletes a goal
+        self.deleteGoal = function (goalRef, goalsType, id) {
+           
+            // remove goal in backend and on UI
+            self._deleteGoal(id)
+                .then(function () {
+                    // remove the goal from UI
+                    self._removeGoalFromUi(goalRef);
+
+                    // show message for success
+                    showGlobalMessage('Goal deleted successfully');
+
+                    // if no goals are left, show no goals message
+                    if (self.areNoGoalsLeft(goalsType))
+                        self.showNoGoalsMessage(goalsType);
+                });
+        };
+
+        // edits a goal
+        self.editGoal = function (goalRef, goalsType, id, type, date, category, duration, unit, info, penalty) {
+
+            // get edit goal
+            var goal = self._getEditGoalUi(goalsType, category);
+
+            // show goal on UI
+            var div = self._getGoalDisplayDiv(goalRef)
+            div.innerHTML = goal.outerHTML;
+
+            // set values for input
+            self._setValues(div, goalsType, id, type, date, category, duration, unit, info, penalty);
+
+            // get reference to buttons
+            var buttons = self._getGoalButtonsDiv(goalRef).querySelectorAll('i');
+
+            // show relevant buttons
+            buttons[0].classList.add('d-none');     // edit
+            buttons[1].classList.remove('d-none');  // cancel
+            buttons[2].classList.remove('d-none');  // submit
+            buttons[3].classList.add('d-none');     // delete
+        }; 
+
+        // cancels editing a goal on UI
+        self.cancelEdit = function (goalRef, goalsType, id, type, date, category, duration, unit, info, penalty) {
+
+            // get html for the goal
+            var goal = self._getGoalForUi(goalsType, id, type, date, category, duration, unit, info, penalty);
+
+            // get reference to buttons
+            var buttons = self._getGoalButtonsDiv(goalRef).querySelectorAll('i');
+
+            // show goal on UI
+            self._getGoalDisplayDiv(goalRef).innerHTML = goal.querySelector('div div').innerHTML;
+
+            // show relevant buttons
+            buttons[0].classList.remove('d-none');      // edit
+            buttons[1].classList.add('d-none');         // cancel
+            buttons[2].classList.add('d-none');         // submit
+            buttons[3].classList.remove('d-none');      // delete
+        };
+
+        // submits goal to server which is edited
+        self.submitGoal = function (goalRef, goalsType, id, category) {
+
+            // get values from form
+            var goalData = self._getValues(self._getGoalDisplayDiv(goalRef), goalsType, id, category);
+
+            // if we got the data
+            if (goalData != undefined) {
+
+                // get reference to buttons
+                var buttons = self._getGoalButtonsDiv(goalRef).querySelectorAll('i');
+
+                // Post to server
+                self._updateGoal(goalData)
+                    .then(function (response) {
+
+                        // once goal is submitted, show on  UI
+                        var goal = self._getGoalForUi(goalsType, response.Id, response.Type, response.Date, response.Category, response.Duration, response.Unit, response.Info, response.Penalty);
+
+                        // show goal on UI
+                        self._getGoalDisplayDiv(goalRef).innerHTML = goal.querySelector('div div').innerHTML;
+
+                        // show relevant buttons
+                        buttons[0].classList.remove('d-none');      // edit
+                        buttons[1].classList.add('d-none');         // cancel
+                        buttons[2].classList.add('d-none');         // submit
+                        buttons[3].classList.remove('d-none');      // delete
+
+                        // show message for success
+                        showGlobalMessage('Goal updated successfully');
+                    });
+            }
+        };
+
+        // Submits data to server for goal update
+        self._updateGoal = function (goalData) {
+
+            let options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                        'application/json;charset=utf-8'
+                },
+                body: JSON.stringify(goalData)
+            }
+
+            // Post to server
+            return fetch(self.UPDATE_GOAL, options)
+                .then(function (response) {
+
+                    if (response.url && response.url.includes('/Account/Login'))
+                        // send user to login
+                        redirectToLoginPage();
+
+                    return response.json();
+                });
+        };
+
+        // Submits data to server for goal delete
+        self._deleteGoal = function (goalId) {
+
+            let options = {
+                method: 'POST',
+                headers: {
+                    'Content-Type':
+                        'application/json;charset=utf-8'
+                }
+            }
+
+            // Post to server
+            return fetch(self.DELETE_GOAL + new URLSearchParams({
+                "goalId": parseInt(goalId)
+            }), options)
+                .then(function (response) {
+
+                    if (response.url && response.url.includes('/Account/Login'))
+                        // send user to login
+                        redirectToLoginPage();
+
+                    return response.json();
+                });
+        };
+
+        // get goal html to be put on UI
+        self._getGoalForUi = function (goalsType, id, type, date, category, duration, unit, info, penalty) {
+            switch (goalsType) {
+                case GOAL_TYPE_DAILY: {
+                    return DGoals.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                }
+                case GOAL_TYPE_WEEKLY: {
+                    return WGoals.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                }
+            }
+        };
+
+        // removes the goal from UI
+        self._removeGoalFromUi = function (goalRef) {
+            self._getGoalParent(goalRef).remove();
+        }
+
+        // gets goal parent till 'li'
+        self._getGoalParent = function (goalRef) {
+            return goalRef.parentElement.parentElement.parentElement;
+        }
+
+        // get reference to goal display div
+        self._getGoalDisplayDiv = function(goalRef) {
+            return self._getGoalParent(goalRef).querySelectorAll('div')[1];
+        };
+
+        // get the reference to goal buttons div
+        self._getGoalButtonsDiv = function(goalRef) {
+            return self._getGoalParent(goalRef).querySelectorAll('div')[3];
+        };
+
+        // get the edit goal view for UI
+        self._getEditGoalUi = function (goalsType, category) {
+
+            var goalModal = undefined;
+
+            // get reference to goal modal
+            if (goalsType == GOAL_TYPE_DAILY)
+                goalModal = document.getElementById('addDailyGoalModal');
+            if (goalsType == GOAL_TYPE_WEEKLY)
+                goalModal = document.getElementById('addWeeklyGoalModal');
+
+            // get li in the modal
+            listItems = goalModal.getElementsByTagName('li');
+
+            var div = document.createElement('div');
+            'd-flex flex-column mb-2'.split(' ').forEach((v, i, a) => div.classList.add(v)); 
+            div.innerHTML = listItems[category].querySelector('div.flex-column').innerHTML;
+
+            return div;
+        }
+
+        // shows no goals message in list in case there are no goals
+        self.showNoGoalsMessage = function (goalsType) {
+            // get reference to goal modal
+            if (goalsType == GOAL_TYPE_DAILY)
+                DGoals.showNoGoalsMessage();
+            if (goalsType == GOAL_TYPE_WEEKLY)
+                WGoals.showNoGoalsMessage();
+        };
+
+        // checks if no goals are left in goal list
+        self.areNoGoalsLeft = function (goalsType) {
+            // get reference to goal modal
+            if (goalsType == GOAL_TYPE_DAILY)
+                return DGoals.areNoGoalsLeft();
+            if (goalsType == GOAL_TYPE_WEEKLY)
+                return WGoals.areNoGoalsLeft();
+        };
+
+        // set values in the input boxes
+        self._setValues = function (ref, goalsType, id, type, date, category, duration, unit, info, penalty) {
+
+            // get inputs
+            var inputs = ref.querySelectorAll('input');
+            for (var i = 0; i < inputs.length; i++) {
+                inputs[i].removeAttribute('disabled');
+            }
+
+            switch (category) {
+                case GOAL_CATEGORY_HABITS: {
+
+                    // and set values
+                    inputs[0].value = duration; // points
+                    inputs[1].value = penalty; // penalty
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_SCHEDULE: {
+
+                    // and set values
+                    inputs[0].value = duration; // minutes
+                    inputs[1].value = penalty; // penalty
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_CATEGORY: {
+
+                    // get selects
+                    var selects = ref.querySelectorAll('select');
+                    selects[0].value = info; // category
+                    selects[0].removeAttribute('disabled');
+
+                    // and set values
+                    inputs[0].value = duration; // minutes
+                    inputs[1].value = penalty; // penalty
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_ERRAND: {
+
+                    // and set values
+                    inputs[0].value = duration; // times
+                    inputs[1].value = info; // errand
+                    inputs[2].value = penalty; // penalty
+
+                    break;
+                }
+            }
+        }
+
+        // get values from the input boxes
+        self._getValues = function (ref, goalsType, id, category) {
+
+            // get inputs
+            var inputs = ref.querySelectorAll('input');
+
+            // palceholder for goal data
+            var goalData = undefined;
+
+            switch (category) {
+                case GOAL_CATEGORY_HABITS: {
+
+                    // get reference to points
+                    var points = inputs[0];
+                    var penalty = inputs[1];
+
+                    // indicator if form has error
+                    var hasError = false
+
+                    // if value for points/penalty is not defined
+                    if (points.value == '' || penalty.value == '') {
+                        hasError = true;
+                        self.showError(ref);
+                    }
+
+                    // move ahead if all good
+                    if (!hasError) {
+
+                        // add goal to list
+                        goalData = {
+                            Id: id,
+                            Type: goalsType,
+                            Category: GOAL_CATEGORY_HABITS,
+                            Unit: GOAL_UNIT_POINTS,
+                            Duration: parseInt(points.value),
+                            Info: undefined,
+                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Penalty: parseFloat(penalty.value)
+                        };
+
+                    }
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_SCHEDULE: {
+
+                    // get reference to inputs
+                    var minutes = inputs[0];
+                    var penalty = inputs[1];
+
+                    // indicator if form has error
+                    var hasError = false
+
+                    // if value for points/penalty is not defined
+                    if (minutes.value == '' || penalty.value == '') {
+                        hasError = true;
+                        self.showError(ref);
+                    }
+
+                    // move ahead if all good
+                    if (!hasError) {
+
+                        // add goal to list
+                        goalData = {
+                            Id: id,
+                            Type: goalsType,
+                            Category: GOAL_CATEGORY_SCHEDULE,
+                            Unit: GOAL_UNIT_MINS,
+                            Duration: parseInt(minutes.value),
+                            Info: undefined,
+                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Penalty: parseFloat(penalty.value)
+                        };
+
+                    }
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_CATEGORY: {
+
+                    // get selects
+                    var selects = ref.querySelectorAll('select');
+                    var category = selects[0];
+
+                    // get reference to inputs
+                    var minutes = inputs[0];
+                    var penalty = inputs[1];
+
+                    // indicator if form has error
+                    var hasError = false
+
+                    // if value for minutes/penalty is not defined or category is not selected
+                    if (minutes.value == '' || penalty.value == '' || category.value == 'None') {
+                        hasError = true;
+                        self.showError(ref);
+                        ref.checked = false;
+                    }
+
+                    // move ahead if all good
+                    if (!hasError) {
+
+                        // add goal to list
+                        goalData = {
+                            Id: id,
+                            Type: goalsType,
+                            Category: GOAL_CATEGORY_CATEGORY,
+                            Unit: GOAL_UNIT_MINS,
+                            Duration: parseInt(minutes.value),
+                            Info: category.value,
+                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Penalty: parseFloat(penalty.value)
+                        };
+                    }
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_ERRAND: {
+
+                    // and set values
+                    var times = inputs[0].value; // times
+                    var errand = inputs[1].value; // errand
+                    var penalty = inputs[2].value; // penalty
+
+                    goalData = {
+                        Id: id,
+                        Type: goalsType,
+                        Category: GOAL_CATEGORY_ERRAND,
+                        Unit: GOAL_UNIT_TIMES,
+                        Duration: parseInt(times.value),
+                        Info: errand.value,
+                        Date: Week.ISO(Week.getCurrWkStart()),
+                        Penalty: parseFloat(penalty.value)
+                    };
+
+                    break;
+                }
+            }
+
+            // return goal data
+            return goalData;
+        }
+
+        // shows error message
+        self.showError = function (ref) {
+            ref.getElementsByClassName('error')[0].classList.remove('d-none');
+        };
+
+    };
+
+    window.GoalsViewUtils = new GoalsViewUtilities();
+
+});

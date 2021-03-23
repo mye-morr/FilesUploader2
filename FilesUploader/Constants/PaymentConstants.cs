@@ -12,7 +12,7 @@ namespace FilesUploader.Constants
     /// </summary>
     public class PaymentConstants
     {
-        public enum ChargeFor { Plan, ChillPill }
+        public enum ChargeFor { Plan, ChillPill, Penalty, Testing }
         public enum ChargeType { Charge, Refund }
         public enum ChargeStatus { Pending, Succeeded, Failed, NotCharged }
 

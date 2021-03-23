@@ -243,5 +243,53 @@ namespace FilesUploader.Controllers
             return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
         }
         #endregion
+
+        #region public JsonResult UpdateGoal(Goal goal)
+        /// <summary>
+        /// Updates goal for the user
+        /// </summary>
+        /// <param name="goal">goals to be updated</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult UpdateGoal(Goal goal)
+        {
+            // if we have session
+            if (HasValidUserId)
+            {
+                // process via handler
+                goalsHandler.UpdateGoal(UserId, goal);
+
+                // return added goals for this user
+                return Json(goal, JsonRequestBehavior.AllowGet);
+            }
+
+            // return invalid session
+            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
+        }
+        #endregion
+
+        #region public JsonResult DeleteGoal(long goalId)
+        /// <summary>
+        /// Deletes goal for the user
+        /// </summary>
+        /// <param name="goal">goals to be updated</param>
+        /// <returns></returns>
+        [HttpPost]
+        public JsonResult DeleteGoal(long goalId)
+        {
+            // if we have session
+            if (HasValidUserId)
+            {
+                // process via handler
+                goalsHandler.DeleteGoal(UserId, goalId);
+
+                // return added goals for this user
+                return Json(goalId, JsonRequestBehavior.AllowGet);
+            }
+
+            // return invalid session
+            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
+        }
+        #endregion
     }
 }

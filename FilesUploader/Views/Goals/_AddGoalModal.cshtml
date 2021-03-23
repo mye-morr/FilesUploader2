@@ -1,0 +1,110 @@
+﻿<script src="~/Scripts/Js/goals_goals_utilities.js"></script>
+<div class="modal fade" id="@ViewBag.ModalId" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered mw-100 w-50" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add @ViewBag.ModalTitle Goal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <ul style="list-style:none;" class="pl-2 pr-2">
+
+                    <!-- Habits -->
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="@(ViewBag.JsObj).checkChanged_GoalMinPoints(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="100" class="goal-input-field text-center border-bottom-black" />
+                                    points otherwise a penalty of $
+                                    <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Points are accumulated from following habits</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter all values</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Schedule -->
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="@(ViewBag.JsObj).checkChanged_GoalMinMinutesSchedule(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="90" class="goal-input-field text-center border-bottom-black" />
+                                    minutes logged in <i>Schedule</i> otherwise a penalty of $
+                                    <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter all values</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Category -->
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="@(ViewBag.JsObj).checkChanged_GoalMinMinutesCategory(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have a minimum of
+                                    <input placeholder="70" class="goal-input-field text-center border-bottom-black" />
+                                    minutes in
+                                    @if (ViewBag.Categories != null && ViewBag.Categories.Count > 0)
+                                    {
+                                        @Html.DropDownList("scheduleCategories", new SelectList(ViewBag.Categories), htmlAttributes: new { @class = "form-control-sm", id = "scheduleCategories" })
+                                    }
+                                    else
+                                    {
+                                        <select id="scheduleCategories">
+                                            <option value="None">None</option>
+                                        </select>
+                                    }
+                                    category otherwise a penalty of $
+                                    <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Create items in schedule on daily basis to meet this goal.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter all values</small>
+                            </div>
+                        </div>
+                    </li>
+
+                    <!-- Errand -->
+                    <li class="mt-3">
+                        <div class="row">
+                            <div class="col-1">
+                                <input type="checkbox" class="form-check form-check-inline" onchange="@(ViewBag.JsObj).checkChanged_GoalMinTimesErrand(this)" />
+                            </div>
+                            <div class="col-11 pl-0 d-flex flex-column">
+                                <span>
+                                    Have
+                                    <input placeholder="2" class="goal-input-field text-center border-bottom-black" />
+                                    times
+                                    <input placeholder="anything you desire" class="goal-input-field-lg text-center border-bottom-black" />
+                                    otherwise a penalty of $
+                                    <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
+                                </span>
+                                <small class="text-muted">Anything that you may want to set your goal for.</small>
+                                <small class="d-none text-danger font-weight-bold error">Please enter all values</small>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="@(ViewBag.JsObj).save()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>

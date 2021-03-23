@@ -20,7 +20,8 @@ namespace FilesUploader.DAO
         public const int TBL_COL_DURATION   = 5;
         public const int TBL_COL_UNIT       = 6;
         public const int TBL_COL_INFO       = 7;
-        public const int TBL_MAX_COLS       = 8;
+        public const int TBL_COL_PENALTY    = 8;
+        public const int TBL_MAX_COLS       = 9;
 
         // table name in database
         public const string TBL_NAME = "TblGoals";
@@ -35,7 +36,8 @@ namespace FilesUploader.DAO
                                                 { TBL_COL_CATEGORY  , "category"},
                                                 { TBL_COL_DURATION  , "duration"},
                                                 { TBL_COL_UNIT      , "unit"    },
-                                                { TBL_COL_INFO      , "info"    }
+                                                { TBL_COL_INFO      , "info"    },
+                                                { TBL_COL_PENALTY   , "penalty" },
                                             };
 
         /// <summary>
@@ -48,8 +50,9 @@ namespace FilesUploader.DAO
         /// <param name="duration">duration of the goal</param>
         /// <param name="goalUnit">unit for goal duration</param>
         /// <param name="info">free text for goal</param>
+        /// <param name="penalty">penalty amount for not meeting the goal</param>
         public void Insert(long userId, GoalTypes goalType, DateTime date, GoalCategories goalCategory, int duration, 
-                           GoalUnits goalUnit, string info = null)
+                           GoalUnits goalUnit, string info, long penalty)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -59,9 +62,10 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }"   , goalCategory.ToString());
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_DURATION] }"   , duration);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_UNIT] }"       , goalUnit.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_PENALTY] }"    , penalty);
 
             // in case of no info, store null
-            if(string.IsNullOrEmpty(info))
+            if (string.IsNullOrEmpty(info))
                 sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }"   , DBNull.Value);
             else
                 sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }"   , info);
@@ -70,10 +74,74 @@ namespace FilesUploader.DAO
             // invoke via base
             InsertUpdateRow($"  INSERT INTO { TBL_NAME } " +
                             $"  ([{ COL_NAMES[TBL_COL_USER_ID] }], [{ COL_NAMES[TBL_COL_TYPE] }], [{ COL_NAMES[TBL_COL_DATE] }], [{ COL_NAMES[TBL_COL_CATEGORY] }], " +
-                            $"   [{ COL_NAMES[TBL_COL_DURATION] }], [{ COL_NAMES[TBL_COL_UNIT] }], [{ COL_NAMES[TBL_COL_INFO] }])" +
+                            $"   [{ COL_NAMES[TBL_COL_DURATION] }], [{ COL_NAMES[TBL_COL_UNIT] }], [{ COL_NAMES[TBL_COL_INFO] }], [{ COL_NAMES[TBL_COL_PENALTY] }])" +
                             $"  VALUES" +
                             $"  (@{ COL_NAMES[TBL_COL_USER_ID] }, @{ COL_NAMES[TBL_COL_TYPE] }, @{ COL_NAMES[TBL_COL_DATE] }, @{ COL_NAMES[TBL_COL_CATEGORY] }, " +
-                            $"   @{ COL_NAMES[TBL_COL_DURATION] }, @{ COL_NAMES[TBL_COL_UNIT] }, @{ COL_NAMES[TBL_COL_INFO] })", sqlParams);
+                            $"   @{ COL_NAMES[TBL_COL_DURATION] }, @{ COL_NAMES[TBL_COL_UNIT] }, @{ COL_NAMES[TBL_COL_INFO] }, @{ COL_NAMES[TBL_COL_PENALTY] })", sqlParams);
+        }
+
+        /// <summary>
+        /// Udpates a row in table
+        /// </summary>
+        /// <param name="userId">id of the user craeting goal</param>
+        /// <param name="id">id of the goal to be updated</param>
+        /// <param name="goalType">type of goal</param>
+        /// <param name="date">date for the goal</param>
+        /// <param name="goalCategory">category for this goal</param>
+        /// <param name="duration">duration of the goal</param>
+        /// <param name="goalUnit">unit for goal duration</param>
+        /// <param name="info">free text for goal</param>
+        /// <param name="penalty">penalty amount for not meeting the goal</param>
+        public void Update(long userId, long id, GoalTypes goalType, DateTime date, GoalCategories goalCategory, int duration,
+                           GoalUnits goalUnit, string info, long penalty)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID] }", id);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", goalType.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", goalCategory.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DURATION] }", duration);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_UNIT] }", goalUnit.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_PENALTY] }", penalty);
+
+            // in case of no info, store null
+            if (string.IsNullOrEmpty(info))
+                sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", DBNull.Value);
+            else
+                sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", info);
+
+
+            // invoke via base
+            InsertUpdateRow($"  UPDATE { TBL_NAME } " +
+                            $"  SET [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_DATE] }] = @{ COL_NAMES[TBL_COL_DATE] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_CATEGORY] }] = @{ COL_NAMES[TBL_COL_CATEGORY] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_DURATION] }] = @{ COL_NAMES[TBL_COL_DURATION] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_UNIT] }] = @{ COL_NAMES[TBL_COL_UNIT] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_INFO] }] = @{ COL_NAMES[TBL_COL_INFO] }" +
+                            $"     ,[{ COL_NAMES[TBL_COL_PENALTY] }] = @{ COL_NAMES[TBL_COL_PENALTY] }" +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_USER_ID] }] = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                            $"  AND [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
+        }
+
+        /// <summary>
+        /// Deletes a row in table
+        /// </summary>
+        /// <param name="userId">id of the user craeting goal</param>
+        /// <param name="id">id of the goal to be deleted</param>
+        public void Delete(long userId, long id)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID] }", id);
+
+            // invoke via base
+            InsertUpdateRow($"  DELETE FROM { TBL_NAME } " +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_USER_ID] }] = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                            $"  AND [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
         }
 
         /// <summary>

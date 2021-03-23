@@ -1,0 +1,279 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using System.Web.Mvc;
+using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Handlers;
+using FilesUploader.Models.Goals;
+using FilesUploader.Models.Tests;
+using FilesUploader.Utilities;
+
+namespace FilesUploader.Controllers
+{
+    [Authorize(Roles = TableRoleInfoDAO.ROLE_ADMIN_SUPERUSER)]
+    public class TestsController : Controller
+    {
+        // reference to DAOs
+        private readonly TableLoginInfoDAO tableLoginInfoDAO;
+        private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
+        private readonly TablePenaltiesDAO tablePenaltiesDAO;
+        private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly TableEventsDAO tableEventsDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
+        private readonly TablePlansDAO tablePlansDAO;
+        private readonly UserTablesDAO userTablesDAO;
+        private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
+
+        // reference to handler
+        private readonly GoalsHandler goalsHandler;
+        private readonly WebHookHandler webHookHandler;
+
+        #region CTOR
+        public TestsController()
+        {
+            tableLoginInfoDAO = new TableLoginInfoDAO();
+            tableGoalsDAO = new TableGoalsDAO();
+            tableHabitsDAO = new TableHabitsDAO();
+            tablePenaltiesDAO = new TablePenaltiesDAO();
+            tableScheduleDAO = new TableScheduleDAO();
+            tableEventsDAO = new TableEventsDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
+            tableChargesAndRefundsDetailDAO = new TableChargesAndRefundsDetailDAO();
+            tablePlansDAO = new TablePlansDAO();
+            userTablesDAO = new UserTablesDAO();
+            tableUserCommunicationDAO = new TableUserCommunicationDAO();
+
+            // instantiate handler
+            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
+            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO,
+                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, tableEventsDAO);
+        }
+        #endregion
+
+        #region public ActionResult ComputeEngine()
+        public ActionResult ComputeEngine()
+        {
+            ComputeEngineModel computeEngineModel = new ComputeEngineModel();
+
+            // get all users
+            var users = tableLoginInfoDAO.SelectAll();
+
+            // add users
+            computeEngineModel.Usernames = new List<string>();
+            foreach(var user in users)
+                computeEngineModel.Usernames.Add(user[TableLoginInfoDAO.TBL_COL_USERNAME]);
+
+            // Add week dates
+            computeEngineModel.Weeks = new List<DateTime>();
+            DateTime dateNow = DateTime.Now;
+            computeEngineModel.Weeks.Add(dateNow.Date.AddDays(+7).StartOfWeek(DayOfWeek.Monday).Date);
+            computeEngineModel.Weeks.Add(dateNow.Date.StartOfWeek(DayOfWeek.Monday).Date);
+            computeEngineModel.Weeks.Add(dateNow.Date.AddDays(-7).StartOfWeek(DayOfWeek.Monday).Date);
+            computeEngineModel.Weeks.Add(dateNow.Date.AddDays(-14).StartOfWeek(DayOfWeek.Monday).Date);
+
+            computeEngineModel.ChosenUserId             = TempData["ChosenUserId"] == null ? 0 : (long)TempData["ChosenUserId"];
+            computeEngineModel.ChosenUser               = TempData["ChosenUser"] == null ? null : (string)TempData["ChosenUser"];
+            computeEngineModel.ChosenWeek               = TempData["ChosenWeek"] == null ? dateNow : (DateTime)TempData["ChosenWeek"];
+            computeEngineModel.UserState.DailyGoals     = TempData["DailyGoals"] == null ?  new List<Goal>() : (List<Goal>)TempData["DailyGoals"];
+            computeEngineModel.UserState.WeeklyGoals    = TempData["WeeklyGoals"] == null ? new List<Goal>() : (List<Goal>)TempData["WeeklyGoals"];
+            computeEngineModel.UserState.Penalties      = TempData["Penalties"] == null ? new List<Penalty>() : (List<Penalty>)TempData["Penalties"];
+
+            computeEngineModel.UserState.MinutesLoggedDayWise               = TempData["MinutesLoggedDayWise"] == null ? new Dictionary<DateTime, int>() : (Dictionary<DateTime, int>)TempData["MinutesLoggedDayWise"];
+            computeEngineModel.UserState.MinutesLoggedWeekly                = TempData["MinutesLoggedWeekly"] == null ? 0 : (int)TempData["MinutesLoggedWeekly"];
+            computeEngineModel.UserState.MinutesLoggedCategoryWiseDaily     = TempData["MinutesLoggedCategoryWiseDaily"] == null ? new Dictionary<DateTime, Dictionary<string, int>>() : (Dictionary<DateTime, Dictionary<string, int>>)TempData["MinutesLoggedCategoryWiseDaily"];
+            computeEngineModel.UserState.MinutesLoggedCategoryWiseWeekly    = TempData["MinutesLoggedCategoryWiseWeekly"] == null ? new Dictionary<string, int>() : (Dictionary<string, int>)TempData["MinutesLoggedCategoryWiseWeekly"];
+            computeEngineModel.UserState.PointsLoggedInHabitsDayWise        = TempData["PointsLoggedInHabitsDayWise"] == null ? new Dictionary<DateTime, int>() : (Dictionary<DateTime, int>)TempData["PointsLoggedInHabitsDayWise"];
+            computeEngineModel.UserState.PointsLoggedInHabitsWeekly         = TempData["PointsLoggedInHabitsWeekly"] == null ? 0 : (int)TempData["PointsLoggedInHabitsWeekly"];
+            computeEngineModel.UserState.ErrandsLoggedDayWise               = TempData["ErrandsLoggedDayWise"] == null ? new Dictionary<DateTime, Dictionary<string, int>>() : (Dictionary<DateTime, Dictionary<string, int>>)TempData["ErrandsLoggedDayWise"];
+            computeEngineModel.UserState.ErrandsLoggedWeekly                = TempData["ErrandsLoggedWeekly"] == null ? new Dictionary<string, int>() : (Dictionary<string, int>)TempData["ErrandsLoggedWeekly"];
+
+            computeEngineModel.PenaltyCharges = TempData["PenaltyCharges"] == null ? new List<string>() : (List<string>)TempData["PenaltyCharges"];
+
+            // render view
+            return View(computeEngineModel);
+        }
+        #endregion
+
+        #region public ActionResult GetUserState(ComputeEngineModel computeEngineModel)
+        public ActionResult GetUserState(ComputeEngineModel computeEngineModel)
+        {
+            // get Id of the user
+            var userData = tableLoginInfoDAO.Select(computeEngineModel.ChosenUser);
+            var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
+
+            // Get user's goals and penalties
+            var dailyGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, computeEngineModel.ChosenWeek);
+            var weeklyGoals = goalsHandler.GetGoals(userId, GoalTypes.Weekly, computeEngineModel.ChosenWeek);
+            var penalties = goalsHandler.GetPenalties(userId);
+
+            // get user state data
+            var userStateData = webHookHandler.ComputeUserStateForPenalty(userId, computeEngineModel.ChosenWeek, dailyGoals, weeklyGoals);
+
+            // get goals for user
+            TempData["DailyGoals"]                      = dailyGoals;
+            TempData["WeeklyGoals"]                     = weeklyGoals;
+            TempData["Penalties"]                       = penalties;
+            TempData["ChosenUser"]                      = computeEngineModel.ChosenUser;
+            TempData["ChosenWeek"]                      = computeEngineModel.ChosenWeek;
+            TempData["ChosenUserId"]                    = userId;
+            TempData["MinutesLoggedDayWise"]            = userStateData.MinutesLoggedDayWise;
+            TempData["MinutesLoggedWeekly"]             = userStateData.MinutesLoggedWeekly;
+            TempData["MinutesLoggedCategoryWiseDaily"]  = userStateData.MinutesLoggedCategoryWiseDaily;
+            TempData["MinutesLoggedCategoryWiseWeekly"] = userStateData.MinutesLoggedCategoryWiseWeekly;
+            TempData["PointsLoggedInHabitsDayWise"]     = userStateData.PointsLoggedInHabitsDayWise;
+            TempData["PointsLoggedInHabitsWeekly"]      = userStateData.PointsLoggedInHabitsWeekly;
+            TempData["ErrandsLoggedDayWise"]            = userStateData.ErrandsLoggedDayWise;
+            TempData["ErrandsLoggedWeekly"]             = userStateData.ErrandsLoggedWeekly;
+
+            // render view
+            return RedirectToAction("ComputeEngine");
+        }
+        #endregion
+
+        #region public ActionResult ComputePenalty(string user, DateTime week)
+        public ActionResult ComputePenalty(string user, DateTime week)
+        {
+            // get Id of the user
+            var userData = tableLoginInfoDAO.Select(user);
+            var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
+
+            // get goals and penalties for user
+            var dailyGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, week);
+            var weeklyGoals = goalsHandler.GetGoals(userId, GoalTypes.Weekly, week);
+            var penalties = goalsHandler.GetPenalties(userId);
+
+            // get user state data
+            var userStateData = webHookHandler.ComputeUserStateForPenalty(userId, week, dailyGoals, weeklyGoals);
+
+            // Compute penalty charges
+            var penaltyCharges = webHookHandler.ComputePenalties(dailyGoals, weeklyGoals, penalties,
+                                                                 userStateData.PointsLoggedInHabitsDayWise,
+                                                                 userStateData.MinutesLoggedCategoryWiseDaily,
+                                                                 userStateData.MinutesLoggedDayWise,
+                                                                 userStateData.PointsLoggedInHabitsWeekly,
+                                                                 userStateData.MinutesLoggedCategoryWiseWeekly,
+                                                                 userStateData.MinutesLoggedWeekly,
+                                                                 userStateData.ErrandsLoggedDayWise,
+                                                                 userStateData.ErrandsLoggedWeekly,
+                                                                 userStateData.NoEvents);
+
+            List<string> penaltyChargesStr = new List<string>();
+            penaltyCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for { p.Reason }"));
+            TempData["PenaltyCharges"] = penaltyChargesStr;
+
+            return RedirectToAction("GetUserState", new ComputeEngineModel() { ChosenUser = user, ChosenWeek = week });
+        }
+        #endregion
+
+        #region public ActionResult Charge(string user, DateTime week)
+        /// <summary>
+        /// Charges a user
+        /// </summary>
+        /// <param name="user">username</param>
+        /// <param name="week">week start date</param>
+        /// <returns></returns>
+        public ActionResult Charge(string user, DateTime week)
+        {
+            // get Id of the user
+            var userData = tableLoginInfoDAO.Select(user);
+            var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
+
+            // get goals and penalties for user
+            var dailyGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, week);
+            var weeklyGoals = goalsHandler.GetGoals(userId, GoalTypes.Weekly, week);
+            var penalties = goalsHandler.GetPenalties(userId);
+
+            // get user state data
+            var userStateData = webHookHandler.ComputeUserStateForPenalty(userId, week, dailyGoals, weeklyGoals);
+
+            // Compute penalty charges
+            var penaltyCharges = webHookHandler.ComputePenalties(dailyGoals, weeklyGoals, penalties,
+                                                                 userStateData.PointsLoggedInHabitsDayWise,
+                                                                 userStateData.MinutesLoggedCategoryWiseDaily,
+                                                                 userStateData.MinutesLoggedDayWise,
+                                                                 userStateData.PointsLoggedInHabitsWeekly,
+                                                                 userStateData.MinutesLoggedCategoryWiseWeekly,
+                                                                 userStateData.MinutesLoggedWeekly,
+                                                                 userStateData.ErrandsLoggedDayWise,
+                                                                 userStateData.ErrandsLoggedWeekly,
+                                                                 userStateData.NoEvents);
+
+            List<string> penaltyChargesStr = new List<string>();
+            TempData["PenaltyCharges"] = penaltyChargesStr;
+
+            // create a controller
+            var webhookController = new WebHookController();
+            foreach(var penalty in penaltyCharges)
+            {
+                var timestamp = DateTime.Now;
+
+                // Charge this user a penalty amount
+                var response = webhookController.DoCharge(userId, penalty.Amount, penalty.Reason, PaymentConstants.ChargeFor.Penalty, string.Empty, GeneralConstants.API_AUTH_KEY);
+                
+                // Verify charge data
+                dynamic json = (response as JsonResult).Data;
+                var amountCharged = json.GetType().GetProperty("response").GetValue(json, null);
+                var chargeStatus = PaymentConstants.ChargeStatus.Failed;
+                if (amountCharged == penalty.Amount)
+                    chargeStatus = PaymentConstants.ChargeStatus.Succeeded;
+
+                // and add to log
+                penaltyChargesStr.Add($"[{timestamp}] - { Utils.ToDollar(penalty.Amount) } to be charged for { penalty.Reason } - { chargeStatus }");
+            }
+
+            return RedirectToAction("GetUserState", new ComputeEngineModel() { ChosenUser = user, ChosenWeek = week });
+        }
+        #endregion
+
+        #region public ActionResult MockCharge()
+        [HttpGet]
+        public ActionResult MockCharge()
+        {
+            ChargeModel model = new ChargeModel();
+            // get all users
+            var users = tableLoginInfoDAO.SelectAll();
+
+            // add users
+            model.Usernames = new List<string>();
+            foreach (var user in users)
+                model.Usernames.Add(user[TableLoginInfoDAO.TBL_COL_USERNAME]);
+
+            // set charge status
+            ViewBag.ChargeStatus = TempData["ChargeStatus"];
+
+            // render view
+            return View(model);
+        }
+        #endregion
+
+        #region public ActionResult MockCharge(ChargeModel model)
+        [HttpPost]
+        public ActionResult MockCharge(ChargeModel model)
+        {
+            // get Id of the user
+            var userData = tableLoginInfoDAO.Select(model.ChosenUser);
+            var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
+
+            // Charge this user a penalty amount
+            var response = new WebHookController().DoCharge(userId, Utils.ToCents(model.Amount), $"Test Charge", PaymentConstants.ChargeFor.Testing, string.Empty, GeneralConstants.API_AUTH_KEY);
+
+            // Verify charge data
+            dynamic json = (response as JsonResult).Data;
+            var amountCharged = json.GetType().GetProperty("response").GetValue(json, null);
+            var chargeStatus = PaymentConstants.ChargeStatus.Failed;
+            if (amountCharged == Utils.ToCents(model.Amount))
+                chargeStatus = PaymentConstants.ChargeStatus.Succeeded;
+
+            // set status of charge
+            TempData["ChargeStatus"] = chargeStatus;
+
+            // render view
+            return RedirectToAction("MockCharge");
+        }
+        #endregion
+    }
+}

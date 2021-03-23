@@ -15,6 +15,8 @@ using FilesUploader.Commands;
 using NodaTime;
 using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
+using FilesUploader.Models.WebHook;
+using FilesUploader.Models.Goals;
 
 namespace FilesUploader.Handlers
 {
@@ -28,6 +30,8 @@ namespace FilesUploader.Handlers
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
         private readonly TableLoginInfoDAO tableLoginInfoDAO;
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
+        private readonly TableEventsDAO tableEventsDAO;
 
         // reference to Logger
         private readonly ILogger logger;
@@ -35,7 +39,8 @@ namespace FilesUploader.Handlers
         // Constructor
         public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, 
                               UserTablesDAO userTablesDAO, TableScheduleDAO tableScheduleDAO, TableUserTimezoneDAO tableUserTimezoneDAO,
-                              TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO)
+                              TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO,
+                              TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
@@ -44,6 +49,8 @@ namespace FilesUploader.Handlers
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
             this.tableUserCommunicationDAO = tableUserCommunicationDAO;
             this.tableLoginInfoDAO = tableLoginInfoDAO;
+            this.tableHabitsDAO = tableHabitsDAO;
+            this.tableEventsDAO = tableEventsDAO;
 
             logger = new Logger<WebHookHandler>();
         }
@@ -135,6 +142,582 @@ namespace FilesUploader.Handlers
 
             // meaning (n) session uploaded successfully
             return sessionsUploaded;
+        }
+
+        /// <summary>
+        /// Computes user state for penalty computation
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="week"></param>
+        public UserState ComputeUserStateForPenalty(long userId, DateTime week, List<Goal> dailyGoals, List<Goal> weeklyGoals)
+        {
+            UserState userState = new UserState();
+
+            // get user's scedule for this week - Monday to Sunday
+            var eventsRows = tableEventsDAO.SelectAll(userId,
+                                                        // Monday
+                                                        week,
+                                                        // Sunday
+                                                        week.AddDays(6));
+
+            Dictionary<DateTime, List<(DateTime Date, string Desc, int Minutes, string Category) >> eventsRowsDict = new Dictionary<DateTime, List<(DateTime Date, string Desc, int Minutes, string Category)>>();
+
+            // Total Number of minutes user has logged in Events in a week (selected above)
+            int minutesLoggedWeekly = 0;
+            // Total Number of minutes user has logged in Events on da date basis
+            Dictionary<DateTime, int> minutesLoggedDayWise = new Dictionary<DateTime, int>();
+
+            #region Initialize date data
+            minutesLoggedDayWise.Add(week.Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(1).Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(2).Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(3).Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(4).Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(5).Date, 0);
+            minutesLoggedDayWise.Add(week.AddDays(6).Date, 0);
+            #endregion
+
+            // Total Number of minutes user has logged on date basis summed up by category
+            Dictionary<DateTime, Dictionary<string, int>> minutesLoggedCategoryWiseDaily = new Dictionary<DateTime, Dictionary<string, int>>();
+
+            #region Initialize date data
+            minutesLoggedCategoryWiseDaily.Add(week.Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(1).Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(2).Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(3).Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(4).Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(5).Date, new Dictionary<string, int>());
+            minutesLoggedCategoryWiseDaily.Add(week.AddDays(6).Date, new Dictionary<string, int>());
+            #endregion
+
+            // Total Number of minutes user has logged in a week summed up by category
+            Dictionary<string, int> minutesLoggedCategoryWiseWeekly = new Dictionary<string, int>();
+
+            // Total Number of points user has logged in Events, which are habits, in a week (selected above)
+            int pointsLoggedInHabitsWeekly = 0;
+            // Total Number of points user has logged in Events, which are habits, on date basis
+            Dictionary<DateTime, int> pointsLoggedInHabitsDayWise = new Dictionary<DateTime, int>();
+
+            #region Initialize date data
+            pointsLoggedInHabitsDayWise.Add(week.Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(1).Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(2).Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(3).Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(4).Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(5).Date, 0);
+            pointsLoggedInHabitsDayWise.Add(week.AddDays(6).Date, 0);
+            #endregion
+
+            // Total number of errands logged by user
+            Dictionary<DateTime, Dictionary<string, int>> errandsLoggedDayWise = new Dictionary<DateTime, Dictionary<string, int>>();
+            Dictionary<string, int> errandsLoggedWeekly = new Dictionary<string, int>();
+
+            #region Initialize date data
+            errandsLoggedDayWise.Add(week.Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(1).Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(2).Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(3).Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(4).Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(5).Date, new Dictionary<string, int>());
+            errandsLoggedDayWise.Add(week.AddDays(6).Date, new Dictionary<string, int>());
+            #endregion
+
+
+            // Habits as stored by user
+            Dictionary<string, int> habits = new Dictionary<string, int>();
+
+            // if we got something
+            if (eventsRows != null)
+            {
+                #region Populate Data from Events in a dictionary
+                // go over each row
+                foreach (var eventsRow in eventsRows)
+                {
+                    var desc = eventsRow[TableEventsDAO.TBL_COL_DESC];
+                    var category = eventsRow[TableEventsDAO.TBL_COL_CATEGORY];
+                    var date = DateTimeUtilities.GetDateUtc(eventsRow[TableEventsDAO.TBL_COL_DATE], eventsRow[TableEventsDAO.TBL_COL_TIME]).Date;
+                    var minutes = Utils.ToInt(eventsRow[TableEventsDAO.TBL_COL_APPROX_TIME]);
+
+                    if (eventsRowsDict.ContainsKey(date))
+                    {
+                        var eventsInDict = eventsRowsDict[date];
+                        eventsInDict.Add((Date: date, Desc: desc, Minutes: minutes, Category: category));
+                    }
+                    else
+                    {
+                        eventsRowsDict.Add(date, new List<(DateTime Date, string Desc, int Minutes, string Category)>() { (Date: date, Desc: desc, Minutes: minutes, Category: category) });
+                    }
+                }
+                #endregion
+
+                // get habit acronyms and form dictionary
+                var habitsRows = tableHabitsDAO.SelectByUserId(userId);
+                foreach (var habitRow in habitsRows)
+                    habits.Add(habitRow[TableHabitsDAO.TBL_COL_ACRONYM], Utils.ToInt(habitRow[TableHabitsDAO.TBL_COL_PLUSPOINTS]));
+
+                foreach (var date in eventsRowsDict.Keys)
+                {
+                    // get events on this date
+                    var events = eventsRowsDict[date];
+
+                    Dictionary<string, int> minutesLoggedCategoryWise = new Dictionary<string, int>();
+                    int minutesLoggedDaily = 0, pointsLoggedInHabitsDaily = 0;
+                    if (events != null && events.Count > 0)
+                    {
+                        // Go over all events of this date
+                        foreach (var evt in events)
+                        {
+                            minutesLoggedDaily += evt.Minutes;
+
+                            #region Accumulate minutes spent in this category
+                            if (!string.IsNullOrEmpty(evt.Category))
+                            {
+                                if (minutesLoggedCategoryWise.ContainsKey(evt.Category))
+                                {
+                                    int totalMins = minutesLoggedCategoryWise[evt.Category];
+                                    minutesLoggedCategoryWise[evt.Category] = totalMins + evt.Minutes;
+                                }
+                                else
+                                {
+                                    minutesLoggedCategoryWise.Add(evt.Category, evt.Minutes);
+                                }
+                            }
+                            #endregion
+
+                            #region Add to habit points, if this event is a habit
+                            if (habits.ContainsKey(evt.Desc))
+                            {
+                                pointsLoggedInHabitsDaily += habits[evt.Desc];
+                            }
+                            #endregion
+
+                            #region Find matching errands
+
+                            #region Daily Goals
+                            // if we got daily goals
+                            if (dailyGoals != null && dailyGoals.Count > 0)
+                            {
+                                // go over daily goals
+                                foreach (var goal in dailyGoals)
+                                {
+                                    // if this event is an errand
+                                    if(goal.Category == GoalCategories.Errand && 
+                                        // and this event is for errand
+                                        evt.Desc.Equals(goal.Info, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if(errandsLoggedDayWise[date].ContainsKey(evt.Desc.ToLower()))
+                                        {
+                                            errandsLoggedDayWise[date][evt.Desc.ToLower()] += 1;
+                                        }
+                                        else
+                                        {
+                                            errandsLoggedDayWise[date].Add(evt.Desc.ToLower(), 1);
+                                        }
+                                    }
+                                }
+                            }
+                            #endregion
+
+                            #region Weekly Goals
+                            // if we got weekly goals
+                            if (weeklyGoals != null && weeklyGoals.Count > 0)
+                            {
+                                // go over weekly goal
+                                foreach (var goal in dailyGoals)
+                                {
+                                    // if this event is an errand
+                                    if (goal.Category == GoalCategories.Errand &&
+                                        // and this event is for errand
+                                        evt.Desc.Equals(goal.Info, StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        if (errandsLoggedWeekly.ContainsKey(evt.Desc.ToLower()))
+                                        {
+                                            errandsLoggedWeekly[evt.Desc.ToLower()] += 1;
+                                        }
+                                        else
+                                        {
+                                            errandsLoggedWeekly.Add(evt.Desc.ToLower(), 1);
+                                        }
+                                    }
+                                }
+                            }
+                            #endregion
+
+                            #endregion
+                        }
+
+                        #region Sum up the minutes category wise and day wise
+                        // Category Wise sum up
+                        minutesLoggedCategoryWiseDaily[date] = minutesLoggedCategoryWise;
+                        minutesLoggedDayWise[date] = minutesLoggedDaily;
+                        minutesLoggedWeekly += minutesLoggedDaily;
+                        #endregion
+
+                        #region Sum up the points for habits day wise and for a week
+                        // Habits sum up
+                        pointsLoggedInHabitsDayWise[date] = pointsLoggedInHabitsDaily;
+                        pointsLoggedInHabitsWeekly += pointsLoggedInHabitsDaily;
+                        #endregion
+
+                        // Go over each category logged today and find weekly totals
+                        foreach (var category in minutesLoggedCategoryWise.Keys)
+                        {
+                            if (minutesLoggedCategoryWiseWeekly.ContainsKey(category))
+                            {
+                                int totalMins = minutesLoggedCategoryWiseWeekly[category];
+                                minutesLoggedCategoryWiseWeekly[category] = totalMins + minutesLoggedCategoryWise[category];
+                            }
+                            else
+                            {
+                                minutesLoggedCategoryWiseWeekly.Add(category, minutesLoggedCategoryWise[category]);
+                            }
+                        }
+                    }
+                }
+
+            }
+            else
+            {
+                // indicate that we found no logged events
+                userState.NoEvents = true;
+            }
+
+            // set data in model
+            userState.MinutesLoggedDayWise = minutesLoggedDayWise;
+            userState.MinutesLoggedWeekly = minutesLoggedWeekly;
+            userState.MinutesLoggedCategoryWiseDaily = minutesLoggedCategoryWiseDaily;
+            userState.PointsLoggedInHabitsWeekly = pointsLoggedInHabitsWeekly;
+            userState.PointsLoggedInHabitsDayWise = pointsLoggedInHabitsDayWise;
+            userState.MinutesLoggedCategoryWiseWeekly = minutesLoggedCategoryWiseWeekly;
+            userState.ErrandsLoggedDayWise = errandsLoggedDayWise;
+            userState.ErrandsLoggedWeekly = errandsLoggedWeekly;
+
+            return userState;
+        }
+
+        /// <summary>
+        /// Computes penalty for user for not meeting daily goals
+        /// </summary>
+        /// <param name="goals">daily goals of user</param>
+        /// <param name="pointsLoggedInHabitsDayWise">points logged in habits categorized by date</param>
+        /// <param name="minutesLoggedCategoryWiseDaily">minutes logged category wise as per date</param>
+        /// <param name="minutesLoggedDayWise">total minutes logged categorized by date</param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputeDailyPenalty(List<Goal> goals, 
+                                                                      Dictionary<DateTime, int> pointsLoggedInHabitsDayWise, 
+                                                                      Dictionary<DateTime, Dictionary<string, int>> minutesLoggedCategoryWiseDaily,
+                                                                      Dictionary<DateTime, int> minutesLoggedDayWise,
+                                                                      Dictionary<DateTime, Dictionary<string, int>> errandsLoggedDayWise)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // If we got daily goals
+            if (goals != null && goals.Count > 0)
+            {
+                foreach (var goal in goals)
+                {
+                    switch (goal.Category)
+                    {
+                        case GoalCategories.Habits:
+                            {
+                                if (pointsLoggedInHabitsDayWise != null)
+                                {
+                                    // Go over each day for points logged
+                                    foreach (var date in pointsLoggedInHabitsDayWise.Keys)
+                                    {
+                                        // if less points are accumiulated than what was committed
+                                        if (pointsLoggedInHabitsDayWise[date] < goal.Duration)
+                                        {
+                                            // add to penalty charges
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsDayWise[date] } points."));
+                                        }
+                                    }
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Category:
+                            {
+                                if (minutesLoggedCategoryWiseDaily != null)
+                                {
+                                    // get category for the goal
+                                    var goalCategory = goal.Info;
+
+                                    // Go over each day for category wise minutes logged
+                                    foreach (var date in minutesLoggedCategoryWiseDaily.Keys)
+                                    {
+                                        // if user didn't log this category
+                                        if (!minutesLoggedCategoryWiseDaily[date].ContainsKey(goalCategory) ||
+                                            // or if the user logged this category but didn't meet duration
+                                            minutesLoggedCategoryWiseDaily[date][goalCategory] < goal.Duration)
+                                        {
+                                            // add to penalty charges
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
+                                                                                                             $"{ (minutesLoggedCategoryWiseDaily[date].ContainsKey(goalCategory) ? minutesLoggedCategoryWiseDaily[date][goalCategory] : 0) } minutes."));
+                                        }
+                                    }
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Schedule:
+                            {
+                                if (minutesLoggedDayWise != null)
+                                {
+                                    // Go over each day for points logged
+                                    foreach (var date in minutesLoggedDayWise.Keys)
+                                    {
+                                        // if less minutes are accumiulated than what was committed
+                                        if (minutesLoggedDayWise[date] < goal.Duration)
+                                        {
+                                            // add to penalty charges
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedDayWise[date] } minutes."));
+                                        }
+                                    }
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Errand:
+                            {
+                                // if we got errands
+                                if(errandsLoggedDayWise != null)
+                                {
+                                    // go over each one
+                                    foreach(var date in errandsLoggedDayWise.Keys)
+                                    {
+                                        // if goal errand is not present
+                                        if(!errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ||
+                                            // or duration is less than commitred
+                                            errandsLoggedDayWise[date][goal.Info?.ToLower()] < goal.Duration)
+                                        {
+                                            // add to penalty charges
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ goal.Date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
+                                                                                                             $"but found { (errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ? errandsLoggedDayWise[date][goal.Info?.ToLower()] : 0) } times."));
+                                        }
+                                    }
+                                }
+
+                                break;
+                            }
+                    }
+                }
+            }
+
+            // return the cahrges calculated
+            return penaltyCharges;
+        }
+
+        /// <summary>
+        /// Computes charges due to general penalties
+        /// </summary>
+        /// <param name="penalties">general penalty information</param>
+        /// <param name="noEventsLogged">true, if user didn't log any events</param>
+        /// <param name="noPointsLogged">true, if no points logged by user in a week</param>
+        /// <param name="noWeeklyGoals">true, if user did't set any goals</param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputeGeneralPenalties(List<Penalty> penalties, bool noEventsLogged, bool noPointsLogged, bool noWeeklyGoals)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // Find penalty for penalties set by user
+            foreach (var penalty in penalties)
+            {
+                switch (penalty.PenaltyType)
+                {
+                    case PenaltyTypes.NoEventsLogged:
+                        {
+                            // if no events are logged
+                            if (noEventsLogged)
+                            {
+                                // penalize user
+                                penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr }"));
+                            }
+
+                            break;
+                        }
+
+                    case PenaltyTypes.NoPointsLogged:
+                        {
+                            // In points logged in a week
+                            if (noPointsLogged)
+                            {
+                                // penalize user
+                                penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr }"));
+                            }
+
+                            break;
+                        }
+
+                    case PenaltyTypes.NoWeeklyGoals:
+                        {
+                            // if user has no weekly goals
+                            if (noWeeklyGoals)
+                            {
+                                // penalize user
+                                penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr }"));
+                            }
+
+                            break;
+                        }
+                }
+            }
+
+            // return penalty charges incurred
+            return penaltyCharges;
+        }
+
+        /// <summary>
+        /// Computes penalty given the inputs
+        /// </summary>
+        /// <param name="dailGoals"></param>
+        /// <param name="weeklyGoals"></param>
+        /// <param name="penalties"></param>
+        /// <param name="pointsLoggedInHabitsDayWise"></param>
+        /// <param name="minutesLoggedCategoryWiseDaily"></param>
+        /// <param name="minutesLoggedDayWise"></param>
+        /// <param name="pointsLoggedInHabitsWeekly"></param>
+        /// <param name="minutesLoggedCategoryWiseWeekly"></param>
+        /// <param name="minutesLoggedWeekly"></param>
+        /// <param name="noEvents"></param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputePenalties(List<Goal> dailGoals, List<Goal> weeklyGoals, List<Penalty> penalties,
+                                                                  Dictionary<DateTime, int> pointsLoggedInHabitsDayWise,
+                                                                  Dictionary<DateTime, Dictionary<string, int>> minutesLoggedCategoryWiseDaily,
+                                                                  Dictionary<DateTime, int> minutesLoggedDayWise,
+                                                                  int pointsLoggedInHabitsWeekly,
+                                                                  Dictionary<string, int> minutesLoggedCategoryWiseWeekly,
+                                                                  int minutesLoggedWeekly,
+                                                                  Dictionary<DateTime, Dictionary<string, int>> errandsLoggedDayWise, 
+                                                                  Dictionary<string, int> errandsLoggedWeekly, 
+                                                                  bool noEvents)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // Find penalty for user on daily goals
+            var dailyPenalty = ComputeDailyPenalty(dailGoals,
+                                                   pointsLoggedInHabitsDayWise,
+                                                   minutesLoggedCategoryWiseDaily,
+                                                   minutesLoggedDayWise,
+                                                   errandsLoggedDayWise);
+
+            // Find penalty for user on weekly goals
+            var weeklyPenalty = ComputeWeeklyPenalty(weeklyGoals,
+                                                     pointsLoggedInHabitsWeekly,
+                                                     minutesLoggedCategoryWiseWeekly,
+                                                     minutesLoggedWeekly,
+                                                     errandsLoggedWeekly);
+
+            // Find penalties for user due to general penalties
+            var generalPenalties = ComputeGeneralPenalties(penalties,
+                                                           noEvents,
+                                                           pointsLoggedInHabitsWeekly == 0,
+                                                           weeklyGoals == null || weeklyGoals.Count == 0);
+
+            // add all penalties
+            penaltyCharges.AddRange(dailyPenalty);
+            penaltyCharges.AddRange(weeklyPenalty);
+            penaltyCharges.AddRange(generalPenalties);
+
+            // and return the total penalty charges
+            return penaltyCharges;
+        }
+
+        /// <summary>
+        /// Computes penalty for user for not meeting weekly goals
+        /// </summary>
+        /// <param name="goals">weekly goals of user</param>
+        /// <param name="pointsLoggedInHabitsWeekly">total points logged in a week</param>
+        /// <param name="minutesLoggedCategoryWiseWeekly">minutes logged as per categories in a week</param>
+        /// <param name="minutesLoggedWeekly">total minutes logged in events in a week</param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputeWeeklyPenalty(List<Goal> goals,
+                                                                      int pointsLoggedInHabitsWeekly,
+                                                                      Dictionary<string, int> minutesLoggedCategoryWiseWeekly,
+                                                                      int minutesLoggedWeekly,
+                                                                      Dictionary<string, int> errandsLoggedWeekly)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // If we got daily goals
+            if (goals != null && goals.Count > 0)
+            {
+                foreach (var goal in goals)
+                {
+                    switch (goal.Category)
+                    {
+                        case GoalCategories.Habits:
+                            {
+                                // if less points are accumiulated than what was committed
+                                if (pointsLoggedInHabitsWeekly < goal.Duration)
+                                {
+                                    // add to penalty charges
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsWeekly } points."));
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Category:
+                            {
+                                if (minutesLoggedCategoryWiseWeekly != null)
+                                {
+                                    // get category for the goal
+                                    var goalCategory = goal.Info;
+
+                                    // if user didn't log this category
+                                    if (!minutesLoggedCategoryWiseWeekly.ContainsKey(goalCategory) ||
+                                        // or if the user logged this category but didn't meet duration
+                                        minutesLoggedCategoryWiseWeekly[goalCategory] < goal.Duration)
+                                    {
+                                        // add to penalty charges
+                                        penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
+                                                                                                         $"{ (minutesLoggedCategoryWiseWeekly.ContainsKey(goalCategory) ? minutesLoggedCategoryWiseWeekly[goalCategory] : 0) } minutes."));
+                                    }
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Schedule:
+                            {
+                                // if less minutes are accumiulated than what was committed
+                                if (minutesLoggedWeekly < goal.Duration)
+                                {
+                                    // add to penalty charges
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedWeekly } minutes."));
+                                }
+
+                                break;
+                            }
+
+                        case GoalCategories.Errand:
+                            {
+                                // if this errand is not present
+                                if(!errandsLoggedWeekly.ContainsKey(goal.Info?.ToLower()) ||
+                                    // or the duration is less than committed
+                                    errandsLoggedWeekly[goal.Info?.ToLower()] < goal.Duration)
+                                {
+                                    // add to penalty charges
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
+                                                                                                     $"but found { (errandsLoggedWeekly.ContainsKey(goal.Info?.ToLower()) ? errandsLoggedWeekly[goal.Info?.ToLower()] : 0) } times."));
+                                }
+
+                                break;
+                            }
+                    }
+                }
+            }
+
+            // return the cahrges calculated
+            return penaltyCharges;
         }
 
         /// <summary>

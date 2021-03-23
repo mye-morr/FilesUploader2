@@ -124,7 +124,7 @@ namespace FilesUploader.Handlers
 
                     var penalty = allPenalties[penaltyType];
                     penalty.Id = Utils.ToLong(penaltyRow[TablePenaltiesDAO.TBL_COL_ID]);
-                    penalty.Amount = ToDollar(Utils.ToLong(penaltyRow[TablePenaltiesDAO.TBL_COL_AMOUNT]));
+                    penalty.Amount = Utils.ToDollar(Utils.ToLong(penaltyRow[TablePenaltiesDAO.TBL_COL_AMOUNT]));
                 }
             }
 
@@ -147,27 +147,12 @@ namespace FilesUploader.Handlers
         public void SetPenalty(long userId, PenaltyTypes penaltyType, double amount)
         {
             // convert amount to cents
-            var amountInCents = ToCents(amount);
+            var amountInCents = Utils.ToCents(amount);
 
             // handle via DAO
             tablePenaltiesDAO.InsertOrUpdate(userId, penaltyType, amountInCents);
         }
         #endregion
-
-        #region private long ToCents(double amount)
-        private long ToCents(double amount)
-        {
-            return (long)(amount * 100);
-        }
-        #endregion
-
-        #region private double ToDollar(long amountInCents) 
-        private double ToDollar(long amountInCents)
-        {
-            return amountInCents > 0 ? amountInCents / 100f : 0;
-        }
-        #endregion
-
 
         //
         // Daily Goals / Weekly Goals
@@ -216,7 +201,8 @@ namespace FilesUploader.Handlers
                         Unit = (GoalUnits)Enum.Parse(typeof(GoalUnits), goalRow[TableGoalsDAO.TBL_COL_UNIT]),
                         Date = DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_DATE]),
                         Duration = Utils.ToInt(goalRow[TableGoalsDAO.TBL_COL_DURATION]),
-                        Info = goalRow[TableGoalsDAO.TBL_COL_INFO]
+                        Info = goalRow[TableGoalsDAO.TBL_COL_INFO],
+                        Penalty = Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_PENALTY]))
                     });
                 }
             }
@@ -238,10 +224,39 @@ namespace FilesUploader.Handlers
             var startOfTheWeek = goal.Date.StartOfWeek(DayOfWeek.Monday).Date;
 
             // insert via DAO
-            tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info);
+            tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));
 
             // return id of goal added
             return Utils.ToLong(tableGoalsDAO.Select(userId, goal.Type, startOfTheWeek, goal.Category)[0][TableGoalsDAO.TBL_COL_ID]);
+        }
+        #endregion
+
+        #region public void UpdateGoal(long userId, Goal goal)
+        /// <summary>
+        /// Adds a goal for user
+        /// </summary>
+        /// <param name="userId">id of user</param>
+        /// <param name="goal">goal to be added</param>
+        public void UpdateGoal(long userId, Goal goal)
+        {
+            // get date as on start of the week
+            var startOfTheWeek = goal.Date.StartOfWeek(DayOfWeek.Monday).Date;
+
+            // insert via DAO
+            tableGoalsDAO.Update(userId, goal.Id, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));
+        }
+        #endregion
+
+        #region public void DeleteGoal(long userId, Goal goal)
+        /// <summary>
+        /// Deletes a goal for user
+        /// </summary>
+        /// <param name="userId">id of user</param>
+        /// <param name="goalId">Id of goal to be deleted</param>
+        public void DeleteGoal(long userId, long goalId)
+        {
+            // insert via DAO
+            tableGoalsDAO.Delete(userId, goalId);
         }
         #endregion
     }
