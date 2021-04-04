@@ -1,4 +1,5 @@
 ﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,11 @@ namespace FilesUploader.Controllers
     /// </summary>
     public class BaseController : Controller
     {
+        #region DAOs
+        protected readonly TableFilesDAO tableFilesDAO = null;
+        protected readonly UserTablesDAO userTablesDAO = null;
+        #endregion
+
         #region public long UserId
         public long UserId
         {
@@ -59,6 +65,10 @@ namespace FilesUploader.Controllers
         public BaseController()
         {
             Initialize();
+
+            // instantitate DAOs
+            tableFilesDAO = new TableFilesDAO();
+            userTablesDAO = new UserTablesDAO();
         }
 
         /// <summary>
@@ -76,5 +86,21 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
+        #region protected virtual void PopulateViewBag(string type)
+        /// <summary>
+        /// Populates items in ViewBag which are common for many views
+        /// </summary>
+        protected virtual void PopulateViewBag(string type)
+        {
+            // Set type for this page
+            ViewBag.PageType = type;
+
+            // All topics for a user
+            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
+
+            // Set table in viewbag for display in menu
+            ViewBag.Tables = userTablesDAO.GetTables(Username);
+        }
+        #endregion
     }
 }

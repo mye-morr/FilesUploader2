@@ -62,6 +62,54 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Updates a row in table
+        /// </summary>
+        /// <param name="userId">id of the user creating habit</param>
+        /// <param name="id">id of the habit to be updated</param>
+        /// <param name="name">name of the habit</param>
+        /// <param name="acronym">acronym for the habit</param>
+        /// <param name="plusPoints">points gained on achievment</param>
+        /// <param name="minusPoints">points lost on non achievement</param>
+        public void Update(long userId, long id, string name, string acronym, int plusPoints, int minusPoints)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID] }", id);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_NAME] }", name);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ACRONYM] }", acronym);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_PLUSPOINTS] }", plusPoints);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_MINUSPOINTS] }", minusPoints);
+
+            // invoke via base
+            InsertUpdateRow($"  UPDATE { TBL_NAME } " +
+                            $"  SET [{ COL_NAMES[TBL_COL_NAME] }] = @{ COL_NAMES[TBL_COL_NAME] }" +
+                            $"  , [{ COL_NAMES[TBL_COL_ACRONYM] }] = @{ COL_NAMES[TBL_COL_ACRONYM] }" +
+                            $"  , [{ COL_NAMES[TBL_COL_PLUSPOINTS] }] = @{ COL_NAMES[TBL_COL_PLUSPOINTS] }" +
+                            $"  , [{ COL_NAMES[TBL_COL_MINUSPOINTS] }] = @{ COL_NAMES[TBL_COL_MINUSPOINTS] }" +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_USER_ID] }] = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                            $"  AND [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
+        }
+
+        /// <summary>
+        /// Deletes a row in table
+        /// </summary>
+        /// <param name="userId">id of the user creating habit</param>
+        /// <param name="id">id of the habit to be updated</param>
+        public void Delete(long userId, long id)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID] }", id);
+
+            // invoke via base
+            InsertUpdateRow($"  DELETE FROM { TBL_NAME } " +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_USER_ID] }] = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                            $"  AND [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
+        }
+
+        /// <summary>
         /// Selects rows for given userId
         /// </summary>
         /// <param name="userId">id of user whose rows are to be retrieved</param>

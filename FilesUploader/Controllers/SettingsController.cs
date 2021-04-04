@@ -22,9 +22,7 @@ namespace FilesUploader.Controllers
         private TableUserBankAccountsDAO tableUserBankAccountsDAO;
         private TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private TableUserDevicesDAO tableUserDevicesDAO;
-        private TableFilesDAO tableFilesDAO = null;
         private TablePlansDAO tablePlansDAO = null;
-        private UserTablesDAO userTablesDAO = null;
         private TableUserTimezoneDAO tableUserTimezoneDAO = null;
         private TableLoginInfoDAO tableLoginInfoDAO = null;
         private TableTransactionsManagementDAO tableTransactionsManagementDAO = null;
@@ -42,6 +40,7 @@ namespace FilesUploader.Controllers
         private StripeClient stripeClient;
 
         //Constructor
+        #region CTOR
         public SettingsController()
         {
             // Instantiate stripe client
@@ -51,9 +50,7 @@ namespace FilesUploader.Controllers
             tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
             tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
             tableUserDevicesDAO = new TableUserDevicesDAO();
-            tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
-            userTablesDAO = new UserTablesDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
             tableLoginInfoDAO = new TableLoginInfoDAO();
             tableTransactionsManagementDAO = new TableTransactionsManagementDAO();
@@ -65,6 +62,7 @@ namespace FilesUploader.Controllers
             bankHandler = new BankHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO);
             customerHandler = new CustomerHandler(tableUserBankAccountsDAO);
         }
+        #endregion
 
         /// <summary>
         /// Renders All Settings View
@@ -368,27 +366,22 @@ namespace FilesUploader.Controllers
             return RedirectToAction("Login", "Account", new { r = "auth" });
         }
 
+        #region protected override void PopulateViewBag(string type)
         /// <summary>
         /// Populates items in ViewBag which are common for many views
         /// </summary>
-        private void PopulateViewBag(string type)
+        protected override void PopulateViewBag(string type)
         {
-            // Set type for this page
-            ViewBag.PageType = type;
-
-            // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
+            base.PopulateViewBag(type);
 
             // get names of user's custom tables
-            var userTables = userTablesDAO.GetTables(Username);
-
-            // Set table in viewbag for display in menu
-            ViewBag.Tables = userTables;
+            var userTables = ViewBag.Tables as string[];
 
             // add Events table also to a different list
             ViewBag.CustomTablesIncludingEvents = new List<string>(userTables.Length + 2);
             ViewBag.CustomTablesIncludingEvents.Add(TableEventsDAO.TBL_FRIENDLY_NAME);
             Array.ForEach(userTables, table => ViewBag.CustomTablesIncludingEvents.Add(table));   
         }
+        #endregion
     }
 }

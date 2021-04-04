@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Xml;
+using System.Linq;
 using System.IO;
 using File = System.IO.File;
 using HtmlAgilityPack;
@@ -84,6 +85,15 @@ namespace FilesUploader.Handlers
 
             // get all expired plans
             return tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), PlanOutcomes.IN_PROGRESS);
+        }
+
+        /// <summary>
+        /// Checks for plans which are flagged for appeal or are appealed by user
+        /// </summary>
+        public List<string[]> GetAppealedOrFlaggedPlans(int days)
+        {
+            // get all flagged plans with pending more than x days
+            return tablePlansDAO.SelectFlaggedOrAppealed(days);
         }
 
         /// <summary>
@@ -222,6 +232,17 @@ namespace FilesUploader.Handlers
             errandsLoggedDayWise.Add(week.AddDays(6).Date, new Dictionary<string, int>());
             #endregion
 
+            // Wheteher user logged any events
+            Dictionary<DateTime, bool> noEvents = new Dictionary<DateTime, bool>();
+            #region Initialize no events data
+            noEvents.Add(week.Date, false);
+            noEvents.Add(week.AddDays(1).Date, false);
+            noEvents.Add(week.AddDays(2).Date, false);
+            noEvents.Add(week.AddDays(3).Date, false);
+            noEvents.Add(week.AddDays(4).Date, false);
+            noEvents.Add(week.AddDays(5).Date, false);
+            noEvents.Add(week.AddDays(6).Date, false);
+            #endregion
 
             // Habits as stored by user
             Dictionary<string, int> habits = new Dictionary<string, int>();
@@ -373,13 +394,18 @@ namespace FilesUploader.Handlers
                             }
                         }
                     }
+                    else
+                    {
+                        // TODO: Add that we found no events logged on this day
+                        noEvents.Add(date, true);
+                    }
                 }
 
             }
             else
             {
-                // indicate that we found no logged events
-                userState.NoEvents = true;
+                // indicate that we found no logged events on any day
+                noEvents.Keys.Select(d => noEvents[d] = true);
             }
 
             // set data in model
@@ -391,6 +417,7 @@ namespace FilesUploader.Handlers
             userState.MinutesLoggedCategoryWiseWeekly = minutesLoggedCategoryWiseWeekly;
             userState.ErrandsLoggedDayWise = errandsLoggedDayWise;
             userState.ErrandsLoggedWeekly = errandsLoggedWeekly;
+            userState.NoEvents = noEvents;
 
             return userState;
         }
@@ -520,7 +547,7 @@ namespace FilesUploader.Handlers
         /// <param name="noPointsLogged">true, if no points logged by user in a week</param>
         /// <param name="noWeeklyGoals">true, if user did't set any goals</param>
         /// <returns></returns>
-        public List<(long Amount, string Reason)> ComputeGeneralPenalties(List<Penalty> penalties, bool noEventsLogged, bool noPointsLogged, bool noWeeklyGoals)
+        public List<(long Amount, string Reason)> ComputeGeneralPenalties(List<Penalty> penalties, Dictionary<DateTime, bool> noEventsLogged, bool noPointsLogged, bool noWeeklyGoals)
         {
             // Placehodler for penalty charges
             List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
@@ -532,11 +559,15 @@ namespace FilesUploader.Handlers
                 {
                     case PenaltyTypes.NoEventsLogged:
                         {
-                            // if no events are logged
-                            if (noEventsLogged)
+                            // go over each day
+                            foreach(var date in noEventsLogged.Keys)
                             {
-                                // penalize user
-                                penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr }"));
+                                // if no events are logged on this date
+                                if (noEventsLogged[date])
+                                {
+                                    // penalize user
+                                    penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr } on { date.Date }"));
+                                }
                             }
 
                             break;
@@ -594,8 +625,8 @@ namespace FilesUploader.Handlers
                                                                   Dictionary<string, int> minutesLoggedCategoryWiseWeekly,
                                                                   int minutesLoggedWeekly,
                                                                   Dictionary<DateTime, Dictionary<string, int>> errandsLoggedDayWise, 
-                                                                  Dictionary<string, int> errandsLoggedWeekly, 
-                                                                  bool noEvents)
+                                                                  Dictionary<string, int> errandsLoggedWeekly,
+                                                                  Dictionary<DateTime, bool> noEvents)
         {
             // Placehodler for penalty charges
             List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();

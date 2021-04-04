@@ -38,9 +38,7 @@ namespace FilesUploader.Controllers
 
         // Reference to DAOs
         #region Reference to DAOs
-        private readonly TableFilesDAO tableFilesDAO = null;
         private readonly TablePlansDAO tablePlansDAO = null;
-        private readonly UserTablesDAO userTablesDAO = null;
         private readonly TableUserBankAccountsDAO tableUserBankAccountsDAO = null;
         private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO = null;
         private readonly TableChargesDAO tableChargesDAO = null;
@@ -73,9 +71,7 @@ namespace FilesUploader.Controllers
         public HomeController()
         {
             // Connect to Database
-            tableFilesDAO = new TableFilesDAO();
             tablePlansDAO = new TablePlansDAO();
-            userTablesDAO = new UserTablesDAO();
             tableUserBankAccountsDAO = new TableUserBankAccountsDAO();
             tableUserBankAccountsDetailDAO = new TableUserBankAccountsDetailDAO();
             tableChargesDAO = new TableChargesDAO();
@@ -828,19 +824,5 @@ namespace FilesUploader.Controllers
             return View("Schedule");
         }
 
-        /// <summary>
-        /// Populates items in ViewBag which are common for many views
-        /// </summary>
-        private void PopulateViewBag(string type)
-        {
-            // Set type for this page
-            ViewBag.PageType = type;
-
-            // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
-
-            // Set table in viewbag for display in menu
-            ViewBag.Tables = userTablesDAO.GetTables(Username);
-        }
     }
 }

@@ -96,19 +96,5 @@ namespace FilesUploader.Controllers
             return View();
         }
 
-        /// <summary>
-        /// Populates items in ViewBag which are common for many views
-        /// </summary>
-        private void PopulateViewBag(string type)
-        {
-            // Set type for this page
-            ViewBag.PageType = type;
-
-            // All topics for a user
-            ViewBag.Topics = tableFilesDAO.SelectAllTopics(UserId);
-
-            // Set table in viewbag for display in menu
-            ViewBag.Tables = userTablesDAO.GetTables(Username);
-        }
     }
 }

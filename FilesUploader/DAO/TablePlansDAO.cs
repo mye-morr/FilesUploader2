@@ -44,6 +44,19 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Selects Plans which are in flagged/appealed status and difference in date between
+        /// now and due date is 7 days
+        /// </summary>
+        /// <returns></returns>
+        public List<string[]> SelectFlaggedOrAppealed(int days)
+        {
+            return Select($" SELECT * FROM { TBL_NAME }" +
+                          $" WHERE DATEDIFF(days, [DtDue], GETUTCDATE()) >= { days }" +
+                          $" AND Outcome IN ('{ PlanOutcomes.FLAGGED }', '{ PlanOutcomes.APPEALED }')" +
+                          $" ORDER BY UserId DESC", null);
+        }
+
+        /// <summary>
         /// Gets current rows for given user id
         /// </summary>
         /// <param name="userId">Id of the user for whom operation is to be performed</param>

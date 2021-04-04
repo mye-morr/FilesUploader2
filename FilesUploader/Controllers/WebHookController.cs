@@ -335,6 +335,74 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
+        #region public ActionResult CheckForAppealFlaggedPlans(string authKey)
+        /// <summary>
+        /// Invoked by Plesk periodically as per configuration
+        /// in admin panel
+        /// It checks plans which are flagged for appeal/flagged and charges user the amount
+        /// and appeal is not yet considered / rejected
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult CheckForAppealOrFlaggedPlans(string authKey, int days)
+        {
+            // Check for correct auth key
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                // Get plans which are in Flagged / Appealed status
+                List<string[]> appealedOrFlaggedPlans = webHookHandler.GetAppealedOrFlaggedPlans(days);
+
+                // Go over each one
+                if (appealedOrFlaggedPlans != null && appealedOrFlaggedPlans.Count > 0)
+                {
+                    foreach (string[] appealedOrFlaggedPlan in appealedOrFlaggedPlans)
+                    {
+                        // Pick fields from this row
+                        var userId = Utils.ToLong(appealedOrFlaggedPlan[TablePlansDAO.TBL_COL_USER_ID]);
+
+                        var planId = Int64.Parse(appealedOrFlaggedPlan[TablePlansDAO.TBL_COL_ID]);
+                        var planName = appealedOrFlaggedPlan[TablePlansDAO.TBL_COL_NAME];
+                        Int64.TryParse(appealedOrFlaggedPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
+
+                        try
+                        {
+                            // If user had committed some amount for this plan
+                            if (amountCommitted > 0)
+                            {
+                                // charge user
+                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId } charged post appealed/flagged)", string.Empty, PaymentConstants.ChargeFor.Plan);
+
+                                // add log
+                                logger.Debug(nameof(LogCategories.Plan), $"Charged userId={userId} for planId={planId}/planName={planName} and amount={amountCommitted} due to appealed/flagged");
+                            }
+
+                            // and update status of the plan
+                            webHookHandler.UpdateOutcomeOfPlan(Int64.Parse(appealedOrFlaggedPlan[TablePlansDAO.TBL_COL_ID]),
+                                                                PlanOutcomes.NOT_ACHIEVED);
+
+                            // add log
+                            logger.Debug(nameof(LogCategories.Plan), $"Updated outcome to '{PlanOutcomes.NOT_ACHIEVED}' for userId={userId} for planId={planId}/planName={planName} due to appealed/flagged");
+                        }
+                        catch (Exception ex)
+                        {
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Plan),
+                                         ex.Message,
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
+                            #endregion
+                        }
+                    }
+                }
+
+                return Ok();
+            }
+
+            return Unauthorized();
+        }
+        #endregion
+
         #region public ActionResult UploadSessions(long userId, List<string> sessionsJson, string authKey)
         /// <summary>
         /// Invoked on request to WebHook/UploadSession

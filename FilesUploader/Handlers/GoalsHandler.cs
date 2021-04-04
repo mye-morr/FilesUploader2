@@ -89,6 +89,38 @@ namespace FilesUploader.Handlers
         }
         #endregion
 
+        #region public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, int minusPoints)
+        /// <summary>
+        /// Updates a habit for given user
+        /// </summary>
+        /// <param name="userId">id of user whose habit is to be added</param>
+        /// <param name="id">id of habit to be updated</param>
+        /// <param name="name">name of habit</param>
+        /// <param name="acronym">acronym for habit</param>
+        /// <param name="plusPoints">plus poitns for habit</param>
+        /// <param name="minusPoints">minus points for habit</param>
+        /// <returns></returns>
+        public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, int minusPoints)
+        {
+            // update via DAO
+            tableHabitsDAO.Update(userId, id, name, acronym, plusPoints, minusPoints);
+        }
+        #endregion
+
+        #region public void DeleteHabit(long userId, long id)
+        /// <summary>
+        /// Deletes a habit for given user
+        /// </summary>
+        /// <param name="userId">id of user whose habit is to be deleted</param>
+        /// <param name="id">id of habit to be deleted</param>
+        /// <returns></returns>
+        public void DeleteHabit(long userId, long id)
+        {
+            // delete via DAO
+            tableHabitsDAO.Delete(userId, id);
+        }
+        #endregion
+
         //
         // General Penalties
         //
