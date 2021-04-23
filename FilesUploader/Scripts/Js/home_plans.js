@@ -19,7 +19,7 @@ $(document).ready(function () {
         // the only init data table functionality
         if ($('#plansTable').find('tr').length > 1) {
             $('#plansTable').DataTable({
-                "order": [[2, "desc"]],
+                "order": [[0, "desc"]],
                 "columnDefs": [
                     { "type": "date", "targets": 2 }
                 ],

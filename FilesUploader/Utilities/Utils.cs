@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 
 namespace FilesUploader.Utilities
@@ -115,6 +116,23 @@ namespace FilesUploader.Utilities
         public static double ToDollar(long amountInCents)
         {
             return amountInCents > 0 ? amountInCents / 100f : 0;
+        }
+        #endregion
+
+        #region public static string[] ToArray(GroupCollection groups)
+        /// <summary>
+        /// Converts regex expression groups to string array
+        /// </summary>
+        /// <param name="groups"></param>
+        /// <returns></returns>
+        public static string[] ToArray(GroupCollection groups)
+        {
+            string[] arr = new string[groups.Count - 1];
+
+            for (int i = 1; i <= arr.Length; i++)
+                arr[i - 1] = groups[i].Value.Trim();
+
+            return arr;
         }
         #endregion
     }

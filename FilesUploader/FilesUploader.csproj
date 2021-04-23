@@ -243,6 +243,8 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Commands\AppealPlanCommand.cs" />
+    <Compile Include="Commands\InsertPlanCommand.cs" />
+    <Compile Include="Commands\PingCommand.cs" />
     <Compile Include="Constants\CommunicationConstants.cs" />
     <Compile Include="Constants\DbConstants.cs" />
     <Compile Include="Constants\FileConstants.cs" />

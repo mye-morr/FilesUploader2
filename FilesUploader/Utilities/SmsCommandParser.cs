@@ -27,7 +27,7 @@ namespace FilesUploader.Utilities
         /// <param name="userTables">custom tables of this user</param>
         /// <param name="insertTableName">name of the table where inserts should go if mapped to phone number</param>
         /// <returns>SmsCommand object</returns>
-        public static ISmsCommand Parse(string command, string[] userTables, string insertTableName)
+        public static ISmsCommand Parse(string command, string[] userTables, string insertTableName, bool sentToDefaultNumber)
         {
             // -------------------------------------------------------------------------------------
             // We will insert the command the user's mapped table, if table insert name is given
@@ -61,8 +61,24 @@ namespace FilesUploader.Utilities
                 // For this we will match command with commands (regex) we have
                 // -----------------------------------------------------------------------------
 
+                // Check if this is a Ping Command only if the message is sent to the default number
+                Regex commandRegex = new Regex(PingCommand.REGEX);
+                if (sentToDefaultNumber && commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new PingCommand();
+                }
+
+                // Check if this is Insert Plan Command
+                commandRegex = new Regex(InsertPlanCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new InsertPlanCommand(Utils.ToArray(commandRegex.Match(command).Groups));
+                }
+
                 // Check if this is Achieve Plan Command
-                Regex commandRegex = new Regex(AchievePlanCommand.REGEX);
+                commandRegex = new Regex(AchievePlanCommand.REGEX);
                 if (commandRegex.IsMatch(command))
                 {
                     // return the object of that command

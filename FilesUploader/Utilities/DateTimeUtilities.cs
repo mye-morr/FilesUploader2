@@ -15,6 +15,20 @@ namespace FilesUploader.Utilities
     public class DateTimeUtilities
     {
         /// <summary>
+        /// Considers the given (local) time as a time in given timezone
+        /// and then converts it to UTC
+        /// </summary>
+        /// <param name="local">time in local timezone of server</param>
+        /// <param name="userTimezoneName">user's timezone name</param>
+        /// <returns></returns>
+        public static DateTime ToUtc(DateTime local, string userTimezoneName)
+        {
+            var userTimeZone = DateTimeZoneProviders.Tzdb[userTimezoneName];
+            var astime = userTimeZone.AtStrictly(new LocalDateTime(local.Year, local.Month, local.Day, local.Hour, local.Minute, local.Second));
+            return astime.ToDateTimeUtc();
+        }
+
+        /// <summary>
         /// Forms datetime object from date and time string as a UTC
         /// </summary>
         /// <param name="date">date in string form</param>

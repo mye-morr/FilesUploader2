@@ -117,15 +117,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="AchievePlanAlreadyCompleted" xml:space="preserve">
-    <value>You have already completed '{0}'</value>
-  </data>
-  <data name="AchievePlanCongratulations" xml:space="preserve">
-    <value>Congratulations on achieveing your target</value>
-  </data>
-  <data name="AchievePlanRemainingCongratulations" xml:space="preserve">
-    <value>Congratulations ! Just {0} more to go.</value>
-  </data>
   <data name="AppBaseUrl" xml:space="preserve">
     <value>http://shabbatlit.com/FilesUploader/</value>
   </data>
@@ -173,6 +164,21 @@
   </data>
   <data name="PlanStatusNotInProgress" xml:space="preserve">
     <value>Status can be updated for 'In Progress' plans only</value>
+  </data>
+  <data name="SmsCommandAchievePlanAlreadyCompleted" xml:space="preserve">
+    <value>You have already completed '{0}'</value>
+  </data>
+  <data name="SmsCommandAchievePlanCongratulations" xml:space="preserve">
+    <value>Congratulations on achieving your target. You won't be charged.</value>
+  </data>
+  <data name="SmsCommandAchievePlanRemainingCongratulations" xml:space="preserve">
+    <value>Congratulations ! Just {0} more to go.</value>
+  </data>
+  <data name="SmsCommandInvalid" xml:space="preserve">
+    <value>Invalid Command</value>
+  </data>
+  <data name="SmsResponseServerIsUp" xml:space="preserve">
+    <value>Server is up and actively accepting requests</value>
   </data>
   <data name="UnFlaggedPlanError" xml:space="preserve">
     <value>Error: Only flagged plan can be appealed</value>

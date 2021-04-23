@@ -105,7 +105,7 @@ namespace FilesUploader.Commands
                                                           existingExpectedOutcome: PlanOutcomes.IN_PROGRESS);
                 
                 // respond to user
-                response = String.Format(Strings.AchievePlanCongratulations);
+                response = String.Format(Strings.SmsCommandAchievePlanCongratulations);
 
                 // insert log
                 logger.Debug(nameof(LogCategories.Plan), $"Updating outcome to '{ PlanOutcomes.ACHIEVED }' for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");
@@ -115,7 +115,7 @@ namespace FilesUploader.Commands
             {
                 // then user has already achieved the plan target
                 // respond to user
-                response = String.Format(Strings.AchievePlanAlreadyCompleted, choosenPlan[TablePlansDAO.TBL_COL_NAME]);
+                response = String.Format(Strings.SmsCommandAchievePlanAlreadyCompleted, choosenPlan[TablePlansDAO.TBL_COL_NAME]);
 
                 // to avoid exception
                 rowsUpdated = 1;
@@ -131,7 +131,7 @@ namespace FilesUploader.Commands
                 rowsUpdated = tablePlansDAO.IncrementTimesAchieved(id: planId);
 
                 // respond to user
-                response = String.Format(Strings.AchievePlanRemainingCongratulations, timesAchieved - 1);
+                response = String.Format(Strings.SmsCommandAchievePlanRemainingCongratulations, timesAchieved - 1);
 
                 // insert log
                 logger.Debug(nameof(LogCategories.Plan), $"Incrementing Times Achieved for userId={ userId }, planId={ planId }, plan={ choosenPlan[TablePlansDAO.TBL_COL_NAME] }");

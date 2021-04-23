@@ -61,33 +61,6 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have already completed &apos;{0}&apos;.
-        /// </summary>
-        internal static string AchievePlanAlreadyCompleted {
-            get {
-                return ResourceManager.GetString("AchievePlanAlreadyCompleted", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Congratulations on achieveing your target.
-        /// </summary>
-        internal static string AchievePlanCongratulations {
-            get {
-                return ResourceManager.GetString("AchievePlanCongratulations", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Congratulations ! Just {0} more to go..
-        /// </summary>
-        internal static string AchievePlanRemainingCongratulations {
-            get {
-                return ResourceManager.GetString("AchievePlanRemainingCongratulations", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to http://shabbatlit.com/FilesUploader/.
         /// </summary>
         internal static string AppBaseUrl {
@@ -228,6 +201,51 @@ namespace FilesUploader {
         internal static string PlanStatusNotInProgress {
             get {
                 return ResourceManager.GetString("PlanStatusNotInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have already completed &apos;{0}&apos;.
+        /// </summary>
+        internal static string SmsCommandAchievePlanAlreadyCompleted {
+            get {
+                return ResourceManager.GetString("SmsCommandAchievePlanAlreadyCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Congratulations on achieving your target. You won&apos;t be charged..
+        /// </summary>
+        internal static string SmsCommandAchievePlanCongratulations {
+            get {
+                return ResourceManager.GetString("SmsCommandAchievePlanCongratulations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Congratulations ! Just {0} more to go..
+        /// </summary>
+        internal static string SmsCommandAchievePlanRemainingCongratulations {
+            get {
+                return ResourceManager.GetString("SmsCommandAchievePlanRemainingCongratulations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid Command.
+        /// </summary>
+        internal static string SmsCommandInvalid {
+            get {
+                return ResourceManager.GetString("SmsCommandInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Server is up and actively accepting requests.
+        /// </summary>
+        internal static string SmsResponseServerIsUp {
+            get {
+                return ResourceManager.GetString("SmsResponseServerIsUp", resourceCulture);
             }
         }
         

@@ -23,6 +23,7 @@ namespace FilesUploader.Handlers
         private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
         private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
 
         /// <summary>
@@ -30,7 +31,8 @@ namespace FilesUploader.Handlers
         /// </summary>
         public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, 
                                  TablePlansDAO tablePlansDAO, TableTransactionsManagementDAO tableTransactionsManagementDAO,
-                                 TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO)
+                                 TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO,
+                                 TableUserTimezoneDAO tableUserTimezoneDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
@@ -40,6 +42,7 @@ namespace FilesUploader.Handlers
             this.tableOverseerInfoDAO = tableOverseerInfoDAO;
             this.tablePlansAppealsDAO = tablePlansAppealsDAO;
             this.tableOverseerAccessCodesDAO = tableOverseerAccessCodesDAO;
+            this.tableUserTimezoneDAO = tableUserTimezoneDAO;
         }
 
         /// <summary>
@@ -72,7 +75,7 @@ namespace FilesUploader.Handlers
                     string defaultInsertTable = tableTransactionsManagementDAO.Select(userId, to);
 
                     // STEP - 4 : Parse a command
-                    ISmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable);
+                    ISmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable, CommunicationUtilities.GetDefaultPhoneNumber().Equals(to));
 
                     // set userId for it
                     command.SetUserId(userId);
@@ -84,6 +87,11 @@ namespace FilesUploader.Handlers
                     {
                         // STEP - 5 : and excute it
                         response = command.Execute(new List<DAO.DAO> { tablePlansDAO, tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO });
+                    }
+                    else if(command is InsertPlanCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        response = command.Execute(new List<DAO.DAO> { tableUserTimezoneDAO, tablePlansDAO });
                     }
                     else
                     {
@@ -117,6 +125,7 @@ namespace FilesUploader.Handlers
         {
             switch(commandType)
             {
+                case SmsCommands.Ping: return null;
                 case SmsCommands.RemainingPlan:
                 case SmsCommands.AchievePlan: return tablePlansDAO;
                 default: return userTablesDAO;

@@ -14,9 +14,11 @@ namespace FilesUploader.Commands
         InsertRow,
         SchemaQuery,
         AchievePlan,
+        InsertPlan,
         RemainingPlan,
         InsertEvent,
-        AppealCharge
+        AppealCharge,
+        Ping
     }
     #endregion
 

@@ -103,7 +103,14 @@ namespace FilesUploader.DAO
             sqlParams.Add("@Mobile", mobile);
 
             // invoke via base
-            InsertUpdateRow("UPDATE " + TBL_NAME + " SET Mobile = @Mobile WHERE UserId = @UserId ", sqlParams);
+            int updated = InsertUpdateRow("UPDATE " + TBL_NAME + " SET Mobile = @Mobile WHERE UserId = @UserId ", sqlParams);
+
+            // if we culdn't update means record doesn't exist
+            if(updated == 0)
+            {
+                // so insert a new record
+                Insert(userId, mobile);
+            }
         }
     }
 }
