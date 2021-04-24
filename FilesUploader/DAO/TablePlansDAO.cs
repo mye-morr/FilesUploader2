@@ -51,7 +51,7 @@ namespace FilesUploader.DAO
         public List<string[]> SelectFlaggedOrAppealed(int days)
         {
             return Select($" SELECT * FROM { TBL_NAME }" +
-                          $" WHERE DATEDIFF(days, [DtDue], GETUTCDATE()) >= { days }" +
+                          $" WHERE DATEDIFF(day, [DtDue], GETUTCDATE()) >= { days }" +
                           $" AND Outcome IN ('{ PlanOutcomes.FLAGGED }', '{ PlanOutcomes.APPEALED }')" +
                           $" ORDER BY UserId DESC", null);
         }

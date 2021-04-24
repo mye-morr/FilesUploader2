@@ -153,7 +153,7 @@ namespace FilesUploader.Controllers
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
-                return Charge(userId, amountInCents, reason, sessionJson, PaymentConstants.ChargeFor.ChillPill);
+                return Charge(userId, amountInCents, reason, sessionJson, PaymentConstants.ChargeFor.ChillPill, forId: -1);
             }
 
             // return 0 indicating no one was charged
@@ -176,7 +176,7 @@ namespace FilesUploader.Controllers
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
-                return Charge(userId, amountInCents, reason, sessionJson, chargeFor);
+                return Charge(userId, amountInCents, reason, sessionJson, chargeFor, forId: -1);
             }
 
             // return 0 indicating no one was charged
@@ -301,7 +301,7 @@ namespace FilesUploader.Controllers
                             if (amountCommitted > 0)
                             {
                                 // charge user
-                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId })", string.Empty, PaymentConstants.ChargeFor.Plan);
+                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId })", string.Empty, PaymentConstants.ChargeFor.Plan, planId);
 
                                 // add log
                                 logger.Debug(nameof(LogCategories.Plan), $"Charged userId={userId} for planId={planId}/planName={planName} and amount={amountCommitted}");
@@ -369,7 +369,7 @@ namespace FilesUploader.Controllers
                             if (amountCommitted > 0)
                             {
                                 // charge user
-                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId } charged post appealed/flagged)", string.Empty, PaymentConstants.ChargeFor.Plan);
+                                Charge(userId, amountCommitted, $"Non commitment of { planName } (Id={ planId } charged post appealed/flagged)", string.Empty, PaymentConstants.ChargeFor.Plan, planId);
 
                                 // add log
                                 logger.Debug(nameof(LogCategories.Plan), $"Charged userId={userId} for planId={planId}/planName={planName} and amount={amountCommitted} due to appealed/flagged");
@@ -530,7 +530,7 @@ namespace FilesUploader.Controllers
                         foreach (var penaltyCharge in penaltyCharges)
                         {
                             // Charge this user
-                            Charge(userId, penaltyCharge.Amount, penaltyCharge.Reason, string.Empty, PaymentConstants.ChargeFor.Penalty);
+                            Charge(userId, penaltyCharge.Amount, penaltyCharge.Reason, string.Empty, PaymentConstants.ChargeFor.Penalty, forId: -1);
 
                             // Insert in log
                             logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={userId}/{penaltyCharge.Reason}");
@@ -559,8 +559,9 @@ namespace FilesUploader.Controllers
         /// <param name="reason">reason for charge</param>
         /// <param name="extraTxt">extra tet like JSON for the object to be stored in charge</param>
         /// <param name="chargeFor">Reason for charge to be stored in charge row</param>
+        /// <param name="forId">Id of the entity due to which charge happened like planId</param>
         /// <returns>amount charged from user</returns>
-        private ActionResult Charge(long userId, long amountInCents, string reason, string extraTxt, PaymentConstants.ChargeFor chargeFor)
+        private ActionResult Charge(long userId, long amountInCents, string reason, string extraTxt, PaymentConstants.ChargeFor chargeFor, long forId)
         {
             // proceed based on the user's bank account verification status
             switch (BankUtilities.HasVerifiedBankAccount(userId, tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO))
@@ -580,7 +581,7 @@ namespace FilesUploader.Controllers
                             // and insert an entry in database for this charge
                             paymentHandler.InsertEntryForCharge(userId,
                                                                 chargeFor,
-                                                                -1,
+                                                                forId,
                                                                 charge);
                         }
                         catch (Exception ex)
