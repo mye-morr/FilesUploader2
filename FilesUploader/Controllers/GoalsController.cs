@@ -19,6 +19,7 @@ namespace FilesUploader.Controllers
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableScheduleDAO tableScheduleDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -31,6 +32,7 @@ namespace FilesUploader.Controllers
             tablePenaltiesDAO = new TablePenaltiesDAO();
             tableScheduleDAO = new TableScheduleDAO();
             tableGoalsDAO = new TableGoalsDAO();
+            tableGoalsMetaDAO = new TableGoalsMetaDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
@@ -48,6 +50,17 @@ namespace FilesUploader.Controllers
                 base.PopulateViewBag("Goals");
 
                 ViewBag.Categories = goalsHandler.GetCategories(UserId);
+
+                #region Update Date that user viewed this page today
+                // Now that user has requested to view this page, so udpate the date viewed
+                var viewed = tableGoalsMetaDAO.SelectByUserIdDate(UserId, DateTime.UtcNow);
+
+                // if user has not viewed this page yet
+                if (viewed == null)
+                    // then insert the date
+                    tableGoalsMetaDAO.Insert(UserId, DateTime.UtcNow);
+                #endregion
+
                 return View();
             }
             else
@@ -362,5 +375,6 @@ namespace FilesUploader.Controllers
             return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
         }
         #endregion
+
     }
 }

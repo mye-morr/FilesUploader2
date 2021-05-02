@@ -18,6 +18,7 @@ namespace FilesUploader.Models.Goals
                     case PenaltyTypes.NoPointsLogged: return Strings.NoPointsLogged;
                     case PenaltyTypes.NoSchedule: return Strings.NoSchedule;
                     case PenaltyTypes.NoWeeklyGoals: return Strings.NoWeeklyGoals;
+                    case PenaltyTypes.GoalsNotViewed: return Strings.GoalsNotViewed;
                     default: throw new Exception(Strings.InvalidPenaltyType);
                 }
             } 

@@ -106,6 +106,15 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Goals not viewed.
+        /// </summary>
+        internal static string GoalsNotViewed {
+            get {
+                return ResourceManager.GetString("GoalsNotViewed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Invalid Penatly Type.
         /// </summary>
         internal static string InvalidPenaltyType {

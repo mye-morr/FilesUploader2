@@ -96,7 +96,7 @@ namespace FilesUploader.DAO
         /// <param name="userId">id of user creating penalty</param>
         /// <param name="penaltyType">type of penalty</param>
         /// <returns></returns>
-        public List<string[]> Select(long userId, PenaltyTypes penaltyType)
+        public string[] Select(long userId, PenaltyTypes penaltyType)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -104,9 +104,12 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", penaltyType.ToString());
 
             // fire base
-            return Select($" SELECT * FROM { TBL_NAME } " +
-                          $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
-                          $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }", sqlParams);
+            var rows  = Select($" SELECT * FROM { TBL_NAME } " +
+                               $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                               $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }", sqlParams);
+            
+            // return just one row
+            return rows?[0];
         }
 
         /// <summary>

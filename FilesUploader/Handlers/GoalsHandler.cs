@@ -138,6 +138,7 @@ namespace FilesUploader.Handlers
             allPenalties.Add(PenaltyTypes.NoPointsLogged, new Penalty() { PenaltyType = PenaltyTypes.NoPointsLogged });
             allPenalties.Add(PenaltyTypes.NoSchedule, new Penalty() { PenaltyType = PenaltyTypes.NoSchedule });
             allPenalties.Add(PenaltyTypes.NoWeeklyGoals, new Penalty() { PenaltyType = PenaltyTypes.NoWeeklyGoals });
+            allPenalties.Add(PenaltyTypes.GoalsNotViewed, new Penalty() { PenaltyType = PenaltyTypes.GoalsNotViewed });
 
             // placeholder for habits
             List<Penalty> penalties = new List<Penalty>();

@@ -48,6 +48,7 @@ namespace FilesUploader.Controllers
         private readonly TableEventsDAO tableEventsDAO;
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
         #endregion
 
         #region Stripe
@@ -80,12 +81,13 @@ namespace FilesUploader.Controllers
             tableEventsDAO = new TableEventsDAO();
             tablePenaltiesDAO = new TablePenaltiesDAO();
             tableGoalsDAO = new TableGoalsDAO();
+            tableGoalsMetaDAO = new TableGoalsMetaDAO();
 
             // instantitate handler
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO, 
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, 
-                                                tableEventsDAO);
+                                                tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
 
             // instantitate logger
@@ -164,6 +166,8 @@ namespace FilesUploader.Controllers
         #region public ActionResult DoCharge(long userId, long amountInCents, string reason, PaymentConstants.ChargeFor chargeFor, string sessionJson, string authKey)
         /// <summary>
         /// Charges a given user a specified amount for stated reason
+        /// This is generic charge API without a 'forId'
+        /// If you want forId, use Charge API
         /// </summary>
         /// <param name="userId">If of user to be charged</param>
         /// <param name="amountInCents">Amount in cents to be charged</param>
@@ -335,7 +339,7 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public ActionResult CheckForAppealFlaggedPlans(string authKey)
+        #region public ActionResult CheckForAppealOrFlaggedPlans(string authKey, int days)
         /// <summary>
         /// Invoked by Plesk periodically as per configuration
         /// in admin panel
@@ -536,6 +540,53 @@ namespace FilesUploader.Controllers
                             logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={userId}/{penaltyCharge.Reason}");
                         }
                     }
+                }
+
+                // all good
+                return Ok();
+            }
+
+            return Unauthorized();
+        }
+        #endregion
+
+        #region public ActionResult ComputePenaltyGoalsNotViewed(string authKey, string date)
+        /// <summary>
+        /// Computes penalty for users who didn't view their goals yesterday
+        /// This WebHook must run daily at End of the Day
+        /// </summary>
+        /// <param name="authKey">authorization key to run the API</param>
+        /// <param name="date">date for which penalty is to be computed</param>
+        /// <returns></returns>
+        public ActionResult ComputePenaltyGoalsNotViewed(string authKey, string date)
+        {
+            // if auth key is valid
+            if(GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            {
+                try
+                {
+                    // get the date for yesterday if date argument not provided
+                    var dateYesterday = !string.IsNullOrEmpty(date) ? 
+                                            DateTime.ParseExact(date, GeneralConstants.DT_FORMAT3, CultureInfo.InvariantCulture).Date : 
+                                            DateTime.UtcNow.AddDays(-1);
+
+                    // process using handler
+                    var penaltyCharges = webHookHandler.ComputePenaltyGoalsNotViewed(dateYesterday);
+
+                    // go over each charge
+                    foreach (var (UserId, Amount, Reason) in penaltyCharges)
+                    {
+                        // Charge this user
+                        Charge(UserId, Amount, Reason, string.Empty, PaymentConstants.ChargeFor.Penalty, forId: -1);
+
+                        // Insert in log
+                        logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={UserId}/{Reason}");
+                    }
+                }
+                catch(Exception e)
+                {
+                    // show error
+                    return Json(new { Error = e.Message }, JsonRequestBehavior.AllowGet);
                 }
 
                 // all good

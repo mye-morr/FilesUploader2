@@ -271,6 +271,7 @@
     <Compile Include="DAO\TableChargesAndRefundsDetailDAO.cs" />
     <Compile Include="DAO\TableEventsDAO.cs" />
     <Compile Include="DAO\TableFilesDAO.cs" />
+    <Compile Include="DAO\TableGoalsMetaDAO.cs" />
     <Compile Include="DAO\TableLoginInfoDAO.cs" />
     <Compile Include="DAO\TableOverseerAccessCodesDAO.cs" />
     <Compile Include="DAO\TableOverseerInfoDAO.cs" />

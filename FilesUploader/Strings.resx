@@ -132,6 +132,9 @@
   <data name="ErrorOccured" xml:space="preserve">
     <value>An error has occured</value>
   </data>
+  <data name="GoalsNotViewed" xml:space="preserve">
+    <value>Goals not viewed</value>
+  </data>
   <data name="InvalidPenaltyType" xml:space="preserve">
     <value>Invalid Penatly Type</value>
   </data>

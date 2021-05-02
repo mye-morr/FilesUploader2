@@ -170,5 +170,15 @@ namespace FilesUploader.Utilities
         {
             return DateTimeZoneProviders.Tzdb.GetSystemDefault();
         }
+
+        /// <summary>
+        /// Converts a value to date time
+        /// </summary>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static DateTime ToDateTime(string value)
+        {
+            return DateTime.Parse(value);
+        }
     }
 }

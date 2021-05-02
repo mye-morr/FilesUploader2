@@ -7,11 +7,7 @@ using Stripe;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Xml;
 using System.Linq;
-using System.IO;
-using File = System.IO.File;
-using HtmlAgilityPack;
 using FilesUploader.Commands;
 using NodaTime;
 using static FilesUploader.Constants.LoggingConstants;
@@ -33,6 +29,8 @@ namespace FilesUploader.Handlers
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
         private readonly TableHabitsDAO tableHabitsDAO;
         private readonly TableEventsDAO tableEventsDAO;
+        private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
+        private readonly TablePenaltiesDAO tablePenaltiesDAO;
 
         // reference to Logger
         private readonly ILogger logger;
@@ -41,7 +39,7 @@ namespace FilesUploader.Handlers
         public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, 
                               UserTablesDAO userTablesDAO, TableScheduleDAO tableScheduleDAO, TableUserTimezoneDAO tableUserTimezoneDAO,
                               TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO,
-                              TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO)
+                              TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO, TablePenaltiesDAO tablePenaltiesDAO, TableGoalsMetaDAO tableGoalsMetaDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
@@ -52,6 +50,8 @@ namespace FilesUploader.Handlers
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableHabitsDAO = tableHabitsDAO;
             this.tableEventsDAO = tableEventsDAO;
+            this.tablePenaltiesDAO = tablePenaltiesDAO;
+            this.tableGoalsMetaDAO = tableGoalsMetaDAO;
 
             logger = new Logger<WebHookHandler>();
         }
@@ -748,6 +748,107 @@ namespace FilesUploader.Handlers
             }
 
             // return the cahrges calculated
+            return penaltyCharges;
+        }
+
+        /// <summary>
+        /// Computes penalty for the given user for given week
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="week">week start date</param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(long userId, DateTime week)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // get the infor for user who about if he/she viewed goals during these dates
+            var userViewedGoalsInfo = tableGoalsMetaDAO.SelectAllByDatesForUser(userId, week, week.AddDays(6));
+
+            // find penalty for this user
+            var penaltyInfo = tablePenaltiesDAO.Select(userId, PenaltyTypes.GoalsNotViewed);
+
+            // get the penalty amount
+            long amountInCents = 0;
+
+            if (penaltyInfo != null)
+                amountInCents = Utils.ToLong(penaltyInfo[TablePenaltiesDAO.TBL_COL_AMOUNT]);
+
+            // If user has defined the penalty amount, then only move ahead
+            // to compute charges
+            if (amountInCents > 0)
+            {
+                // Total Number of minutes user has logged in Events on da date basis
+                List<DateTime> goalsViewedOnDates = new List<DateTime>();
+
+                #region Initialize date data
+                goalsViewedOnDates.Add(week.Date);
+                goalsViewedOnDates.Add(week.AddDays(1).Date);
+                goalsViewedOnDates.Add(week.AddDays(2).Date);
+                goalsViewedOnDates.Add(week.AddDays(3).Date);
+                goalsViewedOnDates.Add(week.AddDays(4).Date);
+                goalsViewedOnDates.Add(week.AddDays(5).Date);
+                goalsViewedOnDates.Add(week.AddDays(6).Date);
+                #endregion
+
+                foreach (var date in goalsViewedOnDates)
+                {
+                    // if this user viewed his/her goal yesterday
+                    if (userViewedGoalsInfo != null &&
+                        userViewedGoalsInfo.Find(row => DateTimeUtilities.ToDateTime(row[TableGoalsMetaDAO.TBL_COL_DATE]) == date) != null)
+                        continue; // move to next
+
+                    penaltyCharges.Add((amountInCents, $"Goals not viewed for { date.Date }"));
+                }
+
+            }
+
+            // return what we populated
+            return penaltyCharges;
+        }
+
+        /// <summary>
+        /// Computes penalty for users who didn't view their goals yesterday
+        /// This WebHook must run daily at End of the Day
+        /// </summary>
+        /// <param name="dateToComputePenaltyFor">date for which penalty is to be computed</param>
+        /// <returns></returns>
+        public List<(long UserId, long Amount, string Reason)> ComputePenaltyGoalsNotViewed(DateTime dateToComputePenaltyFor)
+        {
+            // Placehodler for penalty charges
+            List<(long UserId, long Amount, string Reason)> penaltyCharges = new List<(long UserId, long amount, string reason)>();
+
+            // get all the users who viewed their goals yesterday
+            var usersViewedGoalsInfo = tableGoalsMetaDAO.SelectAllByDate(dateToComputePenaltyFor);
+
+            // get information about users
+            var usersInfo = tableLoginInfoDAO.SelectAll();
+
+            // go over all users
+            foreach (var userInfo in usersInfo)
+            {
+                // get user Id of this user
+                var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
+
+                // if this user viewed his/her goal yesterday
+                if (usersViewedGoalsInfo != null &&
+                    usersViewedGoalsInfo.Find(row => Utils.ToLong(row[TableGoalsMetaDAO.TBL_COL_USER_ID]) == userId) != null)
+                    continue; // move to next
+
+                // find penalty for this user
+                var penaltyInfo = tablePenaltiesDAO.Select(userId, PenaltyTypes.GoalsNotViewed);
+
+                // if user has set some penalty
+                if (penaltyInfo != null)
+                {
+                    // get the penalty amount
+                    var amountInCents = Utils.ToLong(penaltyInfo[TablePenaltiesDAO.TBL_COL_AMOUNT]);
+
+                    penaltyCharges.Add((userId, amountInCents, $"Goals not viewed for { dateToComputePenaltyFor.Date }"));
+                }
+            }
+
+            // return what we computed
             return penaltyCharges;
         }
 

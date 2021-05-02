@@ -20,6 +20,7 @@ namespace FilesUploader.Constants
 
         public const string DT_FORMAT = "yyyy-MM-dd";
         public const string DT_FORMAT2 = "dd-MMM-yyyy";
+        public const string DT_FORMAT3 = "MM-dd-yyyy";
         public const string TIME_FORMAT = @"hh\:mm\:ss";
         public const string DATE_FORMAT = "yyyy-MM-dd HH:mm:ss.fff";
         public const string DATE_FORMAT_GUI = "dd-MM-yyyy h:mm:ss tt";
@@ -31,7 +32,7 @@ namespace FilesUploader.Constants
         public const string DEFAULT_TOPIC = "Home";
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "3.4";
+        public const string APP_VERSION = "3.5";
 
     }
 }

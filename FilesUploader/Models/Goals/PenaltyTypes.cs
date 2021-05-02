@@ -10,6 +10,7 @@ namespace FilesUploader.Models.Goals
         NoEventsLogged,
         NoPointsLogged,
         NoSchedule,
-        NoWeeklyGoals
+        NoWeeklyGoals,
+        GoalsNotViewed
     }
 }

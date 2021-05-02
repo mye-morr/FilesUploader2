@@ -26,6 +26,7 @@ namespace FilesUploader.Controllers
         private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
         private readonly TablePlansDAO tablePlansDAO;
         private readonly UserTablesDAO userTablesDAO;
+        private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
 
         // reference to handler
@@ -45,12 +46,14 @@ namespace FilesUploader.Controllers
             tableChargesAndRefundsDetailDAO = new TableChargesAndRefundsDetailDAO();
             tablePlansDAO = new TablePlansDAO();
             userTablesDAO = new UserTablesDAO();
+            tableGoalsMetaDAO = new TableGoalsMetaDAO();
             tableUserCommunicationDAO = new TableUserCommunicationDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO,
-                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, tableEventsDAO);
+                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, 
+                                                tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
         }
         #endregion
 
@@ -161,8 +164,13 @@ namespace FilesUploader.Controllers
                                                                  userStateData.ErrandsLoggedWeekly,
                                                                  userStateData.NoEvents);
 
+            // process using handler
+            var goalsNotViewedCharges = webHookHandler.ComputePenaltyGoalsNotViewed(userId, week);
+
+            // Add all penalties to the list for showing as summary
             List<string> penaltyChargesStr = new List<string>();
-            penaltyCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for { p.Reason }"));
+            penaltyCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for '{ p.Reason }'"));
+            goalsNotViewedCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for '{ p.Reason }'"));
             TempData["PenaltyCharges"] = penaltyChargesStr;
 
             return RedirectToAction("GetUserState", new ComputeEngineModel() { ChosenUser = user, ChosenWeek = week });
@@ -201,6 +209,10 @@ namespace FilesUploader.Controllers
                                                                  userStateData.ErrandsLoggedDayWise,
                                                                  userStateData.ErrandsLoggedWeekly,
                                                                  userStateData.NoEvents);
+
+            // Compute Charges for not viewing goals
+            var goalsNotViewedCharges = webHookHandler.ComputePenaltyGoalsNotViewed(userId, week);
+            penaltyCharges.AddRange(goalsNotViewedCharges);
 
             List<string> penaltyChargesStr = new List<string>();
             TempData["PenaltyCharges"] = penaltyChargesStr;
