@@ -67,8 +67,8 @@ namespace FilesUploader.Commands
                 // then go over returned plans
                 foreach (var plan in planInDb)
                 {
-                    // and if the plan is in progress
-                    if (plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(PlanOutcomes.IN_PROGRESS))
+                    // and if the plan is flagged
+                    if (plan[TablePlansDAO.TBL_COL_OUTCOME].Equals(PlanOutcomes.FLAGGED))
                     {
                         // choose that
                         choosenPlan = plan;
