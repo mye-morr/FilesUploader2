@@ -22,7 +22,8 @@ namespace FilesUploader.DAO
         public const int TBL_COL_OUTCOME    = 5;
         public const int TBL_COL_TIMES_PLANNED  = 6;
         public const int TBL_COL_TIMES_ACHIEVED = 7;
-        public const int TBL_MAX_COLS       = 8;
+        public const int TBL_COL_DT_LAST_ACTION = 8;
+        public const int TBL_MAX_COLS           = 9;
 
         // table name in database
         public const string TBL_NAME = "TblPlans";
@@ -36,23 +37,53 @@ namespace FilesUploader.DAO
         /// <returns>rows present in database</returns>
         public List<string[]> SelectByOutcome(string cutOffDate, string outcome)
         {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add("@DtDue", cutOffDate);
+            sqlParams.Add("@Outcome", outcome);
+
             return Select($" SELECT * FROM { TBL_NAME }"  + 
-                          $" WHERE DtDue < '{ cutOffDate }' " +
-                          $" AND Outcome = '{ outcome }'" +
-                          $" AND TimesAchieved < TimesPlanned " +
+                          $" WHERE DtDue < @DtDue " +
+                          $" AND Outcome = @Outcome" +
+                          $" ORDER BY UserId DESC", sqlParams);
+        }
+
+        /// <summary>
+        /// Selects Plans which are in flagged status and difference in date between
+        /// now and DtLastAction is X days
+        /// </summary>
+        /// <returns></returns>
+        public List<string[]> SelectFlagged(int days)
+        {
+            return Select($" SELECT * FROM { TBL_NAME }" +
+                          $" WHERE DATEDIFF_BIG(day, [DtLastAction], GETUTCDATE()) >= { days }" +
+                          $" AND Outcome = '{ PlanOutcomes.FLAGGED }'" +
                           $" ORDER BY UserId DESC", null);
         }
 
         /// <summary>
-        /// Selects Plans which are in flagged/appealed status and difference in date between
-        /// now and due date is 7 days
+        /// Selects Plans which are in appealed/appealed rejected status and difference in date between
+        /// now and DtLastAction is X days
         /// </summary>
         /// <returns></returns>
-        public List<string[]> SelectFlaggedOrAppealed(int days)
+        public List<string[]> SelectAppealedOrAppealRejected(int days)
         {
             return Select($" SELECT * FROM { TBL_NAME }" +
-                          $" WHERE DATEDIFF(day, [DtDue], GETUTCDATE()) >= { days }" +
-                          $" AND Outcome IN ('{ PlanOutcomes.FLAGGED }', '{ PlanOutcomes.APPEALED }')" +
+                          $" WHERE DATEDIFF_BIG(day, [DtLastAction], GETUTCDATE()) >= { days }" +
+                          $" AND Outcome IN ('{ PlanOutcomes.APPEALED }', '{ PlanOutcomes.APPEAL_REJECTED }')" +
+                          $" ORDER BY UserId DESC", null);
+        }
+
+        /// <summary>
+        /// Selects Plans which are in appealed/flagged status and difference in date between
+        /// now and DtLastAction is X days
+        /// </summary>
+        /// <returns></returns>
+        public List<string[]> SelectAppealedOrFlagged(int days)
+        {
+            return Select($" SELECT * FROM { TBL_NAME }" +
+                          $" WHERE DATEDIFF_BIG(day, [DtLastAction], GETUTCDATE()) >= { days }" +
+                          $" AND Outcome IN ('{ PlanOutcomes.APPEALED }', '{ PlanOutcomes.FLAGGED }')" +
                           $" ORDER BY UserId DESC", null);
         }
 
@@ -115,7 +146,7 @@ namespace FilesUploader.DAO
         public void InsertRow(string name, DateTime datetime, int timesPlanned, long userId, string outcome, long amount = 0)
         {
             // query to fire
-            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, TimesPlanned, UserId, Outcome {0} VALUES (@Name, @DtDue, @TimesPlanned, @UserId, @Outcome {1}";
+            string query = "INSERT INTO " + TBL_NAME + " (Name, DtDue, TimesPlanned, UserId, Outcome, DtLastAction {0} VALUES (@Name, @DtDue, @TimesPlanned, @UserId, @Outcome, @DtLastAction {1}";
 
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -124,6 +155,7 @@ namespace FilesUploader.DAO
             sqlParams.Add("@TimesPlanned", timesPlanned);
             sqlParams.Add("@Outcome", outcome);
             sqlParams.Add("@UserId", userId);
+            sqlParams.Add("@DtLastAction", DateTime.UtcNow);
 
             // If we got amount too
             if (amount != 0)
@@ -155,14 +187,16 @@ namespace FilesUploader.DAO
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             sqlParams.Add("@Id", id);
             sqlParams.Add("@Outcome", outcome);
+            sqlParams.Add("@DtLastAction", DateTime.UtcNow);
 
             // If we got epected outcome, set that too
-            if(!string.IsNullOrEmpty(existingExpectedOutcome))
+            if (!string.IsNullOrEmpty(existingExpectedOutcome))
                 sqlParams.Add("@ExistingOutcome", existingExpectedOutcome);
 
             // fire via base
             return InsertUpdateRow("UPDATE " + TBL_NAME +
                                    " SET Outcome = @Outcome " +
+                                   " ,DtLastAction = @DtLastAction " +
                                    (updateTimesAchieved ? ", TimesAchieved = TimesPlanned" : string.Empty) + 
                                    " WHERE Id = @Id " + 
                                    (!string.IsNullOrEmpty(existingExpectedOutcome) ? " AND Outcome = @ExistingOutcome" : "") + 
@@ -173,16 +207,20 @@ namespace FilesUploader.DAO
         /// Increments the number of times achieved field by 1 for a given plan id
         /// </summary>
         /// <param name="id">id of plan</param>
-        public int IncrementTimesAchieved(long id)
+        public int IncrementTimesAchieved(long id, long userId)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
             sqlParams.Add("@Id", id);
+            sqlParams.Add("@DtLastAction", DateTime.UtcNow);
+            sqlParams.Add("@UserId", userId);
 
             // fire via base
             return InsertUpdateRow("UPDATE " + TBL_NAME +
                                    " SET TimesAchieved = TimesAchieved + 1 " +
-                                   " WHERE Id = @Id " +
+                                   " ,DtLastAction = @DtLastAction "         +
+                                   " WHERE Id = @Id "       +
+                                   " AND UserId = @UserId " +
                                    "", sqlParams);
         }
     }

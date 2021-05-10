@@ -24,6 +24,8 @@ namespace FilesUploader.Controllers
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TableEventsDAO tableEventsDAO;
+        private readonly TableGoalsDAO tableGoalsDAO;
 
         // Reference to handler
         private ReceiveSmsHandler receiveSmsHandler;
@@ -43,10 +45,12 @@ namespace FilesUploader.Controllers
             tablePlansAppealsDAO = new TablePlansAppealsDAO();
             tableOverseerAccessCodesDAO = new TableOverseerAccessCodesDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
+            tableEventsDAO = new TableEventsDAO();
+            tableGoalsDAO = new TableGoalsDAO();
 
             // instantiate our handler
-            receiveSmsHandler = new ReceiveSmsHandler(tableLoginInfoDAO, tableUserDevicesDAO, userTablesDAO, tablePlansDAO, tableTransactionsManagementDAO,
-                                                      tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO, tableUserTimezoneDAO);
+            receiveSmsHandler = new ReceiveSmsHandler(tableLoginInfoDAO, tableUserDevicesDAO, userTablesDAO, tablePlansDAO, tableEventsDAO, tableGoalsDAO,
+                                                      tableTransactionsManagementDAO, tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO, tableUserTimezoneDAO);
 
             // Initialize data store for sms
             TempDataStore.Initialize();

@@ -250,6 +250,42 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ${0} has been charged towards {1}.
+        /// </summary>
+        internal static string SmsOutboundCharge {
+            get {
+                return ResourceManager.GetString("SmsOutboundCharge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You may appeal for plan &apos;{0}&apos; or face charges after 2 days..
+        /// </summary>
+        internal static string SmsOutboundPlanAppeal {
+            get {
+                return ResourceManager.GetString("SmsOutboundPlanAppeal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your appeal for plan &apos;{0}&apos; has expired due to no action. Please re-appeal or face charges after 2 days..
+        /// </summary>
+        internal static string SmsOutboundPlanAppealExpired {
+            get {
+                return ResourceManager.GetString("SmsOutboundPlanAppealExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You could not complete plan &apos;{0}&apos;. You may appeal or face charges after 2 days..
+        /// </summary>
+        internal static string SmsOutboundPlanExpired {
+            get {
+                return ResourceManager.GetString("SmsOutboundPlanExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Server is up and actively accepting requests.
         /// </summary>
         internal static string SmsResponseServerIsUp {

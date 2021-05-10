@@ -23,23 +23,123 @@ namespace FilesUploader.Handlers
         private readonly TableChargesDAO tableChargesDAO;
         private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        private readonly StripeClient stripeClient;
 
         // reference to logger
         private readonly ILogger logger;
 
         // Constructor
-        public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO, 
-                              TableChargesDAO tableChargesDAO, TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO)
+        public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO,
+                              TableChargesDAO tableChargesDAO, TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO,
+                              StripeClient stripeClient)
         {
             // instantiate our DAOs
             this.tableUserBankAccountsDAO = tableUserBankAccountsDAO;
             this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
             this.tableChargesDAO = tableChargesDAO;
             this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
+            this.stripeClient = stripeClient;
 
             logger = new Logger<PaymentHandler>();
         }
 
+        #region public ActionResult Charge(long userId, string userMobile, long amountInCents, string reason, string extraTxt, PaymentConstants.ChargeFor chargeFor)
+        /// <summary>
+        /// Charges a given user a specified amount for stated reason
+        /// </summary>
+        /// <param name="userId">Id of user to be charged</param>
+        /// <param name="userMobile">mobile number of the user who is being charged</param>
+        /// <param name="amountInCents">Amount in cents to be charged</param>
+        /// <param name="reason">reason for charge</param>
+        /// <param name="extraTxt">extra tet like JSON for the object to be stored in charge</param>
+        /// <param name="chargeFor">Reason for charge to be stored in charge row</param>
+        /// <param name="forId">Id of the entity due to which charge happened like planId</param>
+        /// <returns>amount charged from user</returns>
+        public void Charge(long userId, string userMobile, long amountInCents, string reason, string extraTxt, 
+                            PaymentConstants.ChargeFor chargeFor, long forId)
+        {
+            // proceed based on the user's bank account verification status
+            switch (BankUtilities.HasVerifiedBankAccount(userId, tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO))
+            {
+                // Has account verified
+                case true:
+                    {
+                        #region Charge from bank account
+                        try
+                        {
+                            // then debit from bank account the amount committed
+                            Charge charge = DebitBankAccount(stripeClient,
+                                                             userId,
+                                                             amountInCents,
+                                                             reason);
+
+                            // and insert an entry in database for this charge
+                            InsertEntryForCharge(userId,
+                                                 chargeFor,
+                                                 forId,
+                                                 charge);
+                        }
+                        catch (Exception ex)
+                        {
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Charge),
+                                         ex.Message,
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, chargeReason={ reason }, amountCommitted={ amountInCents }");
+                            #endregion
+
+                            throw;
+                        }
+
+                        break;
+                        #endregion
+                    }
+
+                // Has no account / no account verified
+                case false:
+                    {
+                        #region Open and charge from donation account 
+                        // if user doesn't have donation account
+                        if (!BankUtilities.HasDonationAccount(userId, tableUserBankAccountsDAO))
+                            // then open one
+                            BankUtilities.OpenDonationAccount(userId, tableUserBankAccountsDAO);
+
+
+                        // insert an entry in database for this charge
+                        InsertEntryForCharge(userId,
+                                             PaymentConstants.ChargeFor.ChillPill,
+                                             -1,
+                                             new Charge()
+                                             {
+                                                 Id = BankUtilities.GetRandomChargeId(),
+                                                 Source = new BankAccount() { Id = BankUtilities.GetDonationBankAccountToken(userId) },
+                                                 Description = reason,
+                                                 Amount = amountInCents,
+                                                 Status = Enum.GetName(typeof(PaymentConstants.ChargeStatus), PaymentConstants.ChargeStatus.Pending).ToLower(),
+                                                 Object = Enum.GetName(typeof(PaymentConstants.ChargeType), PaymentConstants.ChargeType.Charge),
+                                             },
+                                             extraTxt);
+
+                        break;
+                        #endregion
+                    }
+            }
+
+            // and if we have
+            if (!string.IsNullOrEmpty(userMobile))
+            {
+                // and get number using which we have to send SMS
+                var appDefaultNum = CommunicationUtilities.GetDefaultPhoneNumber();
+                // and send SMS to user for this charge that occured
+                CommunicationUtilities.SendMessage(to: userMobile,
+                                                   from: appDefaultNum,
+                                                   message: String.Format(Strings.SmsOutboundCharge, Utils.ToDollar(amountInCents), reason));
+            }
+
+        }
+        #endregion
 
         /// <summary>
         /// Debits a bank account of user
@@ -48,18 +148,18 @@ namespace FilesUploader.Handlers
         /// <param name="userId">user id of user</param>
         /// <param name="chargeItemDesc">description of item being charged</param>
         /// <param name="chargeItemPrice">price of item being charged</param>
-        public Charge DebitBankAccount(StripeClient stripeClient, long userId, 
+        public Charge DebitBankAccount(StripeClient stripeClient, long userId,
                            long chargeItemPrice, string chargeItemDesc)
-        {            
+        {
             // Fetch bank account(s) for this user
             List<string[]> userBankAccounts = new List<string[]>();
             tableUserBankAccountsDAO.GetBankTokens(userId).ForEach(
                                                             bankToken => userBankAccounts
                                                                             .Add(tableUserBankAccountsDetailDAO
                                                                             .GetDetails(bankToken)));
-            
+
             // If there are no bank accounts with us
-            if(userBankAccounts == null || userBankAccounts.Count == 0)
+            if (userBankAccounts == null || userBankAccounts.Count == 0)
             {
                 // add error
                 logger.Error(nameof(LogCategories.Payment), $"Failed to charge userId { userId } a sum of { chargeItemPrice } cents due to no bank account registered");
@@ -97,7 +197,7 @@ namespace FilesUploader.Handlers
                         return service.Create(options);
 
                     }
-                    catch(StripeException se)
+                    catch (StripeException se)
                     {
                         // This means we failed. So move on to the next bank account
                         // and charge that one

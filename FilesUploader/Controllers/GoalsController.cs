@@ -1,6 +1,7 @@
 ﻿using FilesUploader.DAO;
 using FilesUploader.Handlers;
 using FilesUploader.Models.Goals;
+using FilesUploader.Utilities;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ namespace FilesUploader.Controllers
         private readonly TableScheduleDAO tableScheduleDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
         private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -33,6 +35,7 @@ namespace FilesUploader.Controllers
             tableScheduleDAO = new TableScheduleDAO();
             tableGoalsDAO = new TableGoalsDAO();
             tableGoalsMetaDAO = new TableGoalsMetaDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
@@ -52,13 +55,19 @@ namespace FilesUploader.Controllers
                 ViewBag.Categories = goalsHandler.GetCategories(UserId);
 
                 #region Update Date that user viewed this page today
-                // Now that user has requested to view this page, so udpate the date viewed
-                var viewed = tableGoalsMetaDAO.SelectByUserIdDate(UserId, DateTime.UtcNow);
-
-                // if user has not viewed this page yet
-                if (viewed == null)
-                    // then insert the date
-                    tableGoalsMetaDAO.Insert(UserId, DateTime.UtcNow);
+                var userTimezone = tableUserTimezoneDAO.Select(UserId);
+                if (!string.IsNullOrEmpty(userTimezone))
+                {
+                    var dateNowInUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone)
+                                    .ToDateTime();
+                    // Now that user has requested to view this page, so udpate the date viewed
+                    var viewed = tableGoalsMetaDAO.SelectByUserIdDate(UserId, dateNowInUserTimezone);
+                
+                    // if user has not viewed this page yet
+                    if (viewed == null)
+                        // then insert the date
+                        tableGoalsMetaDAO.Insert(UserId, dateNowInUserTimezone);
+                }
                 #endregion
 
                 return View();

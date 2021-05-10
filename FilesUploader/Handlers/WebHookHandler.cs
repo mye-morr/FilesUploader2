@@ -14,11 +14,13 @@ using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
 using FilesUploader.Models.WebHook;
 using FilesUploader.Models.Goals;
+using System.Reflection;
 
 namespace FilesUploader.Handlers
 {
     public class WebHookHandler
     {
+        #region DAOs
         // reference to DAO
         private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO;
         private readonly TablePlansDAO tablePlansDAO;
@@ -31,23 +33,29 @@ namespace FilesUploader.Handlers
         private readonly TableEventsDAO tableEventsDAO;
         private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
+        private readonly TableUserDevicesDAO tableUserDevicesDAO;
+        private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        #endregion
 
         // reference to Logger
         private readonly ILogger logger;
 
+        #region CTOR
         // Constructor
-        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, 
+        public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, TablePlansAppealsDAO tablePlansAppealsDAO,
                               UserTablesDAO userTablesDAO, TableScheduleDAO tableScheduleDAO, TableUserTimezoneDAO tableUserTimezoneDAO,
-                              TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO,
+                              TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO,
                               TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO, TablePenaltiesDAO tablePenaltiesDAO, TableGoalsMetaDAO tableGoalsMetaDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
+            this.tablePlansAppealsDAO = tablePlansAppealsDAO;
             this.userTablesDAO = userTablesDAO;
             this.tableScheduleDAO = tableScheduleDAO;
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
             this.tableUserCommunicationDAO = tableUserCommunicationDAO;
             this.tableLoginInfoDAO = tableLoginInfoDAO;
+            this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.tableHabitsDAO = tableHabitsDAO;
             this.tableEventsDAO = tableEventsDAO;
             this.tablePenaltiesDAO = tablePenaltiesDAO;
@@ -55,7 +63,9 @@ namespace FilesUploader.Handlers
 
             logger = new Logger<WebHookHandler>();
         }
+        #endregion
 
+        #region public void HandleChargeNotification(Charge charge)
         /// <summary>
         /// Handles charge notification from Stripe
         /// </summary>
@@ -66,7 +76,9 @@ namespace FilesUploader.Handlers
                 tableChargesAndRefundsDetailDAO.UpdateStatus(charge.Id, charge.Status, charge.ToJson(), $"[{charge.FailureCode}] {charge.FailureMessage}");
             }
         }
+        #endregion
 
+        #region public void HandleRefundNotification(Refund refund)
         /// <summary>
         /// Handles refund notification from Stripe
         /// </summary>
@@ -77,34 +89,237 @@ namespace FilesUploader.Handlers
                 tableChargesAndRefundsDetailDAO.UpdateStatus(refund.Id, refund.Status, refund.ToJson(), refund.FailureReason);
             }
         }
+        #endregion
 
+        //
+        // Plans WebHooks Handlers
+        //
+
+        #region public void PlansInProgressToFlagged()
         /// <summary>
-        /// Checks for expired plans
+        /// Schedule:   Runs daily
+        /// It checks what plans are expired and flags them
+        ///     Plans which are IN PROGRESS and due date has crossed => FLAGGED
         /// </summary>
-        public List<string[]> GetExpiredPlans() {
+        /// <returns></returns>
+        public void PlansInProgressToFlagged()
+        {
+            // Get all expired plans as per UTC time
+            List<string[]> expiredPlans = tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), 
+                                                                        PlanOutcomes.IN_PROGRESS);
 
-            // get all expired plans
-            return tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), PlanOutcomes.IN_PROGRESS);
+            // Go over each one
+            if (expiredPlans != null && expiredPlans.Count > 0)
+            {
+                // add log
+                logger.Debug(nameof(LogCategories.Plan), $"PlansInProgressToFlagged: Found { expiredPlans.Count } expired plans ");
+
+                foreach (string[] expiredPlan in expiredPlans)
+                {
+                    // Pick fields from this row
+                    var userId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_USER_ID]);
+                    var planId = Int64.Parse(expiredPlan[TablePlansDAO.TBL_COL_ID]);
+                    var planName = expiredPlan[TablePlansDAO.TBL_COL_NAME];
+                    Int64.TryParse(expiredPlan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
+                    var userMobile = tableUserDevicesDAO.Select(userId);
+
+                    try
+                    {
+                        // If user had committed some amount for this plan
+                        if (amountCommitted > 0)
+                        {
+                            // and update status of the plan as FLAGGED
+                            UpdateOutcomeOfPlan(planId, PlanOutcomes.FLAGGED);
+
+                            // Send SMS to user
+                            if(!string.IsNullOrEmpty(userMobile))
+                            {
+                                CommunicationUtilities.SendMessage(userMobile, CommunicationUtilities.GetDefaultPhoneNumber(),
+                                                                   String.Format(Strings.SmsOutboundPlanExpired, planName));
+                            }
+
+                            // add log
+                            logger.Debug(nameof(LogCategories.Plan), $"PlansInProgressToFlagged: Updated outcome to '{PlanOutcomes.FLAGGED}' for userId={userId} for planId={planId}/planName={planName}");
+                        }
+                        else
+                        {
+                            // and update status of the plan as NOT ACHIEVED
+                            UpdateOutcomeOfPlan(planId, PlanOutcomes.NOT_ACHIEVED);
+
+                            // add log
+                            logger.Debug(nameof(LogCategories.Plan), $"PlansInProgressToFlagged: Updated outcome to '{PlanOutcomes.NOT_ACHIEVED}' for userId={userId} for planId={planId}/planName={planName}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        #region Log error
+                        System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                        logger.Error(nameof(LogCategories.Plan),
+                                     ex.Message,
+                                     clob: ex.StackTrace,
+                                     extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
+                        #endregion
+                    }
+                }
+            }
         }
+        #endregion
 
+        #region public void PlansFlaggedOrAppealedSms(int days)
         /// <summary>
-        /// Checks for plans which are flagged for appeal or are appealed by user
+        /// Schedule:   Runs hourly
+        /// Send SMS to user for plans which are in flagged status or appealed status since X days
         /// </summary>
-        public List<string[]> GetAppealedOrFlaggedPlans(int days)
+        /// <param name="days">days = 3 as default</param>
+        /// <returns></returns>
+        public void PlansFlaggedOrAppealedSms(int days)
+        {
+            // get all plans which are in flagged or appealed status since X days
+            var plans = tablePlansDAO.SelectAppealedOrFlagged(days);
+
+            // if we got something
+            if (plans?.Count > 0)
+            {
+                // add log
+                logger.Debug(nameof(LogCategories.Plan), $"PlansFlaggedOrAppealedSms: Found { plans.Count } plans in Appealed | Flagged status");
+
+                foreach (string[] plan in plans)
+                {
+                    // Pick fields from this row
+                    var userId = Int64.Parse(plan[TablePlansDAO.TBL_COL_USER_ID]);
+                    var planId = Int64.Parse(plan[TablePlansDAO.TBL_COL_ID]);
+                    var planName = plan[TablePlansDAO.TBL_COL_NAME];
+                    var planOutcome = plan[TablePlansDAO.TBL_COL_OUTCOME];
+                    Int64.TryParse(plan[TablePlansDAO.TBL_COL_AMT], out long amountCommitted);
+                    var userMobile = tableUserDevicesDAO.Select(userId);
+
+                    // if we have user's mobile number
+                    if (!string.IsNullOrEmpty(userMobile))
+                    {
+                        try
+                        {
+                            // if the plan is in APPEALED status
+                            if (PlanOutcomes.APPEALED.Equals(planOutcome))
+                            {
+                                // Send SMS
+                                if (!string.IsNullOrEmpty(userMobile))
+                                {
+                                    CommunicationUtilities.SendMessage(userMobile, CommunicationUtilities.GetDefaultPhoneNumber(),
+                                        String.Format(Strings.SmsOutboundPlanAppealExpired, planName));
+
+                                    // add log
+                                    logger.Debug(nameof(LogCategories.Plan), $"PlansFlaggedOrAppealedSms: Send SMS '{PlanOutcomes.APPEALED}' plan for userId={userId} for planId={planId}/planName={planName}");
+                                }
+                            }
+                            // or if it is in FLAGGED status
+                            else if (PlanOutcomes.FLAGGED.Equals(planOutcome))
+                            {
+                                // Most likely we won't come here as previous webhook would have run
+                                // Send SMS
+                                if (!string.IsNullOrEmpty(userMobile))
+                                {
+                                    CommunicationUtilities.SendMessage(userMobile, CommunicationUtilities.GetDefaultPhoneNumber(),
+                                    String.Format(Strings.SmsOutboundPlanAppeal, planName));
+
+                                    // add log
+                                    logger.Debug(nameof(LogCategories.Plan), $"PlansFlaggedOrAppealedSms: Send SMS '{PlanOutcomes.FLAGGED}' plan for userId={userId} for planId={planId}/planName={planName}");
+                                }
+                            }
+
+                        }
+                        catch (Exception ex)
+                        {
+                            #region Log error
+                            System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                            logger.Error(nameof(LogCategories.Plan),
+                                         $"PlansFlaggedOrAppealedSms: Exception occured {ex.Message}",
+                                         clob: ex.StackTrace,
+                                         extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                    $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }, amountCommitted={ amountCommitted }");
+                            #endregion
+                        }
+                    }
+                }
+
+            }
+        }
+        #endregion
+
+        #region public void PlansAppealedOrAppealRejectedToFlagged(int days)
+        /// <summary>
+        /// Schedule:   Runs hourly after PlansFlaggedOrAppealedSms
+        /// Plans which are in appealed or appeal rejected status since X days, are changed to Flagged status
+        /// </summary>
+        /// <param name="days">days = 3 as default</param>
+        /// <returns></returns>
+        public void PlansAppealedOrAppealRejectedToFlagged(int days)
+        {
+            // get all plans which are in appealed or appeal rejected status since X days
+            var plans = tablePlansDAO.SelectAppealedOrAppealRejected(days);
+
+            // if we got something
+            if (plans?.Count > 0)
+            {
+                // add log
+                logger.Debug(nameof(LogCategories.Plan), $"PlansAppealedOrAppealRejectedToFlagged: Found { plans.Count } plans in Appealed | Appealed rejected status");
+
+                foreach (string[] plan in plans)
+                {
+                    // Pick fields from this row
+                    var userId = Int64.Parse(plan[TablePlansDAO.TBL_COL_USER_ID]);
+                    var planId = Int64.Parse(plan[TablePlansDAO.TBL_COL_ID]);
+                    var planName = plan[TablePlansDAO.TBL_COL_NAME];
+                    var planOutcome = plan[TablePlansDAO.TBL_COL_OUTCOME];
+
+                    try
+                    {
+                        // if appeal was filed for this plan
+                        if(PlanOutcomes.APPEALED.Equals(planOutcome))
+                        {
+                            // delete appeal
+                            tablePlansAppealsDAO.DeleteByPlanId(planId);
+                        }
+                            
+                        // and update status of the plan as FLAGGED
+                        UpdateOutcomeOfPlan(planId, PlanOutcomes.FLAGGED);
+
+                        // add log
+                        logger.Debug(nameof(LogCategories.Plan), $"PlansAppealedOrAppealRejectedToFlagged: Updated outcome to '{PlanOutcomes.FLAGGED}' for userId={userId} for planId={planId}/planName={planName}");
+                    }
+                    catch (Exception ex)
+                    {
+                        #region Log error
+                        System.Diagnostics.StackTrace trace = new System.Diagnostics.StackTrace(ex, true);
+                        logger.Error(nameof(LogCategories.Plan),
+                                     $"PlansAppealedOrAppealRejectedToFlagged: Exception occured {ex.Message}",
+                                     clob: ex.StackTrace,
+                                     extraInfo: $"line={trace.GetFrame(0).GetFileLineNumber()} /" +
+                                                $"{ MethodBase.GetCurrentMethod().DeclaringType.Name } { MethodBase.GetCurrentMethod().Name }: userId={ userId }, planId={ planId }, planName={ planName }");
+                        #endregion
+                    }
+                }
+
+            }
+        }
+        #endregion
+
+        //
+        // Plan helpers
+        //
+
+        #region public List<string[]> GetFlaggedPlans(int days)
+        /// <summary>
+        /// Gets plans which are in flagged status
+        /// </summary>
+        public List<string[]> GetFlaggedPlans(int days)
         {
             // get all flagged plans with pending more than x days
-            return tablePlansDAO.SelectFlaggedOrAppealed(days);
+            return tablePlansDAO.SelectFlagged(days);
         }
+        #endregion
 
-        /// <summary>
-        /// Checks for plans whose appeal has been rejected
-        /// </summary>
-        public List<string[]> GetAppealRejectedPlans()
-        {
-            // get all rejected plans
-            return tablePlansDAO.SelectByOutcome(DateTime.UtcNow.ToString(GeneralConstants.DATE_FORMAT), PlanOutcomes.APPEAL_REJECTED);
-        }
-
+        #region public void UpdateOutcomeOfPlan(long planId, string outcome)
         /// <summary>
         /// Updates outcome of a plan
         /// </summary>
@@ -115,11 +330,13 @@ namespace FilesUploader.Handlers
             // update in database
             tablePlansDAO.UpdateOutcome(planId, updateTimesAchieved: false, outcome);
         }
+        #endregion
 
+        #region public int UploadSessions(long userId, List<string> sessionsJson)
         /// <summary>
         /// Uploads a session to the database
         /// </summary>
-        /// <param name="sessionJson"></param>
+        /// <param name="sessionsJson">JSON for session</param>
         public int UploadSessions(long userId, List<string> sessionsJson)
         {
             // palceholder for sessions uploaded
@@ -153,7 +370,14 @@ namespace FilesUploader.Handlers
             // meaning (n) session uploaded successfully
             return sessionsUploaded;
         }
+        #endregion
 
+
+        //
+        // Goals WebHook handlers
+        //
+
+        #region public UserState ComputeUserStateForPenalty(long userId, DateTime week, List<Goal> dailyGoals, List<Goal> weeklyGoals)
         /// <summary>
         /// Computes user state for penalty computation
         /// </summary>
@@ -421,7 +645,9 @@ namespace FilesUploader.Handlers
 
             return userState;
         }
+        #endregion
 
+        #region public List<(long Amount, string Reason)> ComputeDailyPenalty
         /// <summary>
         /// Computes penalty for user for not meeting daily goals
         /// </summary>
@@ -538,7 +764,9 @@ namespace FilesUploader.Handlers
             // return the cahrges calculated
             return penaltyCharges;
         }
+        #endregion
 
+        #region public List<(long Amount, string Reason)> ComputeGeneralPenalties(...)
         /// <summary>
         /// Computes charges due to general penalties
         /// </summary>
@@ -602,7 +830,9 @@ namespace FilesUploader.Handlers
             // return penalty charges incurred
             return penaltyCharges;
         }
+        #endregion
 
+        #region public List<(long Amount, string Reason)> ComputePenalties(...)
         /// <summary>
         /// Computes penalty given the inputs
         /// </summary>
@@ -659,7 +889,9 @@ namespace FilesUploader.Handlers
             // and return the total penalty charges
             return penaltyCharges;
         }
+        #endregion
 
+        #region public List<(long Amount, string Reason)> ComputeWeeklyPenalty(...)
         /// <summary>
         /// Computes penalty for user for not meeting weekly goals
         /// </summary>
@@ -750,7 +982,9 @@ namespace FilesUploader.Handlers
             // return the cahrges calculated
             return penaltyCharges;
         }
+        #endregion
 
+        #region public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(...)
         /// <summary>
         /// Computes penalty for the given user for given week
         /// </summary>
@@ -806,7 +1040,9 @@ namespace FilesUploader.Handlers
             // return what we populated
             return penaltyCharges;
         }
+        #endregion
 
+        #region public List<(long UserId, long Amount, string Reason)> ComputePenaltyGoalsNotViewed(...)
         /// <summary>
         /// Computes penalty for users who didn't view their goals yesterday
         /// This WebHook must run daily at End of the Day
@@ -851,7 +1087,11 @@ namespace FilesUploader.Handlers
             // return what we computed
             return penaltyCharges;
         }
+        #endregion
 
+
+
+        #region public List<string> SendDailyScheduleMail(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
         /// <summary>
         /// Sends daily schedule summary mail of previous day to the user
         /// if it is just past midnight in user's timezone
@@ -929,8 +1169,10 @@ namespace FilesUploader.Handlers
                         // and schedule hasn't already been sent
                         !userIdForWhomDailyScheduleSent.Contains(userId))
                     {
-                        // add with null schedule as user doesn't have any schedule
-                        userScheduleDictionary.Add(userId, null);
+                        // as user doesn't have any schedule
+                        userScheduleDictionary.Add(userId, 
+                            // add events for this user rather than schedule
+                            tableEventsDAO.SelectAll(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1)));
 
                         // add log
                         logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary");
@@ -1107,7 +1349,9 @@ namespace FilesUploader.Handlers
             // return the response
             return response;
         }
+        #endregion
 
+        #region private List<string[]> FilterSchedules(...)
         /// <summary>
         /// Filters schedules which occur on a day before today in user's timezone
         /// </summary>
@@ -1143,7 +1387,9 @@ namespace FilesUploader.Handlers
             // return what we populated
             return filteredSchedules;
         }
+        #endregion
 
+        #region private void AddToDictionary(...)
         /// <summary>
         /// Adds element to dictionary
         /// </summary>
@@ -1177,7 +1423,9 @@ namespace FilesUploader.Handlers
             // add log
             logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId } | { element } to ] user schedule dictionary");
         }
+        #endregion
 
+        #region private SortedDictionary<string, int> GetCategoryWiseTotals(...)
         /// <summary>
         /// Builds summary from user schedules
         /// where summary contains category wise mins totals
@@ -1229,5 +1477,6 @@ namespace FilesUploader.Handlers
             // return what we populated
             return categoryWiseMinTotals;
         }
+        #endregion
     }
 }

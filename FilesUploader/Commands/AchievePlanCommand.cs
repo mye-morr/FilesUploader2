@@ -128,7 +128,7 @@ namespace FilesUploader.Commands
             // so increment the times achieved field
             else
             {
-                rowsUpdated = tablePlansDAO.IncrementTimesAchieved(id: planId);
+                rowsUpdated = tablePlansDAO.IncrementTimesAchieved(id: planId, userId);
 
                 // respond to user
                 response = String.Format(Strings.SmsCommandAchievePlanRemainingCongratulations, timesAchieved - 1);

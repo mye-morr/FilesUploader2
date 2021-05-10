@@ -180,6 +180,18 @@
   <data name="SmsCommandInvalid" xml:space="preserve">
     <value>Invalid Command</value>
   </data>
+  <data name="SmsOutboundCharge" xml:space="preserve">
+    <value>${0} has been charged towards {1}</value>
+  </data>
+  <data name="SmsOutboundPlanAppeal" xml:space="preserve">
+    <value>You may appeal for plan '{0}' or face charges after 2 days.</value>
+  </data>
+  <data name="SmsOutboundPlanAppealExpired" xml:space="preserve">
+    <value>Your appeal for plan '{0}' has expired due to no action. Please re-appeal or face charges after 2 days.</value>
+  </data>
+  <data name="SmsOutboundPlanExpired" xml:space="preserve">
+    <value>You could not complete plan '{0}'. You may appeal or face charges after 2 days.</value>
+  </data>
   <data name="SmsResponseServerIsUp" xml:space="preserve">
     <value>Server is up and actively accepting requests</value>
   </data>

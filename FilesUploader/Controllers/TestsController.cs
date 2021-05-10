@@ -27,7 +27,9 @@ namespace FilesUploader.Controllers
         private readonly TablePlansDAO tablePlansDAO;
         private readonly UserTablesDAO userTablesDAO;
         private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
+        private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
+        private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -48,12 +50,14 @@ namespace FilesUploader.Controllers
             userTablesDAO = new UserTablesDAO();
             tableGoalsMetaDAO = new TableGoalsMetaDAO();
             tableUserCommunicationDAO = new TableUserCommunicationDAO();
+            tableUserDevicesDAO = new TableUserDevicesDAO();
+            tablePlansAppealsDAO = new TablePlansAppealsDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
-            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, userTablesDAO, tableScheduleDAO,
-                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableHabitsDAO, 
-                                                tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
+            webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, tablePlansAppealsDAO, userTablesDAO, tableScheduleDAO,
+                                                tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
+                                                tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
         }
         #endregion
 
@@ -73,7 +77,7 @@ namespace FilesUploader.Controllers
             // Add week dates
             computeEngineModel.Weeks = new List<DateTime>();
             DateTime dateNow = DateTime.Now;
-            computeEngineModel.Weeks.Add(dateNow.Date.AddDays(+7).StartOfWeek(DayOfWeek.Monday).Date);
+            //computeEngineModel.Weeks.Add(dateNow.Date.AddDays(+7).StartOfWeek(DayOfWeek.Monday).Date);
             computeEngineModel.Weeks.Add(dateNow.Date.StartOfWeek(DayOfWeek.Monday).Date);
             computeEngineModel.Weeks.Add(dateNow.Date.AddDays(-7).StartOfWeek(DayOfWeek.Monday).Date);
             computeEngineModel.Weeks.Add(dateNow.Date.AddDays(-14).StartOfWeek(DayOfWeek.Monday).Date);
@@ -224,7 +228,7 @@ namespace FilesUploader.Controllers
                 var timestamp = DateTime.Now;
 
                 // Charge this user a penalty amount
-                var response = webhookController.DoCharge(userId, penalty.Amount, penalty.Reason, PaymentConstants.ChargeFor.Penalty, string.Empty, GeneralConstants.API_AUTH_KEY);
+                var response = webhookController.Charge(userId, penalty.Amount, penalty.Reason, null, nameof(PaymentConstants.ChargeFor.Penalty), -1, GeneralConstants.API_AUTH_KEY);
                 
                 // Verify charge data
                 dynamic json = (response as JsonResult).Data;
@@ -271,7 +275,7 @@ namespace FilesUploader.Controllers
             var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
 
             // Charge this user a penalty amount
-            var response = new WebHookController().DoCharge(userId, Utils.ToCents(model.Amount), $"Test Charge", PaymentConstants.ChargeFor.Testing, string.Empty, GeneralConstants.API_AUTH_KEY);
+            var response = new WebHookController().Charge(userId, Utils.ToCents(model.Amount), $"Test Charge", "", nameof(PaymentConstants.ChargeFor.Testing), -1, GeneralConstants.API_AUTH_KEY);
 
             // Verify charge data
             dynamic json = (response as JsonResult).Data;

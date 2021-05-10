@@ -20,17 +20,20 @@ namespace FilesUploader.Handlers
         private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly UserTablesDAO userTablesDAO;
         private readonly TablePlansDAO tablePlansDAO;
+        private readonly TableEventsDAO tableEventsDAO;
         private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
         private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        private readonly TableGoalsDAO tableGoalsDAO;
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
         public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, 
-                                 TablePlansDAO tablePlansDAO, TableTransactionsManagementDAO tableTransactionsManagementDAO,
+                                 TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO,
+                                 TableTransactionsManagementDAO tableTransactionsManagementDAO,
                                  TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO,
                                  TableUserTimezoneDAO tableUserTimezoneDAO)
         {
@@ -38,6 +41,8 @@ namespace FilesUploader.Handlers
             this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.userTablesDAO = userTablesDAO;
             this.tablePlansDAO = tablePlansDAO;
+            this.tableEventsDAO = tableEventsDAO;
+            this.tableGoalsDAO = tableGoalsDAO;
             this.tableTransactionsManagementDAO = tableTransactionsManagementDAO;
             this.tableOverseerInfoDAO = tableOverseerInfoDAO;
             this.tablePlansAppealsDAO = tablePlansAppealsDAO;
@@ -92,6 +97,11 @@ namespace FilesUploader.Handlers
                     {
                         // STEP - 5 : and execute it
                         response = command.Execute(new List<DAO.DAO> { tableUserTimezoneDAO, tablePlansDAO });
+                    }
+                    else if (command is InsertEventCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO });
                     }
                     else
                     {

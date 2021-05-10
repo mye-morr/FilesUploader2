@@ -138,7 +138,7 @@ namespace FilesUploader.Utilities
             usernameNode.InnerHtml = String.Format(usernameNode.InnerHtml, username);
 
             // if user has logged some time
-            if (totalMinsLogged > 0 && categoryWiseMinTotals != null && categoryWiseMinTotals.Count > 0)
+            if (categoryWiseMinTotals != null && categoryWiseMinTotals.Count > 0)
             {
                 // Populate value in total minutes placeholder
                 var totalMinsLoggedNode = htmlTemplate.DocumentNode.SelectSingleNode("//p[contains(@class, 'total-minutes-logged')]");
@@ -156,7 +156,7 @@ namespace FilesUploader.Utilities
                 {
                     var category = _category.Key;
                     var totalMins = _category.Value;
-                    var percentage = Math.Round((float)((float)totalMins / (float)totalMinsLogged) * 100, 0);
+                    var percentage = totalMinsLogged > 0 ? Math.Round((float)((float)totalMins / (float)totalMinsLogged) * 100, 0) : 0;
 
                     // Place in HTML
                     // Populate row with data

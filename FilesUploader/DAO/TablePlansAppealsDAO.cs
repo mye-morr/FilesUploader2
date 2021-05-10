@@ -110,5 +110,53 @@ namespace FilesUploader.DAO
             // return just one row
             return rows?[0];
         }
+
+        /// <summary>
+        /// Selects a row from the database based of plan id for which appeal is raised
+        /// </summary>
+        /// <param name="id">id of the appeal</param>
+        public string[] SelectByPlanId(long planId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_PLAN_ID] }", planId);
+
+            // fire the query
+            var rows = Select($"SELECT * FROM { TBL_NAME }" +
+                              $" WHERE { COL_NAMES[TBL_COL_PLAN_ID] } = @{ COL_NAMES[TBL_COL_PLAN_ID] } ", sqlParams);
+
+            // return just one row
+            return rows?[0];
+        }
+
+        /// <summary>
+        /// Deletes an appeal for the plan
+        /// </summary>
+        /// <param name="planId">id of plan for which appeal is raised</param>
+        public void DeleteByPlanId(long planId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_PLAN_ID] }", planId);
+
+            // invoke via base
+            InsertUpdateRow($"  DELETE FROM { TBL_NAME } " +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_PLAN_ID] }] = @{ COL_NAMES[TBL_COL_PLAN_ID] }", sqlParams);
+        }
+
+        /// <summary>
+        /// Deletes an appeal for the plan
+        /// </summary>
+        /// <param name="appealId">id of appeal which is raised</param>
+        public void DeleteByAppealId(long appealId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ID] }", appealId);
+
+            // invoke via base
+            InsertUpdateRow($"  DELETE FROM { TBL_NAME } " +
+                            $"  WHERE [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
+        }
     }
 }

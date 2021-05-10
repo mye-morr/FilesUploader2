@@ -170,6 +170,35 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
+        /// Selects rows for given userId on given date and goal type/category and errand text
+        /// </summary>
+        /// <param name="userId">id of user whose rows are to be retrieved</param>
+        /// <param name="goalType">type of goal</param>
+        /// <param name="date">date for the goal</param>
+        /// <param name="goalCategory">category for this goal</param>
+        /// <param name="errandTxt">text set in errand</param>
+        /// <returns></returns>
+        public List<string[]> Select(long userId, GoalTypes goalType, DateTime date, GoalCategories goalCategory, string errandTxt)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", goalType.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", goalCategory.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", errandTxt);
+
+            // fire base
+            return Select($" SELECT * FROM { TBL_NAME } " +
+                          $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_DATE] }] = @{ COL_NAMES[TBL_COL_DATE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_INFO] }] = @{ COL_NAMES[TBL_COL_INFO] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_CATEGORY] }] = @{ COL_NAMES[TBL_COL_CATEGORY] }", sqlParams);
+        }
+
+
+        /// <summary>
         /// Selects rows for given userId on given date
         /// </summary>
         /// <param name="userId">id of user whose rows are to be retrieved</param>

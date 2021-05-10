@@ -437,26 +437,26 @@
             switch (category) {
                 case GOAL_CATEGORY_HABITS: {
 
-                    goalHtml = 'Have a minimum of <b>' + duration + '</b> points or a penalty of <b class="c-red">$ ' + penalty + '</b> on failure to do so.';
+                    goalHtml = 'Have a minimum of <b>' + duration + '</b> points or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
 
                 case GOAL_CATEGORY_CATEGORY: {
 
-                    goalHtml = 'Have a minimum of <b>' + duration + '</b> minutes in <b>' + info + '</b> category or a penalty of <b class="c-red">$ ' + penalty + '</b> on failure to do so.';
+                    goalHtml = 'Have a minimum of <b>' + duration + '</b> minutes in <b>' + info + '</b> category or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
 
                     break;
                 }
 
                 case GOAL_CATEGORY_SCHEDULE: {
 
-                    goalHtml = 'Have a minimum of <b>' + duration + '</b> minutes logged in <i>Schedule</i> or a penalty of <b class="c-red">$ ' + penalty + '</b> on failure to do so.';
+                    goalHtml = 'Have a minimum of <b>' + duration + '</b> minutes logged in <i>Schedule</i> or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
 
                 case GOAL_CATEGORY_ERRAND: {
 
-                    goalHtml = 'Have <b>' + duration + '</b> times <b>' + info + '</b> or a penalty of <b class="c-red">$ ' + penalty + '</b> on failure to do so.';
+                    goalHtml = 'Have <b>' + duration + '</b> times <b>' + info + '</b> or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
             }
