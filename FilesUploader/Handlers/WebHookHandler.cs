@@ -568,7 +568,7 @@ namespace FilesUploader.Handlers
                             if (weeklyGoals != null && weeklyGoals.Count > 0)
                             {
                                 // go over weekly goal
-                                foreach (var goal in dailyGoals)
+                                foreach (var goal in weeklyGoals)
                                 {
                                     // if this event is an errand
                                     if (goal.Category == GoalCategories.Errand &&
@@ -749,7 +749,7 @@ namespace FilesUploader.Handlers
                                             errandsLoggedDayWise[date][goal.Info?.ToLower()] < goal.Duration)
                                         {
                                             // add to penalty charges
-                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ goal.Date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
                                                                                                              $"but found { (errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ? errandsLoggedDayWise[date][goal.Info?.ToLower()] : 0) } times."));
                                         }
                                     }
