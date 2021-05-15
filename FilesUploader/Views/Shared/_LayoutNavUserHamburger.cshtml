@@ -156,6 +156,10 @@
                 <i class="fa fa-users margin-right-10 c-green"></i>
                 @Html.ActionLink("Users", "Management", "Users")
             </div>
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-automobile margin-right-10 c-green"></i>
+                @Html.ActionLink("Compute Engine", "ComputeEngine", "Tests")
+            </div>
         }
 
         <!-- Menu for Settings Page -->
