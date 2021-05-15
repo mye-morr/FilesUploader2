@@ -183,6 +183,12 @@
   <data name="SmsOutboundCharge" xml:space="preserve">
     <value>${0} has been charged towards {1}</value>
   </data>
+  <data name="SmsOutboundEventInsertErrandAchieved" xml:space="preserve">
+    <value>Kudos on achieveing your goal.</value>
+  </data>
+  <data name="SmsOutboundEventInsertErrandRemaining" xml:space="preserve">
+    <value>Good Job. Just {1} more to go.</value>
+  </data>
   <data name="SmsOutboundPlanAppeal" xml:space="preserve">
     <value>You may appeal for plan '{0}' or face charges after 2 days.</value>
   </data>

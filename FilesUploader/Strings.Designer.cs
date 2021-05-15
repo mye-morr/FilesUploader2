@@ -259,6 +259,24 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Kudos on achieveing your goal..
+        /// </summary>
+        internal static string SmsOutboundEventInsertErrandAchieved {
+            get {
+                return ResourceManager.GetString("SmsOutboundEventInsertErrandAchieved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Good Job. Just {1} more to go..
+        /// </summary>
+        internal static string SmsOutboundEventInsertErrandRemaining {
+            get {
+                return ResourceManager.GetString("SmsOutboundEventInsertErrandRemaining", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You may appeal for plan &apos;{0}&apos; or face charges after 2 days..
         /// </summary>
         internal static string SmsOutboundPlanAppeal {
