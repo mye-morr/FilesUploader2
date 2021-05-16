@@ -1,0 +1,39 @@
+﻿@using FilesUploader.Constants;
+@using FilesUploader.DAO;
+@using FilesUploader.Utilities;
+
+    <div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="user-menu">
+        <div class="user-name">
+            <small>Signed in as</small><br />
+            <strong>@User.Identity.Name</strong>
+        </div>
+
+        <!-- Menu to show for Users management -->
+        @if (GeneralUtilities.GetHighestRole(Session[SessionConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
+        {
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-users margin-right-10 c-green"></i>
+                @Html.ActionLink("Users", "Management", "Users")
+            </div>
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Compute Engine" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-automobile margin-right-10 c-green"></i>
+                @Html.ActionLink("Compute Engine", "ComputeEngine", "Tests")
+            </div>
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Sms Test Console" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-envelope margin-right-10 c-green"></i>
+                @Html.ActionLink("Sms Console", "Sms", "Tests")
+            </div>
+        }
+
+        <!-- Menu for Settings Page -->
+        <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Settings" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+            <i class="fa fa-gear margin-right-10 c-green"></i>
+            @Html.ActionLink("Settings", "All", "Settings")
+        </div>
+
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item link-simple pl-3" id="user-menu-logout">
+            <i class="fa fa-sign-out margin-right-10 c-red"></i>
+            @Html.ActionLink("Log out", "Logout", "Account")
+        </div>
+    </div>

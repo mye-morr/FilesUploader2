@@ -22,6 +22,17 @@ namespace FilesUploader.Commands
             logger = new Logger<PingCommand>();
         }
 
+        // Gets command parameters for debugging
+        #region public override Dictionary<string, object> GetCommandParams(...)
+        public override Dictionary<string, object> GetCommandParams(List<DAO.DAO> dao) { throw new NotImplementedException(); }
+        public override Dictionary<string, object> GetCommandParams(DAO.DAO dao)
+        {
+            Dictionary<string, object> commandParams = new Dictionary<string, object>();
+            commandParams.Add("response", Strings.SmsResponseServerIsUp);
+            return commandParams;
+        }
+        #endregion
+
         /// <summary>
         /// Executes the command
         /// </summary>

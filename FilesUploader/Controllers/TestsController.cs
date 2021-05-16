@@ -3,17 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using System.Web.Mvc;
+using FilesUploader.Commands;
 using FilesUploader.Constants;
 using FilesUploader.DAO;
 using FilesUploader.Handlers;
 using FilesUploader.Models.Goals;
 using FilesUploader.Models.Tests;
 using FilesUploader.Utilities;
+using Twilio.AspNet.Common;
 
 namespace FilesUploader.Controllers
 {
     [Authorize(Roles = TableRoleInfoDAO.ROLE_ADMIN_SUPERUSER)]
-    public class TestsController : Controller
+    public class TestsController : BaseController
     {
         // reference to DAOs
         private readonly TableLoginInfoDAO tableLoginInfoDAO;
@@ -30,6 +32,9 @@ namespace FilesUploader.Controllers
         private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly TableUserCommunicationDAO tableUserCommunicationDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
+        private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
+        private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -52,6 +57,9 @@ namespace FilesUploader.Controllers
             tableUserCommunicationDAO = new TableUserCommunicationDAO();
             tableUserDevicesDAO = new TableUserDevicesDAO();
             tablePlansAppealsDAO = new TablePlansAppealsDAO();
+            tableTransactionsManagementDAO = new TableTransactionsManagementDAO();
+            tableOverseerInfoDAO = new TableOverseerInfoDAO();
+            tableOverseerAccessCodesDAO = new TableOverseerAccessCodesDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
@@ -291,5 +299,129 @@ namespace FilesUploader.Controllers
             return RedirectToAction("MockCharge");
         }
         #endregion
+
+
+        //
+        // Sms
+        //
+
+        #region public ActionResult Sms()
+        public ActionResult Sms()
+        {
+            if(HasValidUserId)
+            {
+                var userMobile = tableUserDevicesDAO.Select(UserId);
+                return View(new SmsRequest() { From = userMobile });
+            }
+            else
+            {
+                return RedirectToLoginPage();
+            }
+        }
+        #endregion
+
+        #region public ActionResult ParseSms(string to, string from, string sms)
+        public ActionResult ParseSms(string to, string from, string sms)
+        {
+            // placeholder for response
+            string response = null;
+
+            ViewBag.Command = "Unknown";
+            ViewBag.CommandParams = new Dictionary<string, object>();
+
+            // STEP - 1 : Determine user of this number
+            long userId = tableUserDevicesDAO.Select(from);
+
+            // If we could find a user mapped to this number
+            if (userId != -1)
+            {
+                try
+                {
+                    // STEP - 2: Find username for this userid
+                    string username = tableLoginInfoDAO.GetUserName(userId);
+
+                    // STEP - 3: Get custom tables for this user
+                    string[] userTables = userTablesDAO.GetTables(username);
+
+                    // STEP - 4: Get default insert table for this user
+                    string defaultInsertTable = tableTransactionsManagementDAO.Select(userId, to);
+
+                    // STEP - 4 : Parse a command
+                    ISmsCommand command = SmsCommandParser.Parse(sms, userTables, defaultInsertTable, CommunicationUtilities.GetDefaultPhoneNumber().Equals(to));
+
+                    // set in ViewBag
+                    ViewBag.Command = command.GetType().Name;
+
+                    // set userId for it
+                    command.SetUserId(userId);
+
+                    // set user for it
+                    command.SetUser(username);
+
+                    Dictionary<string, object> commandParams = null;
+
+                    if (command is AppealPlanCommand)
+                    {
+                        // STEP - 5 : and excute it
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { tablePlansDAO, tableOverseerInfoDAO, tablePlansAppealsDAO, tableOverseerAccessCodesDAO });
+                    }
+                    else if (command is InsertPlanCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { tableUserTimezoneDAO, tablePlansDAO });
+                    }
+                    else if (command is InsertEventCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO });
+                    }
+                    else
+                    {
+                        // STEP - 5 : and excute it
+                        commandParams = command.GetCommandParams(GetDataSource(command.Type));
+                    }
+
+                    // set params in view bag
+                    ViewBag.CommandParams = commandParams;
+                }
+                catch (Exception ex)
+                {
+                    // so set ex as it is as response
+                    response = ex.Message;
+                    ViewBag.CommandParams.Add("response", response);
+                }
+            }
+            else
+            {
+                //  "Unauthorized: This number is not registered"
+                response = UIConstants.SMS_ERRORS[0];
+                ViewBag.CommandParams.Add("response", response);
+            }
+
+            // Set in VieBag
+            ViewBag.SmsResponse = ViewBag.CommandParams.ContainsKey("response") && !string.IsNullOrEmpty(ViewBag.CommandParams["response"]) ? ViewBag.CommandParams["response"] : "None";
+
+            // Invoke same view
+            return View("Sms", new SmsRequest() { To = to, From = from, Body = sms });
+        }
+        #endregion
+
+        #region private DAO.DAO GetDataSource(SmsCommands commandType)
+        /// <summary>
+        /// Gets a data source for the command based on type
+        /// </summary>
+        /// <returns></returns>
+        private DAO.DAO GetDataSource(SmsCommands commandType)
+        {
+            switch (commandType)
+            {
+                case SmsCommands.Ping: return null;
+                case SmsCommands.RemainingPlan:
+                case SmsCommands.AchievePlan: return tablePlansDAO;
+                default: return userTablesDAO;
+            }
+        }
+        #endregion
     }
+
 }

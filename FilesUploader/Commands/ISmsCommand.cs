@@ -56,5 +56,8 @@ namespace FilesUploader.Commands
 
         // Returns table name which is combination of username and tablename
         protected string GetTablename() { return GeneralUtilities.GetTableName(username, tablename); }
+
+        public abstract Dictionary<string, object> GetCommandParams(List<DAO.DAO> daos);
+        public abstract Dictionary<string, object> GetCommandParams(DAO.DAO dao);
     }
 }

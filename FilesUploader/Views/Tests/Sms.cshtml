@@ -1,0 +1,164 @@
+﻿@model Twilio.AspNet.Common.SmsRequest
+@using FilesUploader.Utilities
+@{
+    ViewBag.Title = "Sms Test Console";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<script>
+
+    var onParse = function () {
+
+        var receiveSmsForm = document.querySelector('#receiveSmsForm');
+        var inputs = receiveSmsForm.querySelectorAll('.form-control');
+
+        var parseForm = document.querySelector('#parseSmsForm');
+        parseForm.querySelector('input[name="to"]').value = inputs[0].value;
+        parseForm.querySelector('input[name="from"]').value = inputs[1].value;
+        parseForm.querySelector('input[name="sms"]').value = inputs[2].value;
+        // submit the form
+        parseForm.submit();
+    };
+
+</script>
+
+<div class="container justify-content-center mt-4">
+    <div class="row">
+        <div class="col-md-4 col-12">
+            @using (Html.BeginForm("ReceiveSms", "Sms", FormMethod.Post, new { enctype = "multipart/form-data", id = "receiveSmsForm" }))
+            {
+                <div class="form-group w-100">
+                    <label class="control-label">Twilio's Number</label>
+                    @Html.DropDownListFor(model => model.To, new SelectList(CommunicationUtilities.GetAllPhoneNumbers()), htmlAttributes: new { @type = "text", @class = "form-control form-control-sm" })
+                    <small id="fromHelp" class="form-text text-muted">Mobile number to which sender will send message.</small>
+                </div>
+                <div class="form-group w-100">
+                    <label class="control-label">Sender's Mobile</label>
+                    @Html.TextBoxFor(model => model.From, htmlAttributes: new { @type = "text", @class = "form-control form-control-sm", aria_describedby = "fromHelp", placeholder = "Enter sender's mobile number" })
+                    <small id="fromHelp" class="form-text text-muted">Mobile number from which sender will send message.</small>
+                </div>
+                <div class="form-group w-100">
+                    <label class="control-label">Message Body</label>
+                    @Html.TextBoxFor(model => model.Body, htmlAttributes: new { @type = "text", @class = "form-control form-control-sm", aria_describedby = "bodyHelp", placeholder = "Enter message to send" })
+                    <small id="bodyHelp" class="form-text text-muted">Message which is to be sent.</small>
+                </div>
+
+                <div class="form-row w-100 p-0 mt-4">
+                    <div class="col p-0 mr-1">
+                        <div class="d-none">
+                            <input name="to" />
+                            <input name="from" />
+                            <input name="sms" />
+                        </div>
+                        <button type="button" onclick="onParse()" class="btn btn-outline-primary btn-sm w-100">
+                            Parse SMS
+                        </button>
+                    </div>
+                    <div class="col p-0 ml-1">
+                        <button type="submit" value="Send SMS" class="btn btn-sm btn-primary w-100">
+                            Send SMS
+                        </button>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(ViewBag.Command))
+            {
+                <div class="mt-4">
+                    <div class="card w-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@ViewBag.Command</h5>
+                            <table class="table-bordered table table-sm">
+                                @if (ViewBag.CommandParams != null)
+                                {
+                                    foreach (var key in ViewBag.CommandParams.Keys)
+                                    {
+                                        if (key == "response")
+                                        {
+                                            continue;
+                                        }
+
+                                        <tr>
+                                            <td class="font-weight-bold">@key</td>
+                                            <td class="font-italic">@ViewBag.CommandParams[key]</td>
+                                        </tr>
+                                    }
+                                }
+                            </table>
+                            <div class="alert-primary p-2">
+                                <b>Command output</b>: @ViewBag.SmsResponse
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+
+        <div class="col-md-8 col-12 mt-md-0 mt-3">
+            <div class="card w-100 bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fa fa-info-circle mr-2"></i>
+                        Commands Syntax
+                    </h5>
+                    <table class="table table-bordered bg-white">
+                        <tr>
+                            <td class="font-weight-bold">Insert Plan</td>
+                            <td>
+                                <span class="font-italic">plan [planName] [mm/dd time] [amount]</span><br />
+                                <span class="small text-muted">Eg.: plan abc def 4/24 3pm 1.25</span><br />
+                                <span class="font-italic">plan [planName] [minutes] [amount]</span><br />
+                                <span class="small text-muted">Eg.: plan abc def 200 2.5</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Remaining Plan</td>
+                            <td class="font-italic">remaining [planName]</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Achieve Plan</td>
+                            <td class="font-italic">completed [planName]</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Appeal Plan</td>
+                            <td class="font-italic">appeal [overseerName] for [planName] reason [reasonHere]</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Insert Event</td>
+                            <td class="font-italic">comma separated values</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">
+                                Insert Row<br />
+                                <span class="small">(in custom table)</span><br />
+                                <span class="small text-muted"> Message to be sent to mapped number</span>
+                            </td>
+                            <td class="font-italic">[command separated values]</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Schema Query</td>
+                            <td class="font-italic">what [tableName]</td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Ping</td>
+                            <td class="font-italic">ping</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-none">
+    @using (Html.BeginForm("ParseSms", "Tests", FormMethod.Post, new { enctype = "multipart/form-data", id="parseSmsForm" }))
+    {
+        <div class="d-none">
+            <input name="to" />
+            <input name="from" />
+            <input name="sms" />
+        </div>
+    }
+</div>
+

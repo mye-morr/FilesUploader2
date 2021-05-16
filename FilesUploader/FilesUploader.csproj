@@ -796,6 +796,9 @@
     <Content Include="Views\Tests\ComputeEngine.cshtml" />
     <Content Include="Views\Tests\_GoalRow.cshtml" />
     <Content Include="Views\Tests\MockCharge.cshtml" />
+    <Content Include="Views\Tests\Sms.cshtml" />
+    <Content Include="Views\Shared\_UserMenu.cshtml" />
+    <Content Include="Views\Shared\_HamburgerMenu.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

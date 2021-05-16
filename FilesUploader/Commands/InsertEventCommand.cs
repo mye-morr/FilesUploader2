@@ -29,6 +29,108 @@ namespace FilesUploader.Commands
             this.values = new List<string>(valuesToInsert);
         }
 
+        // Gets command parameters for debugging
+        #region public override Dictionary<string, object> GetCommandParams(...)
+        public override Dictionary<string, object> GetCommandParams(DAO.DAO dao) { throw new NotImplementedException(); }
+        public override Dictionary<string, object> GetCommandParams(List<DAO.DAO> daos)
+        {
+            Dictionary<string, object> commandParams = new Dictionary<string, object>();
+
+            try
+            {
+                UserTablesDAO userTablesDAO = daos[0] as UserTablesDAO;
+                TableGoalsDAO tableGoalsDAO = daos[1] as TableGoalsDAO;
+                TableEventsDAO tableEventsDAO = daos[2] as TableEventsDAO;
+
+                // placeholder for value to return
+                string returnValue = null;
+
+
+                for (int i = 0; i < values.Count; i++)
+                {
+                    commandParams.Add($"value[{i}]", values[i]);
+                }
+
+                // find if user has any daily errands
+                var errands = tableGoalsDAO.Select(userId,
+                                Models.Goals.GoalTypes.Daily,
+                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
+                                Models.Goals.GoalCategories.Errand,
+                                errandTxt: values[1]);
+
+                // if we got any daily errand goal for this errand
+                if (errands != null)
+                {
+                    // query database to find this errand entry for today
+                    var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, values[1]);
+
+                    var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                    var errandSoFarInADay = errandToday?.Count;
+                    var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay);
+
+                    // if errand is remaining
+                    if (timesRemaining > 0)
+                    {
+                        // send reply
+                        commandParams.Add($"response", String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining));
+                    }
+                    else
+                    {
+                        // send reply
+                        commandParams.Add($"response", Strings.SmsOutboundEventInsertErrandAchieved);
+                    }
+                }
+
+                // A errand may be set for daily as well as weeky
+                // hence if we didn't reach to conclusion above, then 
+                // query weekly data
+                if (returnValue == null)
+                {
+                    // query if we have any weekly errand goal for this errand
+                    errands = tableGoalsDAO.Select(userId,
+                                Models.Goals.GoalTypes.Weekly,
+                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date,
+                                Models.Goals.GoalCategories.Errand,
+                                errandTxt: values[1]);
+
+                    // if we got any goal for week for this errand
+                    if (errands != null)
+                    {
+                        // get week start / end
+                        var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
+                        var weekEnd = weekStart.AddDays(6);
+
+                        // query database to find this errand entry for this week
+                        var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, values[1]);
+
+                        var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                        var errandSoFarInADay = errandWeekly?.Count;
+                        var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay);
+
+                        // if errand is remaining
+                        if (timesRemaining > 0)
+                        {
+                            // send reply
+                            commandParams.Add($"response", String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining));
+                        }
+                        else
+                        {
+                            // send reply
+                            commandParams.Add($"response", Strings.SmsOutboundEventInsertErrandAchieved);
+                        }
+                    }
+                }
+
+            }
+            catch (Exception e)
+            {
+                commandParams.Add("response", e.Message);
+            }
+
+            return commandParams;
+        }
+        #endregion
+
         public override string Execute(List<DAO.DAO> daos)
         {
             // placeholder for value to return

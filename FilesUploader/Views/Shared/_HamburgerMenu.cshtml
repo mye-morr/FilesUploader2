@@ -1,0 +1,67 @@
+﻿@using FilesUploader.Constants;
+
+<div class="dropdown-menu dropdown-menu-sm b-lavender menu-shadow" id="topics-menu">
+    <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Home" ? "selected-nav-item font-weight-bold" : "")">
+        <i class="fa fa-home margin-right-10 c-green"></i>
+        @Html.ActionLink("Home", "Topics", "Home", new RouteValueDictionary() { { "t", "Home" } }, null)
+    </div>
+    <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Plans" ? "selected-nav-item font-weight-bold" : "")">
+        <i class="fa fa-clock-o margin-right-10 c-green"></i>
+        @Html.ActionLink("Plans", "Plans", "Home", null, null)
+    </div>
+    <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Schedule" ? "selected-nav-item font-weight-bold" : "")">
+        <i class="fa fa-calendar margin-right-10 c-green"></i>
+        @Html.ActionLink("Schedule", "Schedule", "Home", null, null)
+    </div>
+    <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Goals" ? "selected-nav-item font-weight-bold" : "")">
+        <i class="fa fa-soccer-ball-o margin-right-10 c-green"></i>
+        @Html.ActionLink("Goals", "Index", "Goals", null, null)
+    </div>
+
+    @if (ViewBag.Topics != null)
+    {
+        List<string> topics = ViewBag.Topics;
+        foreach (string topic in topics)
+        {
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == topic ? "selected-nav-item font-weight-bold" : "")">
+                <i class="fa fa-archive margin-right-10"></i>
+                @Html.ActionLink(topic, "Topics", "Home", new RouteValueDictionary() { { "t", topic } }, null)
+            </div>
+        }
+    }
+
+    @if (ViewBag.Tables != null)
+    {
+        string[] tables = ViewBag.Tables;
+
+        if (tables.Length > 0)
+        {
+            <div class="dropdown-divider"></div>
+        }
+
+        foreach (string tablename in tables)
+        {
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == tablename ? "selected-nav-item font-weight-bold" : "")">
+                <i class="fa fa-columns margin-right-10"></i>
+                @Html.ActionLink(tablename, "Tables", "Home", new { tablename = tablename }, null)
+            </div>
+        }
+    }
+
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item link-simple pl-3 add-plus" id="topics-menu-add-new">
+        <i class="fa fa-archive margin-right-10"></i>
+        @if (ViewBag.PageType == "Topics")
+        {
+            <a data-toggle="modal" data-target="#addFilesModalCenter">@UIConstants.ADD_NEW_TOPIC</a>
+        }
+        else
+        {
+            @Html.ActionLink(UIConstants.ADD_NEW_TOPIC, "Topics", "Home", new { a = UIConstants.ACTION_NEW_TOPIC }, null)
+        }
+    </div>
+    <div class="dropdown-item link-simple pl-3 add-plus" id="topics-menu-add-new-table">
+        <i class="fa fa-columns margin-right-10"></i>
+        @Html.ActionLink(UIConstants.ADD_NEW_TABLE, "Tables", "Home", new { tablename = DbConstants.NEW_TABLE }, null)
+    </div>
+</div>

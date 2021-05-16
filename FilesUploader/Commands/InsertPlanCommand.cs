@@ -43,6 +43,36 @@ namespace FilesUploader.Commands
             logger = new Logger<InsertPlanCommand>();
         }
 
+        // Gets command parameters for debugging
+        #region public override Dictionary<string, object> GetCommandParams(...)
+        public override Dictionary<string, object> GetCommandParams(DAO.DAO dao) { throw new NotImplementedException(); }
+        public override Dictionary<string, object> GetCommandParams(List<DAO.DAO> dao)
+        {
+            Dictionary<string, object> commandParams = new Dictionary<string, object>();
+
+            try
+            {
+                // get DAOs
+                TableUserTimezoneDAO tableUserTimezoneDAO = (TableUserTimezoneDAO)dao[0];
+                TablePlansDAO tablePlansDAO = (TablePlansDAO)dao[1];
+
+                // parse values from the groups into class variables
+                ParseCommandValues(groups, tableUserTimezoneDAO.Select(userId));
+
+                commandParams.Add("planName", name);
+                commandParams.Add("committedDate", committedDate);
+                commandParams.Add("committedAmount", Utils.ToDollar(committedAmount));
+                commandParams.Add("response", null);
+            }
+            catch(Exception e)
+            {
+                commandParams.Add("response", e.Message);
+            }
+            
+            return commandParams;
+        }
+        #endregion
+
         /// <summary>
         /// Parses the values for the command
         /// </summary>

@@ -25,6 +25,22 @@ namespace FilesUploader.Commands
             this.values = values;
         }
 
+        // Gets command parameters for debugging
+        #region public override Dictionary<string, object> GetCommandParams(...)
+        public override Dictionary<string, object> GetCommandParams(DAO.DAO dao) { throw new NotImplementedException(); }
+        public override Dictionary<string, object> GetCommandParams(List<DAO.DAO> dao)
+        {
+            Dictionary<string, object> commandParams = new Dictionary<string, object>();
+            commandParams.Add("tablename", tablename);
+            for (int i = 0; i < values.Length; i++)
+            {
+                commandParams.Add($"value[{i}]", values[i]);
+            }
+            commandParams.Add("response", null);
+            return commandParams;
+        }
+        #endregion
+
         /// <summary>
         /// Executes the command i.e. inserts data in the user 
         /// table as specified in values
