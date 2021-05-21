@@ -23,6 +23,10 @@
                 <i class="fa fa-envelope margin-right-10 c-green"></i>
                 @Html.ActionLink("Sms Console", "Sms", "Tests")
             </div>
+            <div class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Dashboard" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout">
+                <i class="fa fa-dashboard margin-right-10 c-green"></i>
+                @Html.ActionLink("Dashboard", "Index", "Dashboard")
+            </div>
         }
 
         <!-- Menu for Settings Page -->

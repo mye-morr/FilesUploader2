@@ -1,4 +1,6 @@
 ﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
+using FilesUploader.Models.WebHook;
 using HtmlAgilityPack;
 using System;
 using System.Collections.Generic;
@@ -8,6 +10,7 @@ using System.Net.Mail;
 using System.Web;
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
+using static FilesUploader.Constants.EventConstants;
 
 namespace FilesUploader.Utilities
 {
@@ -124,10 +127,9 @@ namespace FilesUploader.Utilities
         /// </summary>
         /// <param name="templateFilePath">path of the email template file</param>
         /// <param name="username">user name of user</param>
-        /// <param name="totalMinsLogged">totals minutes logged for a day</param>
-        /// <param name="categoryWiseMinTotals">dictionary of totals as per category</param>
+        /// <param name="scheduleData">schedule rows to send</param>
         /// <returns></returns>
-        public static string DraftScheduleSummaryMail(string templateFilePath, string username, int totalMinsLogged, SortedDictionary<string, int> categoryWiseMinTotals)
+        public static string DraftScheduleSummaryMail(string templateFilePath, string username, List<ScheduleOrEvent> scheduleData)
         {
             // Load Html Email Template file
             var htmlTemplate = new HtmlDocument();
@@ -138,33 +140,39 @@ namespace FilesUploader.Utilities
             usernameNode.InnerHtml = String.Format(usernameNode.InnerHtml, username);
 
             // if user has logged some time
-            if (categoryWiseMinTotals != null && categoryWiseMinTotals.Count > 0)
+            if (scheduleData != null && scheduleData.Count > 0)
             {
-                // Populate value in total minutes placeholder
-                var totalMinsLoggedNode = htmlTemplate.DocumentNode.SelectSingleNode("//p[contains(@class, 'total-minutes-logged')]");
-                totalMinsLoggedNode.InnerHtml = String.Format(totalMinsLoggedNode.InnerHtml, totalMinsLogged);
-
-                // Get the category wise row template
-                var categoryWiseSummaryNode = htmlTemplate.DocumentNode.SelectSingleNode("//tr[contains(@class, 'category-wise-details-row')]");
+                // Get the row template
+                var scheduleRow = htmlTemplate.DocumentNode.SelectSingleNode("//tr[contains(@class, 'schedule-row')]");
 
                 // remove this template as will be append content populated rows
-                var categoryWiseSummaryRowParent = categoryWiseSummaryNode.ParentNode;
-                categoryWiseSummaryRowParent.RemoveChild(categoryWiseSummaryNode);
+                var scheduleRowParent = scheduleRow.ParentNode;
+                scheduleRowParent.RemoveChild(scheduleRow);
 
-                // Go over the categories stored
-                foreach (var _category in categoryWiseMinTotals)
+                // Go over the schedule stored
+                foreach (var evt in scheduleData)
                 {
-                    var category = _category.Key;
-                    var totalMins = _category.Value;
-                    var percentage = totalMinsLogged > 0 ? Math.Round((float)((float)totalMins / (float)totalMinsLogged) * 100, 0) : 0;
+                    var desc = evt.Desc;
+                    var category = evt.Category;
+                    var points = evt.Points;
+                    var hasAmount = evt.HasAmount;
+                    var amountDollar = evt.Amount;
+                    var mins = evt.Mins;
+                    var type = evt.Type;
 
                     // Place in HTML
                     // Populate row with data
-                    var categoryWiseSummaryIthNode = categoryWiseSummaryNode.CloneNode(true);
-                    categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml, category, totalMins, percentage);
+                    var categoryWiseSummaryIthNode = scheduleRow.CloneNode(true);
+                    categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml,
+                        type.ToString(), 
+                        desc, 
+                        (hasAmount ? amountDollar.ToString() : string.Empty), 
+                        (!hasAmount ? points.ToString() : string.Empty),
+                        mins > 0 ? mins.ToString() : string.Empty,
+                        !string.IsNullOrEmpty(category) ? category : string.Empty);
 
                     // and append to the parent
-                    categoryWiseSummaryRowParent.AppendChild(categoryWiseSummaryIthNode);
+                    scheduleRowParent.AppendChild(categoryWiseSummaryIthNode);
                 }
             }
 

@@ -246,7 +246,9 @@
     <Compile Include="Commands\InsertPlanCommand.cs" />
     <Compile Include="Commands\PingCommand.cs" />
     <Compile Include="Constants\CommunicationConstants.cs" />
+    <Compile Include="Constants\DateTimeConstants.cs" />
     <Compile Include="Constants\DbConstants.cs" />
+    <Compile Include="Constants\EventConstants.cs" />
     <Compile Include="Constants\FileConstants.cs" />
     <Compile Include="Constants\GeneralConstants.cs" />
     <Compile Include="Constants\LoggingConstants.cs" />
@@ -257,6 +259,7 @@
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\GoalsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LogsController.cs" />
@@ -285,11 +288,13 @@
     <Compile Include="DAO\TableUserBankAccountsDetailDAO.cs" />
     <Compile Include="DAO\TableUserCommunicationDAO.cs" />
     <Compile Include="DAO\TableUserDevicesDAO.cs" />
+    <Compile Include="DAO\TableUsersWalletDAO.cs" />
     <Compile Include="DAO\TableUserTimezoneDAO.cs" />
     <Compile Include="DAO\TablePenaltiesDAO.cs" />
     <Compile Include="DAO\TableHabitsDAO.cs" />
     <Compile Include="DAO\TableGoalsDAO.cs" />
     <Compile Include="DAO\TblLogsDAO.cs" />
+    <Compile Include="DAO\TableUnplannedEventsDAO.cs" />
     <Compile Include="DAO\UserTablesDAO.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -314,6 +319,9 @@
     <Compile Include="Models\CreateModel.cs" />
     <Compile Include="Models\CreatePlan.cs" />
     <Compile Include="Models\CreateTableForm.cs" />
+    <Compile Include="Models\Dashboard\DashboardModel.cs" />
+    <Compile Include="Models\Dashboard\EventRow.cs" />
+    <Compile Include="Models\Dashboard\WalletRow.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Commands\InsertEventCommand.cs" />
     <Compile Include="Models\Goals\Goal.cs" />
@@ -351,6 +359,7 @@
     <Compile Include="Models\UserManagementModel.cs" />
     <Compile Include="Models\UserTablesModel.cs" />
     <Compile Include="Models\VerifyBankAccountForm.cs" />
+    <Compile Include="Models\WebHook\ScheduleOrEvent.cs" />
     <Compile Include="Models\WebHook\UserState.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Strings.Designer.cs">
@@ -362,6 +371,7 @@
     <Compile Include="Utilities\BankUtilities.cs" />
     <Compile Include="Utilities\CommunicationUtilities.cs" />
     <Compile Include="Utilities\DateTimeUtilities.cs" />
+    <Compile Include="Utilities\DbUtils.cs" />
     <Compile Include="Utilities\EventsGridBuilder.cs" />
     <Compile Include="Utilities\Extensions.cs" />
     <Compile Include="Utilities\FileUtilities.cs" />
@@ -799,6 +809,7 @@
     <Content Include="Views\Tests\Sms.cshtml" />
     <Content Include="Views\Shared\_UserMenu.cshtml" />
     <Content Include="Views\Shared\_HamburgerMenu.cshtml" />
+    <Content Include="Views\Dashboard\Index.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

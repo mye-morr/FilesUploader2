@@ -32,7 +32,7 @@ namespace FilesUploader.Constants
         public const string DEFAULT_TOPIC = "Home";
 
         public static string API_AUTH_KEY = ConfigurationManager.AppSettings["API_AUTH_KEY"];
-        public const string APP_VERSION = "3.7";
+        public const string APP_VERSION = "3.8";
 
     }
 }

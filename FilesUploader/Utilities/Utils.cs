@@ -115,7 +115,7 @@ namespace FilesUploader.Utilities
         #region public static double ToDollar(long amountInCents) 
         public static double ToDollar(long amountInCents)
         {
-            return amountInCents > 0 ? amountInCents / 100f : 0;
+            return amountInCents / 100f;
         }
         #endregion
 
@@ -133,6 +133,30 @@ namespace FilesUploader.Utilities
                 arr[i - 1] = groups[i].Value.Trim();
 
             return arr;
+        }
+        #endregion
+
+        #region public static string ToString(List<string> values)
+        public static string ToString(List<string> values)
+        {
+            if (values == null || values.Count == 0)
+                return null;
+
+            string str = string.Empty;
+            values.ForEach(value => str += $"{value}|");
+            return str;
+        }
+        #endregion
+
+        #region public static string ToString(string[] values)
+        public static string ToString(string[] values)
+        {
+            if (values == null || values.Length == 0)
+                return null;
+
+            string str = string.Empty;
+            Array.ForEach(values, value => str += $"{value}|");
+            return str;
         }
         #endregion
     }

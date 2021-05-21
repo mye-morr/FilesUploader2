@@ -129,6 +129,24 @@ namespace FilesUploader.DAO
         /// </summary>
         /// <param name="userId">id of user whose rows are to be retrieved</param>
         /// <returns></returns>
+        public List<string[]> SelectByUserIdAcronym(long userId, string acronym)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_ACRONYM] }", acronym);
+
+            // fire base
+            return Select($" SELECT * FROM { TBL_NAME } " +
+                          $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_ACRONYM] }] = @{ COL_NAMES[TBL_COL_ACRONYM] }", sqlParams);
+        }
+
+        /// <summary>
+        /// Selects rows for given userId
+        /// </summary>
+        /// <param name="userId">id of user whose rows are to be retrieved</param>
+        /// <returns></returns>
         public List<string[]> SelectByUserIdNameAcronym(long userId, string name, string acronym)
         {
             // create parameters for query

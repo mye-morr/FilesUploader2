@@ -15,6 +15,27 @@ namespace FilesUploader.Utilities
     public class DateTimeUtilities
     {
         /// <summary>
+        /// COnverts datetime object to string in given format
+        /// </summary>
+        /// <param name="dateTime"></param>
+        /// <returns></returns>
+        public static string ToString(DateTime dateTime, string format = DateTimeConstants.MM_DD_YY_HH_MM_SS)
+        {
+            return dateTime.ToString(format);
+        }
+
+        /// <summary>
+        /// Converts date to given format string
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="format">target format string/param>
+        /// <returns></returns>
+        public static string ToDate(DateTime date, string format = DateTimeConstants.MM_DD_YY)
+        {
+            return date.ToString(format);
+        }
+
+        /// <summary>
         /// Considers the given (local) time as a time in given timezone
         /// and then converts it to UTC
         /// </summary>
@@ -179,6 +200,17 @@ namespace FilesUploader.Utilities
         public static DateTime ToDateTime(string value)
         {
             return DateTime.Parse(value);
+        }
+
+        /// <summary>
+        /// Converts a value to date time
+        /// </summary>
+        /// <param name="value"></param>
+        /// <param name="format">format to be used for parsing</param>
+        /// <returns></returns>
+        public static DateTime ToDateTime(string value, string format)
+        {
+            return DateTime.ParseExact(value, format, CultureInfo.InvariantCulture);
         }
     }
 }

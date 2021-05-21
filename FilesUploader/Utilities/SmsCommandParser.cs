@@ -42,7 +42,7 @@ namespace FilesUploader.Utilities
                     // -----------------------------------------------------------------------------
 
                     // so insert the command data in events table
-                    return new InsertEventCommand(command.Trim().Split(','));
+                    return new InsertEventCommand(command);
                 }
                 else
                 {
@@ -156,13 +156,14 @@ namespace FilesUploader.Utilities
 
                 // If we reach here, means nothing is matching
                 // so insert the command data in events table
-                return new InsertEventCommand(command.Trim().Split(','));
+                return new InsertEventCommand(command);
             }
 
             // If we reach here, the command is not valid, so throw exception
             //throw new Exception(UIConstants.SMS_ERRORS[2]);
         }
 
+        #region private static string GetFirstWordIfUserTable(string[] userTables, string command)
         /// <summary>
         /// Checks if the first word of command matches any user table's name
         /// </summary>
@@ -195,6 +196,7 @@ namespace FilesUploader.Utilities
             // if we reach here, if couldn't find a match
             return null;
         }
+        #endregion
 
     }
 }

@@ -35,6 +35,8 @@ namespace FilesUploader.Controllers
         private readonly TableTransactionsManagementDAO tableTransactionsManagementDAO;
         private readonly TableOverseerInfoDAO tableOverseerInfoDAO;
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
+        private readonly TableUsersWalletDAO tableUsersWalletDAO;
+        private readonly TableUnplannedEventsDAO tableUnplannedEventsDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -60,9 +62,11 @@ namespace FilesUploader.Controllers
             tableTransactionsManagementDAO = new TableTransactionsManagementDAO();
             tableOverseerInfoDAO = new TableOverseerInfoDAO();
             tableOverseerAccessCodesDAO = new TableOverseerAccessCodesDAO();
+            tableUsersWalletDAO = new TableUsersWalletDAO();
+            tableUnplannedEventsDAO = new TableUnplannedEventsDAO();
 
             // instantiate handler
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
+            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, tablePlansAppealsDAO, userTablesDAO, tableScheduleDAO,
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
                                                 tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
@@ -373,7 +377,7 @@ namespace FilesUploader.Controllers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO });
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO });
                     }
                     else
                     {
@@ -418,6 +422,10 @@ namespace FilesUploader.Controllers
                 case SmsCommands.Ping: return null;
                 case SmsCommands.RemainingPlan:
                 case SmsCommands.AchievePlan: return tablePlansDAO;
+                case SmsCommands.DidChore:
+                case SmsCommands.FailedChore: return tableUsersWalletDAO;
+                case SmsCommands.HealthyHabit:
+                case SmsCommands.UnhealthyHabit: return tableUnplannedEventsDAO;
                 default: return userTablesDAO;
             }
         }

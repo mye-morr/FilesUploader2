@@ -15,6 +15,7 @@ using static FilesUploader.Constants.PlanConstants;
 using FilesUploader.Models.WebHook;
 using FilesUploader.Models.Goals;
 using System.Reflection;
+using static FilesUploader.Constants.EventConstants;
 
 namespace FilesUploader.Handlers
 {
@@ -359,9 +360,8 @@ namespace FilesUploader.Handlers
                                              session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),   // to UTC
                                             };
 
-                InsertEventCommand insertEventCommand = new InsertEventCommand(values);
-                insertEventCommand.SetUserId(userId);
-                insertEventCommand.Execute(userTablesDAO);
+                // insert into database
+                DbUtils.Insert(userTablesDAO, userId, EventTypes.Session, TableEventsDAO.TBL_NAME, new List<string>(values));
 
                 // increment uploaded count
                 sessionsUploaded++;
@@ -1139,7 +1139,7 @@ namespace FilesUploader.Handlers
             var usersSchedule = tableScheduleDAO.SelectAll(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
 
             // Placeholder to keep user schedule grouped by userIds
-            Dictionary<long, List<string[]>> userScheduleDictionary = new Dictionary<long, List<string[]>>();
+            Dictionary<long, List<ScheduleOrEvent>> userScheduleDictionary = new Dictionary<long, List<ScheduleOrEvent>>();
 
             if (usersSchedule != null)
             {
@@ -1169,10 +1169,12 @@ namespace FilesUploader.Handlers
                         // and schedule hasn't already been sent
                         !userIdForWhomDailyScheduleSent.Contains(userId))
                     {
-                        // as user doesn't have any schedule
-                        userScheduleDictionary.Add(userId, 
+                        var events = tableEventsDAO.SelectAll(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
+                            // as user doesn't have any schedule
                             // add events for this user rather than schedule
-                            tableEventsDAO.SelectAll(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1)));
+                            events?.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
+                                                                        userId,
+                                                                        element, false));
 
                         // add log
                         logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary");
@@ -1238,7 +1240,7 @@ namespace FilesUploader.Handlers
                         logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] we get a schedule mail for { dateInUserTimezone }");
 
                         // placeholer for filtered scheduled based on date in user's timezone
-                        List<string[]> filteredSchedules;
+                        List<ScheduleOrEvent> filteredSchedules;
 
                         // has a schedule
                         if (userSchedule != null &&
@@ -1254,12 +1256,8 @@ namespace FilesUploader.Handlers
                             // add log
                             logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has { filteredSchedules.Count } schedule items for { dateInUserTimezone }.");
 
-                            // Build category wise totals
-                            int totalMinsLogged;
-                            var categoryWiseTotals = GetCategoryWiseTotals(filteredSchedules, out totalMinsLogged);
-
                             // if we got them
-                            if (categoryWiseTotals != null && categoryWiseTotals.Count > 0)
+                            if (filteredSchedules != null && filteredSchedules.Count > 0)
                             {
                                 // add log
                                 logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has schedule items for { dateInUserTimezone }.");
@@ -1270,7 +1268,7 @@ namespace FilesUploader.Handlers
                                 //------------------------------------------------------------------
 
                                 // Write in HTML form the category wise totals
-                                scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, totalMinsLogged, categoryWiseTotals);
+                                scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, filteredSchedules);
 
                                 // add log
                                 logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
@@ -1289,7 +1287,7 @@ namespace FilesUploader.Handlers
                             logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
 
                             // Write in HTML form the category wise totals
-                            scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, 0, null);
+                            scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, null);
 
                             // add log
                             logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
@@ -1360,16 +1358,16 @@ namespace FilesUploader.Handlers
         /// <param name="userTimeZoneName">time zone name of user timezone</param>
         /// <param name="aDayPrevious">a date before current day in user's timezone</param>
         /// <returns>date and filtered schedules</returns>
-        private List<string[]> FilterSchedules(DateTime utcNow, List<string[]> userSchedules, string userTimeZoneName, ZonedDateTime aDayPrevious)
+        private List<ScheduleOrEvent> FilterSchedules(DateTime utcNow, List<ScheduleOrEvent> userSchedules, string userTimeZoneName, ZonedDateTime aDayPrevious)
         {
             // palceholder for filtered schedules
-            List<string[]> filteredSchedules = new List<string[]>();
+            List<ScheduleOrEvent> filteredSchedules = new List<ScheduleOrEvent>();
 
             // go over each schedule
             foreach(var userSchedule in userSchedules)
             {
                 // get schedule date time in UTC
-                var utcDateTimeOfSchedule = DateTimeUtilities.GetDateUtc(userSchedule[TableScheduleDAO.TBL_COL_DATE], userSchedule[TableScheduleDAO.TBL_COL_TIME]);
+                var utcDateTimeOfSchedule = DateTimeUtilities.GetDateUtc(userSchedule.Date, userSchedule.Time);
 
                 // get this date time in user's timezone
                 var dateTimeOfSchedule = DateTimeUtilities.GetDateTime(utcDateTimeOfSchedule, userTimeZoneName);
@@ -1396,7 +1394,7 @@ namespace FilesUploader.Handlers
         /// <param name="userScheduleDictionary">dictionary ref where element is to be added</param>
         /// <param name="userId">id of user</param>
         /// <param name="element">element to add</param>
-        private void AddToDictionary(List<long> userIdForWhomDailyScheduleSent, ref Dictionary<long, List<string[]>>  userScheduleDictionary, long userId, string[] element)
+        private void AddToDictionary(List<long> userIdForWhomDailyScheduleSent, ref Dictionary<long, List<ScheduleOrEvent>>  userScheduleDictionary, long userId, string[] element, bool isSchedule = true)
         {
             // if communication has already been sent
             if (userIdForWhomDailyScheduleSent.Contains(userId))
@@ -1406,22 +1404,54 @@ namespace FilesUploader.Handlers
                 return; // just return
             }
 
+            // add to dictionary
+            AddScheduleOrEvent(ref userScheduleDictionary, userId, element, true);
+
+            // add log
+            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId } | { element } to ] user schedule dictionary");
+        }
+        #endregion
+
+        #region private void AddScheduleOrEvent(ref Dictionary<long, List<ScheduleOrEvent>> userScheduleDictionary, long userId, string[] element, bool isSchedule = true)
+        private void AddScheduleOrEvent(ref Dictionary<long, List<ScheduleOrEvent>> userScheduleDictionary, long userId, string[] element, bool isSchedule = true)
+        {
             // get list against this key
             var listRef = userScheduleDictionary.ContainsKey(userId) ? userScheduleDictionary[userId] : null;
 
             // if not found
-            if(listRef == null)
+            if (listRef == null)
             {
                 // then create a new list
-                listRef = new List<string[]>();
+                listRef = new List<ScheduleOrEvent>();
                 userScheduleDictionary.Add(userId, listRef);
             }
 
-            // and add an item
-            listRef.Add(element);
+            var scheduleOrEvent = new ScheduleOrEvent();
 
-            // add log
-            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId } | { element } to ] user schedule dictionary");
+            // if this is a schedule
+            if (isSchedule)
+            {
+                scheduleOrEvent.Date = element[TableScheduleDAO.TBL_COL_DATE];
+                scheduleOrEvent.Time = element[TableScheduleDAO.TBL_COL_TIME];
+                scheduleOrEvent.Category = element[TableScheduleDAO.TBL_COL_CATEGORY];
+                scheduleOrEvent.Desc = element[TableScheduleDAO.TBL_COL_DESC];
+                scheduleOrEvent.Mins = Utils.ToInt(element[TableScheduleDAO.TBL_COL_APPROX_TIME]);
+            }
+            // otherrwise it is an event
+            else
+            {
+                scheduleOrEvent.Date = element[TableEventsDAO.TBL_COL_DATE];
+                scheduleOrEvent.Time = element[TableEventsDAO.TBL_COL_TIME];
+                scheduleOrEvent.Category = element[TableEventsDAO.TBL_COL_CATEGORY];
+                scheduleOrEvent.Desc = element[TableEventsDAO.TBL_COL_DESC];
+                scheduleOrEvent.Amount = Utils.ToDollar(Utils.ToLong(element[TableEventsDAO.TBL_COL_AMOUNT]));
+                scheduleOrEvent.HasAmount = string.IsNullOrEmpty(element[TableEventsDAO.TBL_COL_AMOUNT]) ? false : true;
+                scheduleOrEvent.Points = Utils.ToInt(element[TableEventsDAO.TBL_COL_POINTS]);
+                scheduleOrEvent.Mins = Utils.ToInt(element[TableEventsDAO.TBL_COL_APPROX_TIME]);
+            }
+
+            // and add an item
+            listRef.Add(scheduleOrEvent);
         }
         #endregion
 

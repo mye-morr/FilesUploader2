@@ -38,7 +38,7 @@ namespace FilesUploader.Controllers
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate handler
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
+            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
         }
         #endregion
 

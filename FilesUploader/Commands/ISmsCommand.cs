@@ -18,7 +18,11 @@ namespace FilesUploader.Commands
         RemainingPlan,
         InsertEvent,
         AppealCharge,
-        Ping
+        Ping,
+        DidChore,
+        FailedChore,
+        HealthyHabit,
+        UnhealthyHabit
     }
     #endregion
 

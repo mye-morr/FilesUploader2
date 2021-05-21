@@ -19,7 +19,7 @@ namespace FilesUploader.Utilities
     {
         public static DateTime ToDateTime(this ZonedDateTime zdt)
         {
-            return new DateTime(zdt.Year, zdt.Month, zdt.Day);
+            return new DateTime(zdt.Year, zdt.Month, zdt.Day, zdt.Hour, zdt.Minute, zdt.Second);
         }
     }
 }

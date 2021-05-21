@@ -23,6 +23,7 @@ namespace FilesUploader.Handlers
         private readonly TableChargesDAO tableChargesDAO;
         private readonly TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO;
         private readonly TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO;
+        private readonly TableUsersWalletDAO tableUsersWalletDAO;
         private readonly StripeClient stripeClient;
 
         // reference to logger
@@ -30,7 +31,7 @@ namespace FilesUploader.Handlers
 
         // Constructor
         public PaymentHandler(TableUserBankAccountsDAO tableUserBankAccountsDAO, TableUserBankAccountsDetailDAO tableUserBankAccountsDetailDAO,
-                              TableChargesDAO tableChargesDAO, TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO,
+                              TableChargesDAO tableChargesDAO, TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailsDAO, TableUsersWalletDAO tableUsersWalletDAO,
                               StripeClient stripeClient)
         {
             // instantiate our DAOs
@@ -38,6 +39,7 @@ namespace FilesUploader.Handlers
             this.tableUserBankAccountsDetailDAO = tableUserBankAccountsDetailDAO;
             this.tableChargesDAO = tableChargesDAO;
             this.tableChargesAndRefundsDetailsDAO = tableChargesAndRefundsDetailsDAO;
+            this.tableUsersWalletDAO = tableUsersWalletDAO;
             this.stripeClient = stripeClient;
 
             logger = new Logger<PaymentHandler>();
@@ -122,8 +124,15 @@ namespace FilesUploader.Handlers
                                              },
                                              extraTxt);
 
-                        break;
                         #endregion
+
+                        // insert in wallet
+                        tableUsersWalletDAO.Insert(userId, reason, amountInCents);
+
+                        // insert log
+                        logger.Debug(nameof(LogCategories.Charge), $"Charged amountInCents={amountInCents} in user's(id={userId}) wallet");
+
+                        break;
                     }
             }
 

@@ -250,11 +250,29 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ${0} has been charged towards {1}.
+        ///   Looks up a localized string similar to ${0:0.00} has been charged towards {1}.
         /// </summary>
         internal static string SmsOutboundCharge {
             get {
                 return ResourceManager.GetString("SmsOutboundCharge", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} has been charged towards {1} from your wallet..
+        /// </summary>
+        internal static string SmsOutboundChargeWallet {
+            get {
+                return ResourceManager.GetString("SmsOutboundChargeWallet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} has been credited towards {1} in your wallet..
+        /// </summary>
+        internal static string SmsOutboundCreditWallet {
+            get {
+                return ResourceManager.GetString("SmsOutboundCreditWallet", resourceCulture);
             }
         }
         
@@ -273,6 +291,24 @@ namespace FilesUploader {
         internal static string SmsOutboundEventInsertErrandRemaining {
             get {
                 return ResourceManager.GetString("SmsOutboundEventInsertErrandRemaining", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error: {0} could not be found in Habits.
+        /// </summary>
+        internal static string SmsOutboundHabitNotFound {
+            get {
+                return ResourceManager.GetString("SmsOutboundHabitNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error: {0} could not be found in Habits/Errands.
+        /// </summary>
+        internal static string SmsOutboundHabitOrErrandNotFound {
+            get {
+                return ResourceManager.GetString("SmsOutboundHabitOrErrandNotFound", resourceCulture);
             }
         }
         

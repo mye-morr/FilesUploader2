@@ -23,3 +23,23 @@
 .h-40px {
     height: 40px;
 }
+
+#addGoalModal{
+    width: 50%;
+}
+
+
+/*****************************************************
+
+               S T Y L E    S H E E T 
+
+         F O R   M O B I L E   D E V I C E S
+
+******************************************************/
+
+@media only screen and (max-width: 961px) { /* smartphones, iPhone */
+
+    #addGoalModal {
+        width: 100%;
+    }
+}

@@ -27,20 +27,24 @@ namespace FilesUploader.Handlers
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
+        private readonly TableUsersWalletDAO tableUsersWalletDAO;
+        private readonly TableUnplannedEventsDAO tableUnplannedEventsDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
 
         /// <summary>
         /// Just a constructor
         /// </summary>
         public ReceiveSmsHandler(TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO, UserTablesDAO userTablesDAO, 
-                                 TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO,
+                                 TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO, TableHabitsDAO tableHabitsDAO,
                                  TableTransactionsManagementDAO tableTransactionsManagementDAO,
                                  TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO,
-                                 TableUserTimezoneDAO tableUserTimezoneDAO)
+                                 TableUserTimezoneDAO tableUserTimezoneDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUnplannedEventsDAO tableUnplannedEventsDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
             this.userTablesDAO = userTablesDAO;
             this.tablePlansDAO = tablePlansDAO;
+            this.tableHabitsDAO = tableHabitsDAO;
             this.tableEventsDAO = tableEventsDAO;
             this.tableGoalsDAO = tableGoalsDAO;
             this.tableTransactionsManagementDAO = tableTransactionsManagementDAO;
@@ -48,6 +52,8 @@ namespace FilesUploader.Handlers
             this.tablePlansAppealsDAO = tablePlansAppealsDAO;
             this.tableOverseerAccessCodesDAO = tableOverseerAccessCodesDAO;
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
+            this.tableUsersWalletDAO = tableUsersWalletDAO;
+            this.tableUnplannedEventsDAO = tableUnplannedEventsDAO;
         }
 
         /// <summary>
@@ -101,7 +107,7 @@ namespace FilesUploader.Handlers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO });
+                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO });
                     }
                     else
                     {
@@ -138,6 +144,10 @@ namespace FilesUploader.Handlers
                 case SmsCommands.Ping: return null;
                 case SmsCommands.RemainingPlan:
                 case SmsCommands.AchievePlan: return tablePlansDAO;
+                case SmsCommands.DidChore:
+                case SmsCommands.FailedChore:    return tableUsersWalletDAO;
+                case SmsCommands.HealthyHabit:
+                case SmsCommands.UnhealthyHabit: return tableUnplannedEventsDAO;
                 default: return userTablesDAO;
             }
         }

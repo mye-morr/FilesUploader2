@@ -181,13 +181,25 @@
     <value>Invalid Command</value>
   </data>
   <data name="SmsOutboundCharge" xml:space="preserve">
-    <value>${0} has been charged towards {1}</value>
+    <value>${0:0.00} has been charged towards {1}</value>
+  </data>
+  <data name="SmsOutboundChargeWallet" xml:space="preserve">
+    <value>${0:0.00} has been charged towards {1} from your wallet.</value>
+  </data>
+  <data name="SmsOutboundCreditWallet" xml:space="preserve">
+    <value>${0:0.00} has been credited towards {1} in your wallet.</value>
   </data>
   <data name="SmsOutboundEventInsertErrandAchieved" xml:space="preserve">
     <value>Kudos on achieveing your goal.</value>
   </data>
   <data name="SmsOutboundEventInsertErrandRemaining" xml:space="preserve">
     <value>Good Job. Just {1} more to go.</value>
+  </data>
+  <data name="SmsOutboundHabitNotFound" xml:space="preserve">
+    <value>Error: {0} could not be found in Habits</value>
+  </data>
+  <data name="SmsOutboundHabitOrErrandNotFound" xml:space="preserve">
+    <value>Error: {0} could not be found in Habits/Errands</value>
   </data>
   <data name="SmsOutboundPlanAppeal" xml:space="preserve">
     <value>You may appeal for plan '{0}' or face charges after 2 days.</value>

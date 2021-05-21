@@ -51,6 +51,7 @@ namespace FilesUploader.Controllers
         private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
         private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableUsersWalletDAO tableUsersWalletDAO;
         #endregion
 
         #region Stripe
@@ -86,14 +87,15 @@ namespace FilesUploader.Controllers
             tableGoalsDAO = new TableGoalsDAO();
             tableGoalsMetaDAO = new TableGoalsMetaDAO();
             tableUserDevicesDAO = new TableUserDevicesDAO();
+            tableUsersWalletDAO = new TableUsersWalletDAO();
 
             // instantitate handler
-            paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, stripeClient);
+            paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUsersWalletDAO, stripeClient);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, tablePlansAppealsDAO, 
                                                 userTablesDAO, tableScheduleDAO, tableUserTimezoneDAO, 
                                                 tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
                                                 tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO);
+            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
 
             // instantitate logger
             logger = new Logger<WebHookController>();

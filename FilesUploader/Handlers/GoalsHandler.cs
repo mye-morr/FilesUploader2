@@ -18,15 +18,18 @@ namespace FilesUploader.Handlers
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableScheduleDAO tableScheduleDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
 
         #region CTOR
         public GoalsHandler(TableHabitsDAO tableHabitsDAO, TablePenaltiesDAO tablePenaltiesDAO, 
-                            TableScheduleDAO tableScheduleDAO, TableGoalsDAO tableGoalsDAO)
+                            TableScheduleDAO tableScheduleDAO, TableGoalsDAO tableGoalsDAO,
+                            TableUserTimezoneDAO tableUserTimezoneDAO)
         {
             this.tableHabitsDAO = tableHabitsDAO;
             this.tablePenaltiesDAO = tablePenaltiesDAO;
             this.tableScheduleDAO = tableScheduleDAO;
             this.tableGoalsDAO = tableGoalsDAO;
+            this.tableUserTimezoneDAO = tableUserTimezoneDAO;
         }
         #endregion
 
@@ -253,6 +256,9 @@ namespace FilesUploader.Handlers
         /// <param name="goal">goal to be added</param>
         public long AddGoal(long userId, Goal goal)
         {
+            var userTimezone = tableUserTimezoneDAO.Select(userId);
+            goal.Date = DateTimeUtilities.GetDateTime(goal.Date, userTimezone).ToDateTime();
+
             // get date as on start of the week
             var startOfTheWeek = goal.Date.StartOfWeek(DayOfWeek.Monday).Date;
 

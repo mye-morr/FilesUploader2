@@ -102,7 +102,7 @@
                         <i class="fa fa-info-circle mr-2"></i>
                         Commands Syntax
                     </h5>
-                    <table class="table table-bordered bg-white">
+                    <table class="table table-bordered bg-white table-sm">
                         <tr>
                             <td class="font-weight-bold">Insert Plan</td>
                             <td>
@@ -125,8 +125,28 @@
                             <td class="font-italic">appeal [overseerName] for [planName] reason [reasonHere]</td>
                         </tr>
                         <tr>
-                            <td class="font-weight-bold">Insert Event</td>
-                            <td class="font-italic">comma separated values</td>
+                            <td class="font-weight-bold">Insert Event (Unplanned)</td>
+                            <td class="font-italic">
+                                <span>[never|fail] desc, amount, points</span><br />
+                                <span class="small text-muted">Eg. fail tv, 2  => $2 debited from wallet</span><br />
+                                <span class="small text-muted">Eg. fail tv,, -100 => 100 points debited</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Insert Event (Planned)</td>
+                            <td class="font-italic">
+                                <span>[never|fail] desc</span><br />
+                                <span class="small text-muted">Eg. never tv => X points credited as defined in Habits PlusPoints</span><br />
+                                <span class="small text-muted">Eg. fail tv => X points debited as defined in Habits MinusPoints</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="font-weight-bold">Insert Event (Schedule)</td>
+                            <td class="font-italic">
+                                <span>comma separated values</span><br />
+                                <span class="small text-muted">Eg. Meeting with Mike, t45</span>
+                                <span class="small text-muted">Eg. Meeting with Mike, t45, Official</span>
+                            </td>
                         </tr>
                         <tr>
                             <td class="font-weight-bold">

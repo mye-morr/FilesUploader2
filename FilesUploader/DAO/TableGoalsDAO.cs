@@ -176,9 +176,9 @@ namespace FilesUploader.DAO
         /// <param name="goalType">type of goal</param>
         /// <param name="date">date for the goal</param>
         /// <param name="goalCategory">category for this goal</param>
-        /// <param name="errandTxt">text set in errand</param>
+        /// <param name="goalTxt">text set in errand</param>
         /// <returns></returns>
-        public List<string[]> Select(long userId, GoalTypes goalType, DateTime date, GoalCategories goalCategory, string errandTxt)
+        public List<string[]> Select(long userId, GoalTypes goalType, DateTime date, GoalCategories goalCategory, string goalTxt)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -186,7 +186,7 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", goalType.ToString());
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", goalCategory.ToString());
-            sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", errandTxt);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", goalTxt);
 
             // fire base
             return Select($" SELECT * FROM { TBL_NAME } " +
