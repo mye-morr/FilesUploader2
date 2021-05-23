@@ -159,6 +159,9 @@ namespace FilesUploader.Controllers
             // get Id of the user
             var userData = tableLoginInfoDAO.Select(user);
             var userId = Utils.ToLong(userData[TableLoginInfoDAO.TBL_COL_ID]);
+            
+            // get timezone for this user
+            var userTimezone = tableUserTimezoneDAO.Select(userId);
 
             // get goals and penalties for user
             var dailyGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, week);
@@ -178,15 +181,22 @@ namespace FilesUploader.Controllers
                                                                  userStateData.MinutesLoggedWeekly,
                                                                  userStateData.ErrandsLoggedDayWise,
                                                                  userStateData.ErrandsLoggedWeekly,
-                                                                 userStateData.NoEvents);
+                                                                 userStateData.LessThanFiveEvents);
 
             // process using handler
-            var goalsNotViewedCharges = webHookHandler.ComputePenaltyGoalsNotViewed(userId, week);
+            var goalsNotViewedCharges = webHookHandler.ComputePenaltyGoalsNotViewedWrapper(userId, week);
 
             // Add all penalties to the list for showing as summary
             List<string> penaltyChargesStr = new List<string>();
             penaltyCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for '{ p.Reason }'"));
             goalsNotViewedCharges.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for '{ p.Reason }'"));
+            
+            // penalty for timed goals
+            List<Goal> timedGoals = (List<Goal>)(dailyGoals?.Where(goal => goal.Category == GoalCategories.Timed)).ToList<Goal>();
+            var timedGoalPenalties = webHookHandler.ComputePenaltyTimedGoalsWrapper(userId, week, userTimezone, timedGoals);
+            timedGoalPenalties.ForEach((p) => penaltyChargesStr.Add($" $ { Utils.ToDollar(p.Amount) } to be charged for '{ p.Reason }'"));
+
+            // set in temp data
             TempData["PenaltyCharges"] = penaltyChargesStr;
 
             return RedirectToAction("GetUserState", new ComputeEngineModel() { ChosenUser = user, ChosenWeek = week });
@@ -224,7 +234,7 @@ namespace FilesUploader.Controllers
                                                                  userStateData.MinutesLoggedWeekly,
                                                                  userStateData.ErrandsLoggedDayWise,
                                                                  userStateData.ErrandsLoggedWeekly,
-                                                                 userStateData.NoEvents);
+                                                                 userStateData.LessThanFiveEvents);
 
             // Compute Charges for not viewing goals
             var goalsNotViewedCharges = webHookHandler.ComputePenaltyGoalsNotViewed(userId, week);

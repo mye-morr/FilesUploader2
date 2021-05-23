@@ -178,6 +178,27 @@ namespace FilesUploader.DAO
         /// <param name="userId">id of the user</param>
         /// <param name="description">description/name of the event</param>
         /// <param name="eventType">type of event</param>
+        /// <param name="amount">amount for the event</param>
+        public void Insert(long userId, string description, EventTypes eventType)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DESC]  }", description);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE]  }", eventType.ToString());
+
+            InsertUpdateRow($"INSERT INTO { TBL_NAME } ([{ COL_NAMES[TBL_COL_DESC] }], { COL_NAMES[TBL_COL_TYPE] }, " +
+                                        $"{ COL_NAMES[TBL_COL_USER_ID] }) " +
+                              $"VALUES (@{ COL_NAMES[TBL_COL_DESC] }, @{ COL_NAMES[TBL_COL_TYPE] }, " +
+                                        $"@{ COL_NAMES[TBL_COL_USER_ID] })", sqlParams);
+        }
+
+        /// <summary>
+        /// Inserts an entry into the table
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <param name="description">description/name of the event</param>
+        /// <param name="eventType">type of event</param>
         /// <param name="points">points for the event</param>
         public void Insert(long userId, string description, EventTypes eventType, int points)
         {

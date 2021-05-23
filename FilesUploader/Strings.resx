@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AppBaseUrl" xml:space="preserve">
-    <value>http://shabbatlit.com/FilesUploader/</value>
+    <value>https://addpts.dbexl.com/</value>
   </data>
   <data name="AppealMailToOverseerSubject" xml:space="preserve">
     <value>Appeal request from {0}</value>
@@ -144,8 +144,8 @@
   <data name="InvalidSessionCode" xml:space="preserve">
     <value>InvalidSession</value>
   </data>
-  <data name="NoEventsLogged" xml:space="preserve">
-    <value>No Events Logged</value>
+  <data name="LessThanFiveEventsLogged" xml:space="preserve">
+    <value>Less than 5 events logged</value>
   </data>
   <data name="NoMailForOverseer" xml:space="preserve">
     <value>The overseer {0} has no email address registered</value>
@@ -190,7 +190,7 @@
     <value>${0:0.00} has been credited towards {1} in your wallet.</value>
   </data>
   <data name="SmsOutboundEventInsertErrandAchieved" xml:space="preserve">
-    <value>Kudos on achieveing your goal.</value>
+    <value>Kudos on achieving your goal.</value>
   </data>
   <data name="SmsOutboundEventInsertErrandRemaining" xml:space="preserve">
     <value>Good Job. Just {1} more to go.</value>

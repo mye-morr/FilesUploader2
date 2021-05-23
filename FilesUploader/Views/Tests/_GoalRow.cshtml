@@ -1,39 +1,49 @@
 ﻿@using FilesUploader.Models.Goals
+@using FilesUploader.Utilities
 @model FilesUploader.Models.Goals.Goal
 
-<li class="text-justify">
-    @switch (Model.Category)
-    {
-        case GoalCategories.Habits:
-            {
-                <span class="text-justify">
-                    Have a minimum of <b>@Model.Duration</b> points or a penalty of <b class="c-red">$  @Model.Penalty</b> for failure to do so.
-                </span>
-                break;
-            }
+    <li class="text-justify">
+        @switch (Model.Category)
+        {
+            case GoalCategories.Habits:
+                {
+                    <span class="text-justify">
+                        Have a minimum of <b>@Model.Duration</b> points or a penalty of <b class="c-red">$  @Model.Penalty</b> for failure to do so.
+                    </span>
+                    break;
+                }
 
-        case GoalCategories.Schedule:
-            {
-                <span class="text-justify">
-                    Have a minimum of <b>@Model.Duration</b> minutes logged in <i>Schedule</i> or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
-                </span>
-                break;
-            }
+            case GoalCategories.Schedule:
+                {
+                    <span class="text-justify">
+                        Have a minimum of <b>@Model.Duration</b> minutes logged in <i>Schedule</i> or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
+                    </span>
+                    break;
+                }
 
-        case GoalCategories.Category:
-            {
-                <span class="text-justify">
-                    Have a minimum of <b>@Model.Duration</b> minutes in <b>@Model.Info</b> category or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
-                </span>
-                break;
-            }
+            case GoalCategories.Category:
+                {
+                    <span class="text-justify">
+                        Have a minimum of <b>@Model.Duration</b> minutes in <b>@Model.Info</b> category or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
+                    </span>
+                    break;
+                }
 
-        case GoalCategories.Errand:
-            {
-                <span class="text-justify">
-                    Have <b>@Model.Duration</b> times <b>@Model.Info</b> or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
-                </span>
-                break;
-            }
-    }
-</li>
+            case GoalCategories.Errand:
+                {
+                    <span class="text-justify">
+                        Have <b>@Model.Duration</b> times <b>@Model.Info</b> or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
+                    </span>
+                    break;
+                }
+
+            case GoalCategories.Timed:
+                {
+                    var dt =  DateTime.Now.Date.AddSeconds(Model.Duration);
+                    <span class="text-justify">
+                        Do <b>@Model.Info</b> by <b>@DateTimeUtilities.ToTime(dt)</b> or a penalty of <b class="c-red">$ @Model.Penalty</b> for failure to do so.
+                    </span>
+                    break;
+                }
+        }
+    </li>

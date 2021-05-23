@@ -12,10 +12,12 @@
     window.GOAL_CATEGORY_SCHEDULE = 1;
     window.GOAL_CATEGORY_CATEGORY = 2;
     window.GOAL_CATEGORY_ERRAND = 3;
-
+    window.GOAL_CATEGORY_TIMED = 4;
+    
     window.GOAL_UNIT_MINS = 0;
     window.GOAL_UNIT_TIMES = 1;
     window.GOAL_UNIT_POINTS = 2;
+    window.GOAL_UNIT_SECS_FROM_MIDNIGHT = 3;
 
     var GoalsUtilility = function (goalsType) {
 
@@ -69,7 +71,7 @@
                         Unit: GOAL_UNIT_POINTS,
                         Duration: parseInt(points.value),
                         Info: undefined,
-                        Date: Week.ISO(Week.getCurrWkStart()),
+                        Date: GoalsViewUtils.currentWk(),
                         Penalty: parseFloat(penalty.value)
                     });
 
@@ -130,7 +132,7 @@
                         Unit: GOAL_UNIT_MINS,
                         Duration: parseInt(minutes.value),
                         Info: category.value,
-                        Date: Week.ISO(Week.getCurrWkStart()),
+                        Date: GoalsViewUtils.currentWk(),
                         Penalty: parseFloat(penalty.value)
                     });
 
@@ -189,7 +191,7 @@
                         Unit: GOAL_UNIT_MINS,
                         Duration: parseInt(minutes.value),
                         Info: undefined,
-                        Date: Week.ISO(Week.getCurrWkStart()),
+                        Date: GoalsViewUtils.currentWk(),
                         Penalty: parseFloat(penalty.value)
                     });
 
@@ -247,7 +249,7 @@
                         Unit: GOAL_UNIT_TIMES,
                         Duration: parseInt(times.value),
                         Info: errand.value,
-                        Date: Week.ISO(Week.getCurrWkStart()),
+                        Date: GoalsViewUtils.currentWk(),
                         Penalty: parseFloat(penalty.value)
                     });
 
@@ -267,6 +269,67 @@
                 // remove this goal
                 self.removeGoalFromToBeAdded(GOAL_CATEGORY_ERRAND);
             }
+        };
+
+        //
+        // Handler for Goal: Do _____ by ________
+        //
+        self.checkChanged_GoalTimed = function (ref) {
+
+            // get inputs
+            var inputs = ref.parentElement.parentElement.querySelectorAll('input');
+
+            self.hideError(ref.parentElement.parentElement);
+
+            // get reference to individual inputs
+            var errand = inputs[1];
+            var by = inputs[2];
+            var penalty = inputs[3];
+
+            // if the box is checked
+            if (ref.checked) {
+
+                // indicator if form has error
+                var hasError = false
+
+                // if value for by/errand/penalty is/are not defined
+                if (by.value == '' || errand.value == '' || penalty.value == '') {
+                    hasError = true;
+                    self.showError(ref.parentElement.parentElement);
+                    ref.checked = false;
+                }
+
+                // move ahead if all good
+                if (!hasError) {
+
+                    // add goal to list
+                    self.toBeAddedGoals.push({
+                        Type: self.goalsType,
+                        Category: GOAL_CATEGORY_TIMED,
+                        Unit: GOAL_UNIT_SECS_FROM_MIDNIGHT,
+                        Duration: GoalsViewUtils.fromTimeToSeconds(by.value),
+                        Info: errand.value,
+                        Date: GoalsViewUtils.currentWk(),
+                        Penalty: parseFloat(penalty.value)
+                    });
+
+                    // disable inputs
+                    by.setAttribute('disabled', true);
+                    errand.setAttribute('disabled', true);
+                    penalty.setAttribute('disabled', true);
+                }
+            }
+            else {
+
+                // disable inputs
+                by.removeAttribute('disabled');
+                errand.removeAttribute('disabled');
+                penalty.removeAttribute('disabled');
+
+                // remove this goal
+                self.removeGoalFromToBeAdded(GOAL_CATEGORY_TIMED);
+            }
+
         };
 
         // Posts goals to be added to server
@@ -414,14 +477,14 @@
                 case GOAL_TYPE_DAILY: {
 
                     goalList = document.getElementById('dailyGoals');
-                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty.toFixed(2));
                     break;
                 }
 
                 case GOAL_TYPE_WEEKLY: {
 
                     goalList = document.getElementById('weeklyGoals');
-                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty.toFixed(2));
                     break;
                 }
             }
@@ -459,6 +522,12 @@
                     goalHtml = 'Have <b>' + duration + '</b> times <b>' + info + '</b> or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
+
+                case GOAL_CATEGORY_TIMED: {
+
+                    goalHtml = 'Do <b>' + info + '</b> by <b>' + GoalsViewUtils.fromSecondsToTime(duration) + '</b> or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
+                    break;
+                }
             }
 
             
@@ -491,7 +560,7 @@
 
             // appends divs to the list element
             var goalDiv = document.createElement('div');
-            'd-flex flex-row'.split(' ').forEach((v, i, a) => goalDiv.classList.add(v)); 
+            'd-flex flex-row justify-content-between'.split(' ').forEach((v, i, a) => goalDiv.classList.add(v)); 
             goalDiv.appendChild(divValue);
             goalDiv.appendChild(divButtons);
 
@@ -627,4 +696,23 @@
     window.DGoals = new GoalsUtilility(GOAL_TYPE_DAILY);
     window.WGoals = new GoalsUtilility(GOAL_TYPE_WEEKLY);
 
+    $(document).on('focus', '.time-picker', function () {
+
+        $(this).datetimepicker({
+            format: 'h:mm:ss A',
+
+            // Icons as Bootstrap 4 is not using Glyphicons anymore
+            icons: {
+                time: 'fa fa-clock-o',
+                date: 'fa fa-calendar',
+                up: 'fa fa-chevron-up',
+                down: 'fa fa-chevron-down',
+                previous: 'fa fa-chevron-left',
+                next: 'fa fa-chevron-right',
+                today: 'fa fa-check',
+                clear: 'fa fa-trash',
+                close: 'fa fa-times'
+            }
+        });
+    });
 });

@@ -56,7 +56,7 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                                     @if (eventRow is AmountEventRow)
                                     {
                                         var amt = (eventRow as AmountEventRow).Amount;
-                                        <td class="text-center @(amt < 0 ? "bg-danger text-light" : "")">@amt</td>
+                                        <td class="text-center @(amt < 0 ? "bg-danger text-light" : "")">@Math.Round(amt, 2)</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -99,7 +99,7 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                         <span>Wallet</span>
                         <div class="border-left pl-3">
                             <span class="font-weight-light">$ </span>
-                            <span class="@(Model.WalletBalance < 0 ? "text-danger" : "")">@Model.WalletBalance</span>
+                            <span class="@(Model.WalletBalance < 0 ? "text-danger" : "")">@Math.Round(Model.WalletBalance, 2)</span>
                         </div>
                     </div>
                 </div>
@@ -122,13 +122,13 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                                     <td >@walletRow.Desc</td>
                                     @if(walletRow.Amount < 0)
                                     {
-                                        <td class="text-center bg-danger text-light">@walletRow.Amount</td>
+                                        <td class="text-center bg-danger text-light">@Math.Round(walletRow.Amount, 2)</td>
                                         <td></td>
                                     }
                                     else
                                     {
                                         <td></td>
-                                        <td class="text-center">@walletRow.Amount</td>   
+                                        <td class="text-center">@Math.Round(walletRow.Amount, 2)</td>   
                                     }
                                 </tr>
                             }

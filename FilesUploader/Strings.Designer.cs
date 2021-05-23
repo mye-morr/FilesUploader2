@@ -61,7 +61,7 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to http://shabbatlit.com/FilesUploader/.
+        ///   Looks up a localized string similar to https://addpts.dbexl.com/.
         /// </summary>
         internal static string AppBaseUrl {
             get {
@@ -142,11 +142,11 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to No Events Logged.
+        ///   Looks up a localized string similar to Less than 5 events logged.
         /// </summary>
-        internal static string NoEventsLogged {
+        internal static string LessThanFiveEventsLogged {
             get {
-                return ResourceManager.GetString("NoEventsLogged", resourceCulture);
+                return ResourceManager.GetString("LessThanFiveEventsLogged", resourceCulture);
             }
         }
         
@@ -277,7 +277,7 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Kudos on achieveing your goal..
+        ///   Looks up a localized string similar to Kudos on achieving your goal..
         /// </summary>
         internal static string SmsOutboundEventInsertErrandAchieved {
             get {

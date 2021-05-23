@@ -253,6 +253,15 @@ $(document).ready(function () {
                         acronymSpan.classList.remove('d-none');
                         plusPointsSpan.classList.remove('d-none');
                         minusPointsSpan.classList.remove('d-none');
+
+                        // hide / show buttons
+                        var col = ref.closest('td');
+                        var btnEdit = col.querySelector('.fa-edit');
+                        var btnCancel = col.querySelector('.fa-times');
+                        var btnSubmit = col.querySelector('.fa-check');
+                        btnCancel.classList.add('d-none');
+                        btnSubmit.classList.add('d-none');
+                        btnEdit.classList.remove('d-none');
                     }
                 });
         };

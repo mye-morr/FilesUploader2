@@ -14,7 +14,7 @@ namespace FilesUploader.Models.Goals
             {
                 switch(PenaltyType)
                 {
-                    case PenaltyTypes.NoEventsLogged: return Strings.NoEventsLogged;
+                    case PenaltyTypes.LessThanFiveEventsLogged: return Strings.LessThanFiveEventsLogged;
                     case PenaltyTypes.NoPointsLogged: return Strings.NoPointsLogged;
                     case PenaltyTypes.NoSchedule: return Strings.NoSchedule;
                     case PenaltyTypes.NoWeeklyGoals: return Strings.NoWeeklyGoals;

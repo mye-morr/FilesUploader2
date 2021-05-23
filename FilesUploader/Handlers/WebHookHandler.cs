@@ -456,16 +456,16 @@ namespace FilesUploader.Handlers
             errandsLoggedDayWise.Add(week.AddDays(6).Date, new Dictionary<string, int>());
             #endregion
 
-            // Wheteher user logged any events
-            Dictionary<DateTime, bool> noEvents = new Dictionary<DateTime, bool>();
-            #region Initialize no events data
-            noEvents.Add(week.Date, false);
-            noEvents.Add(week.AddDays(1).Date, false);
-            noEvents.Add(week.AddDays(2).Date, false);
-            noEvents.Add(week.AddDays(3).Date, false);
-            noEvents.Add(week.AddDays(4).Date, false);
-            noEvents.Add(week.AddDays(5).Date, false);
-            noEvents.Add(week.AddDays(6).Date, false);
+            // Wheteher user logged less than five events
+            Dictionary<DateTime, bool> lessThanFiveEvents = new Dictionary<DateTime, bool>();
+            #region Initialize logged less than five events data
+            lessThanFiveEvents.Add(week.Date, false);
+            lessThanFiveEvents.Add(week.AddDays(1).Date, true);
+            lessThanFiveEvents.Add(week.AddDays(2).Date, true);
+            lessThanFiveEvents.Add(week.AddDays(3).Date, true);
+            lessThanFiveEvents.Add(week.AddDays(4).Date, true);
+            lessThanFiveEvents.Add(week.AddDays(5).Date, true);
+            lessThanFiveEvents.Add(week.AddDays(6).Date, true);
             #endregion
 
             // Habits as stored by user
@@ -504,6 +504,9 @@ namespace FilesUploader.Handlers
                 {
                     // get events on this date
                     var events = eventsRowsDict[date];
+
+                    // set true false as per events for the day
+                    lessThanFiveEvents[date] = events?.Count < 5 ? true : false;
 
                     Dictionary<string, int> minutesLoggedCategoryWise = new Dictionary<string, int>();
                     int minutesLoggedDaily = 0, pointsLoggedInHabitsDaily = 0;
@@ -546,7 +549,7 @@ namespace FilesUploader.Handlers
                                 foreach (var goal in dailyGoals)
                                 {
                                     // if this event is an errand
-                                    if(goal.Category == GoalCategories.Errand && 
+                                    if((goal.Category == GoalCategories.Errand || goal.Category == GoalCategories.Timed) && 
                                         // and this event is for errand
                                         evt.Desc.Equals(goal.Info, StringComparison.OrdinalIgnoreCase))
                                     {
@@ -618,18 +621,13 @@ namespace FilesUploader.Handlers
                             }
                         }
                     }
-                    else
-                    {
-                        // TODO: Add that we found no events logged on this day
-                        noEvents.Add(date, true);
-                    }
                 }
 
             }
             else
             {
                 // indicate that we found no logged events on any day
-                noEvents.Keys.Select(d => noEvents[d] = true);
+                lessThanFiveEvents.Keys.Select(d => lessThanFiveEvents[d] = true);
             }
 
             // set data in model
@@ -641,7 +639,7 @@ namespace FilesUploader.Handlers
             userState.MinutesLoggedCategoryWiseWeekly = minutesLoggedCategoryWiseWeekly;
             userState.ErrandsLoggedDayWise = errandsLoggedDayWise;
             userState.ErrandsLoggedWeekly = errandsLoggedWeekly;
-            userState.NoEvents = noEvents;
+            userState.LessThanFiveEvents = lessThanFiveEvents;
 
             return userState;
         }
@@ -683,7 +681,7 @@ namespace FilesUploader.Handlers
                                         if (pointsLoggedInHabitsDayWise[date] < goal.Duration)
                                         {
                                             // add to penalty charges
-                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsDayWise[date] } points."));
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ DateTimeUtilities.ToDate(date) }: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsDayWise[date] } points."));
                                         }
                                     }
                                 }
@@ -707,7 +705,7 @@ namespace FilesUploader.Handlers
                                             minutesLoggedCategoryWiseDaily[date][goalCategory] < goal.Duration)
                                         {
                                             // add to penalty charges
-                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ DateTimeUtilities.ToDate(date) }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
                                                                                                              $"{ (minutesLoggedCategoryWiseDaily[date].ContainsKey(goalCategory) ? minutesLoggedCategoryWiseDaily[date][goalCategory] : 0) } minutes."));
                                         }
                                     }
@@ -727,7 +725,7 @@ namespace FilesUploader.Handlers
                                         if (minutesLoggedDayWise[date] < goal.Duration)
                                         {
                                             // add to penalty charges
-                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedDayWise[date] } minutes."));
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ DateTimeUtilities.ToDate(date) }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedDayWise[date] } minutes."));
                                         }
                                     }
                                 }
@@ -749,7 +747,7 @@ namespace FilesUploader.Handlers
                                             errandsLoggedDayWise[date][goal.Info?.ToLower()] < goal.Duration)
                                         {
                                             // add to penalty charges
-                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
+                                            penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"{ DateTimeUtilities.ToDate(date) }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
                                                                                                              $"but found { (errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ? errandsLoggedDayWise[date][goal.Info?.ToLower()] : 0) } times."));
                                         }
                                     }
@@ -771,11 +769,11 @@ namespace FilesUploader.Handlers
         /// Computes charges due to general penalties
         /// </summary>
         /// <param name="penalties">general penalty information</param>
-        /// <param name="noEventsLogged">true, if user didn't log any events</param>
+        /// <param name="lessThanFiveEventsLogged">true, if user logged less than five events</param>
         /// <param name="noPointsLogged">true, if no points logged by user in a week</param>
         /// <param name="noWeeklyGoals">true, if user did't set any goals</param>
         /// <returns></returns>
-        public List<(long Amount, string Reason)> ComputeGeneralPenalties(List<Penalty> penalties, Dictionary<DateTime, bool> noEventsLogged, bool noPointsLogged, bool noWeeklyGoals)
+        public List<(long Amount, string Reason)> ComputeGeneralPenalties(List<Penalty> penalties, Dictionary<DateTime, bool> lessThanFiveEventsLogged, bool noPointsLogged, bool noWeeklyGoals)
         {
             // Placehodler for penalty charges
             List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
@@ -785,16 +783,16 @@ namespace FilesUploader.Handlers
             {
                 switch (penalty.PenaltyType)
                 {
-                    case PenaltyTypes.NoEventsLogged:
+                    case PenaltyTypes.LessThanFiveEventsLogged:
                         {
                             // go over each day
-                            foreach(var date in noEventsLogged.Keys)
+                            foreach(var date in lessThanFiveEventsLogged.Keys)
                             {
-                                // if no events are logged on this date
-                                if (noEventsLogged[date])
+                                // if less than 5 events are logged on this date
+                                if (lessThanFiveEventsLogged[date])
                                 {
                                     // penalize user
-                                    penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"Charging { penalty.Amount } as user has { penalty.PenaltyTypeStr } on { date.Date }"));
+                                    penaltyCharges.Add((Amount: Utils.ToCents(penalty.Amount), Reason: $"{ DateTimeUtilities.ToDate(date.Date) }: { penalty.PenaltyTypeStr }"));
                                 }
                             }
 
@@ -843,9 +841,11 @@ namespace FilesUploader.Handlers
         /// <param name="minutesLoggedCategoryWiseDaily"></param>
         /// <param name="minutesLoggedDayWise"></param>
         /// <param name="pointsLoggedInHabitsWeekly"></param>
-        /// <param name="minutesLoggedCategoryWiseWeekly"></param>
-        /// <param name="minutesLoggedWeekly"></param>
-        /// <param name="noEvents"></param>
+        /// <param name="minutesLoggedCategoryWiseWeekly">Total minutes logged weekly grouped by category</param>
+        /// <param name="minutesLoggedWeekly">Total minutes logged in a week</param>
+        /// <param name="errandsLoggedDayWise">Dictionary of errands with count, grouped day wise</param>
+        /// <param name="errandsLoggedWeekly">Dictionary of errands with count</param>
+        /// <param name="lessThanFiveEvents">Dictionary containing information date wise indiciating true if a date has less than 5 events</param>
         /// <returns></returns>
         public List<(long Amount, string Reason)> ComputePenalties(List<Goal> dailGoals, List<Goal> weeklyGoals, List<Penalty> penalties,
                                                                   Dictionary<DateTime, int> pointsLoggedInHabitsDayWise,
@@ -856,7 +856,7 @@ namespace FilesUploader.Handlers
                                                                   int minutesLoggedWeekly,
                                                                   Dictionary<DateTime, Dictionary<string, int>> errandsLoggedDayWise, 
                                                                   Dictionary<string, int> errandsLoggedWeekly,
-                                                                  Dictionary<DateTime, bool> noEvents)
+                                                                  Dictionary<DateTime, bool> lessThanFiveEvents)
         {
             // Placehodler for penalty charges
             List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
@@ -877,7 +877,7 @@ namespace FilesUploader.Handlers
 
             // Find penalties for user due to general penalties
             var generalPenalties = ComputeGeneralPenalties(penalties,
-                                                           noEvents,
+                                                           lessThanFiveEvents,
                                                            pointsLoggedInHabitsWeekly == 0,
                                                            weeklyGoals == null || weeklyGoals.Count == 0);
 
@@ -922,7 +922,7 @@ namespace FilesUploader.Handlers
                                 if (pointsLoggedInHabitsWeekly < goal.Duration)
                                 {
                                     // add to penalty charges
-                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsWeekly } points."));
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { DateTimeUtilities.ToDate(goal.Dt)}: Minimum of { goal.Duration } points were requried, but found { pointsLoggedInHabitsWeekly } points."));
                                 }
 
                                 break;
@@ -941,7 +941,7 @@ namespace FilesUploader.Handlers
                                         minutesLoggedCategoryWiseWeekly[goalCategory] < goal.Duration)
                                     {
                                         // add to penalty charges
-                                        penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
+                                        penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { DateTimeUtilities.ToDate(goal.Dt) }: Minimum of { goal.Duration } minutes were requried in category { goalCategory }, but found " +
                                                                                                          $"{ (minutesLoggedCategoryWiseWeekly.ContainsKey(goalCategory) ? minutesLoggedCategoryWiseWeekly[goalCategory] : 0) } minutes."));
                                     }
                                 }
@@ -955,7 +955,7 @@ namespace FilesUploader.Handlers
                                 if (minutesLoggedWeekly < goal.Duration)
                                 {
                                     // add to penalty charges
-                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedWeekly } minutes."));
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { DateTimeUtilities.ToDate(goal.Dt) }: Minimum of { goal.Duration } minutes were requried, but found { minutesLoggedWeekly } minutes."));
                                 }
 
                                 break;
@@ -969,7 +969,7 @@ namespace FilesUploader.Handlers
                                     errandsLoggedWeekly[goal.Info?.ToLower()] < goal.Duration)
                                 {
                                     // add to penalty charges
-                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { goal.Date }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
+                                    penaltyCharges.Add((Amount: Utils.ToCents(goal.Penalty), Reason: $"Week of { DateTimeUtilities.ToDate(goal.Dt) }: Minimum of { goal.Duration } times were requried for { goal.Info }, " +
                                                                                                      $"but found { (errandsLoggedWeekly.ContainsKey(goal.Info?.ToLower()) ? errandsLoggedWeekly[goal.Info?.ToLower()] : 0) } times."));
                                 }
 
@@ -984,14 +984,15 @@ namespace FilesUploader.Handlers
         }
         #endregion
 
-        #region public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(...)
+        #region public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewedWrapper(...)
         /// <summary>
         /// Computes penalty for the given user for given week
+        ///     P.S. This function is only for calling from TestController
         /// </summary>
         /// <param name="userId">id of the user</param>
         /// <param name="week">week start date</param>
         /// <returns></returns>
-        public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(long userId, DateTime week)
+        public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewedWrapper(long userId, DateTime week)
         {
             // Placehodler for penalty charges
             List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
@@ -1032,7 +1033,7 @@ namespace FilesUploader.Handlers
                         userViewedGoalsInfo.Find(row => DateTimeUtilities.ToDateTime(row[TableGoalsMetaDAO.TBL_COL_DATE]) == date) != null)
                         continue; // move to next
 
-                    penaltyCharges.Add((amountInCents, $"Goals not viewed for { date.Date }"));
+                    penaltyCharges.Add((amountInCents, $"{ DateTimeUtilities.ToDate(date.Date) }: Goals not viewed"));
                 }
 
             }
@@ -1042,35 +1043,164 @@ namespace FilesUploader.Handlers
         }
         #endregion
 
-        #region public List<(long UserId, long Amount, string Reason)> ComputePenaltyGoalsNotViewed(...)
+        #region public List<(long Amount, string Reason)> ComputePenaltyTimedGoalsWrapper(...)
         /// <summary>
-        /// Computes penalty for users who didn't view their goals yesterday
-        /// This WebHook must run daily at End of the Day
+        /// Computes penalty for the given user for given week
+        ///     P.S. This function is only for calling from TestController
         /// </summary>
-        /// <param name="dateToComputePenaltyFor">date for which penalty is to be computed</param>
+        /// <param name="userId">id of the user</param>
+        /// <param name="week">week start date</param>
         /// <returns></returns>
-        public List<(long UserId, long Amount, string Reason)> ComputePenaltyGoalsNotViewed(DateTime dateToComputePenaltyFor)
+        public List<(long Amount, string Reason)> ComputePenaltyTimedGoalsWrapper(long userId, DateTime week, string userTimezone, List<Goal> timeBasedGoals)
         {
             // Placehodler for penalty charges
-            List<(long UserId, long Amount, string Reason)> penaltyCharges = new List<(long UserId, long amount, string reason)>();
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
+
+            // placeholder for dates
+            List<DateTime> dates = new List<DateTime>();
+
+            #region Initialize date data
+            dates.Add(week.Date);
+            dates.Add(week.AddDays(1).Date);
+            dates.Add(week.AddDays(2).Date);
+            dates.Add(week.AddDays(3).Date);
+            dates.Add(week.AddDays(4).Date);
+            dates.Add(week.AddDays(5).Date);
+            dates.Add(week.AddDays(6).Date);
+            #endregion
+
+            // go over each date
+            foreach (var date in dates)
+            {
+                var penaltyChargesForDay = ComputePenaltyTimedGoals(userId, userTimezone, date, timeBasedGoals);
+                penaltyChargesForDay?.ForEach(p => penaltyCharges.Add((p.Amount, p.Reason)));
+            }
+
+            // return what we populated
+            return penaltyCharges;
+        }
+        #endregion
+
+        //
+        // Single user 'Daily' penalty calculators
+        //
+
+        #region public List<(long Amount, string Reason)> ComputePenaltyTimedGoals(...)
+        /// <summary>
+        /// Computes penalty for timed goals for a given user
+        /// </summary>
+        /// <param name="userId">user for whom penalty is to be computed</param>
+        /// <param name="userTimezone">timezone of user</param>
+        /// <param name="yesterday"></param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> 
+            ComputePenaltyTimedGoals(long userId, string userTimezone, DateTime yesterday, List<Goal> timedBasedGoals)
+        {
+            // placeholder for penalties
+            List<(long Amount, string Reason)> penalties = new List<(long Amount, string Reason)>();
+
+            // if we got any goals
+            if(timedBasedGoals?.Count > 0)
+            {
+                foreach (var goal in timedBasedGoals)
+                {
+                    // get events for this goal
+                    //var goalEvents = tableEventsDAO.SelectAll(userId, yesterday, goal.Info);
+                    // get events of a day before and after to filter as per timezone
+                    var goalEvents = tableEventsDAO.SelectAll(userId, yesterday.AddDays(-1), yesterday.AddDays(1), goal.Info);
+
+                    // get time in user timezone
+                    var yesterdayInUserTimezone = DateTimeUtilities.GetDateTime(yesterday.Date, userTimezone).ToDateTime();
+                    // and deadline for the goal
+                    var goalDeadlineInUserTimezone = yesterdayInUserTimezone.Date.AddSeconds(goal.Duration);
+
+                    // if we could not find any events for this goal
+                    if (goalEvents == null)
+                    {
+                        // add penalty
+                        penalties.Add((Utils.ToCents(goal.Penalty), $"{ DateTimeUtilities.ToDate(yesterday) }: Failed to achieve {goal.Info} by {DateTimeUtilities.ToTime(goalDeadlineInUserTimezone)}"));
+                        continue; // move to next goal
+                    }
+
+                    var startOfDay = yesterdayInUserTimezone.Date;
+                    var endOfDay = startOfDay.AddHours(23).AddMinutes(59).AddSeconds(59);
+
+                    // placeholder indicating we found the goal events
+                    bool goalEventsFound = false;
+
+                    foreach (var goalEvent in goalEvents)
+                    {
+                        // Compute time at which this goal was achieved
+                        var _goalEventDate = goalEvent[TableEventsDAO.TBL_COL_DATE];
+                        var _goalEventTime = goalEvent[TableEventsDAO.TBL_COL_TIME];
+                        var _goalEventDateTime = DateTimeUtilities.GetStartDate(_goalEventDate, _goalEventTime);
+                        var _goalAchieveDateTimeInUserTimezone = DateTimeUtilities.GetDateTime(_goalEventDateTime, userTimezone).ToDateTime();
+
+                        if(_goalAchieveDateTimeInUserTimezone >= startOfDay &&
+                            _goalAchieveDateTimeInUserTimezone <= endOfDay)
+                        {
+                            goalEventsFound = true;
+
+                            // if goal was achieved after deadline
+                            if (_goalAchieveDateTimeInUserTimezone > goalDeadlineInUserTimezone)
+                            {
+                                penalties.Add((Utils.ToCents(goal.Penalty), $"{ DateTimeUtilities.ToDate(yesterday) }: Failed to achieve {goal.Info} by {DateTimeUtilities.ToTime(goalDeadlineInUserTimezone)}"));
+                                continue; // move to next goal
+                            }
+                        }
+
+                    }
+
+                    // this means no events were found for time range we wanted
+                    if(!goalEventsFound)
+                    {
+                        // so charge user
+                        penalties.Add((Utils.ToCents(goal.Penalty), $"{ DateTimeUtilities.ToDate(yesterday) }: Failed to achieve {goal.Info} by {DateTimeUtilities.ToTime(goalDeadlineInUserTimezone)}"));
+                        continue;
+                    }
+
+                    /*
+                    // Compute time at which this goal was achieved
+                    var goalEventDate = goalEvents[0][TableEventsDAO.TBL_COL_DATE];
+                    var goalEventTime = goalEvents[0][TableEventsDAO.TBL_COL_TIME];
+                    var goalEventDateTime = DateTimeUtilities.GetStartDate(goalEventDate, goalEventTime);
+                    var goalAchieveDateTimeInUserTimezone = DateTimeUtilities.GetDateTime(goalEventDateTime, userTimezone).ToDateTime();
+
+                    // if goal was achieved after deadline
+                    if (goalAchieveDateTimeInUserTimezone > goalDeadlineInUserTimezone)
+                    {
+                        // add penalty
+                        penalties.Add((Utils.ToCents(goal.Penalty), $"{ DateTimeUtilities.ToDate(yesterday) }: Failed to achieve {goal.Info} by {DateTimeUtilities.ToTime(goalDeadlineInUserTimezone)}"));
+                        continue; // move to next goal
+                    }
+                    */
+                }
+            }
+
+            // return penalties computed
+            return penalties;
+        }
+        #endregion
+
+        #region public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(...)
+        /// <summary>
+        /// Computes penalty for a user who didn't view his/her goals yesterday
+        /// This WebHook must run daily at End of the Day
+        /// </summary>
+        /// <param name="userId">user for whom penalty is to be calculated</param>
+        /// <param name="dateToComputePenaltyFor">date for which penalty is to be computed</param>
+        /// <returns></returns>
+        public List<(long Amount, string Reason)> ComputePenaltyGoalsNotViewed(long userId, DateTime dateToComputePenaltyFor)
+        {
+            // Placehodler for penalty charges
+            List<(long Amount, string Reason)> penaltyCharges = new List<(long amount, string reason)>();
 
             // get all the users who viewed their goals yesterday
-            var usersViewedGoalsInfo = tableGoalsMetaDAO.SelectAllByDate(dateToComputePenaltyFor);
+            var userViewedGoalsInfo = tableGoalsMetaDAO.SelectByUserIdDate(userId, dateToComputePenaltyFor);
 
-            // get information about users
-            var usersInfo = tableLoginInfoDAO.SelectAll();
-
-            // go over all users
-            foreach (var userInfo in usersInfo)
+            // if this user didnt view his/her goals yesterday
+            if (userViewedGoalsInfo == null)
             {
-                // get user Id of this user
-                var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
-
-                // if this user viewed his/her goal yesterday
-                if (usersViewedGoalsInfo != null &&
-                    usersViewedGoalsInfo.Find(row => Utils.ToLong(row[TableGoalsMetaDAO.TBL_COL_USER_ID]) == userId) != null)
-                    continue; // move to next
-
                 // find penalty for this user
                 var penaltyInfo = tablePenaltiesDAO.Select(userId, PenaltyTypes.GoalsNotViewed);
 
@@ -1079,8 +1209,7 @@ namespace FilesUploader.Handlers
                 {
                     // get the penalty amount
                     var amountInCents = Utils.ToLong(penaltyInfo[TablePenaltiesDAO.TBL_COL_AMOUNT]);
-
-                    penaltyCharges.Add((userId, amountInCents, $"Goals not viewed for { dateToComputePenaltyFor.Date }"));
+                    penaltyCharges.Add((amountInCents, $"{ DateTimeUtilities.ToDate(dateToComputePenaltyFor.Date) } : Goals not viewed"));
                 }
             }
 
@@ -1089,8 +1218,9 @@ namespace FilesUploader.Handlers
         }
         #endregion
 
-
-
+        //
+        // Daily Schedule Mail
+        //
         #region public List<string> SendDailyScheduleMail(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
         /// <summary>
         /// Sends daily schedule summary mail of previous day to the user

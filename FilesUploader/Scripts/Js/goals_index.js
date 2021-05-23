@@ -143,7 +143,7 @@ $(document).ready(function () {
         }
 
         // Get Daily Goals
-        DGoals.getGoals(Week.ISO(Week.getCurrWkStart()))
+        DGoals.getGoals(GoalsViewUtils.currentWk())
             .then(function (response) {
 
                 DGoals.clearGoalsUI();
@@ -164,7 +164,7 @@ $(document).ready(function () {
             });
 
         // Get Weekly Goals
-        WGoals.getGoals(Week.ISO(Week.getCurrWkStart()))
+        WGoals.getGoals(GoalsViewUtils.currentWk())
             .then(function (response) {
 
                 WGoals.clearGoalsUI();

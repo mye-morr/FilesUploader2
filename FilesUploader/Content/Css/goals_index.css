@@ -5,6 +5,11 @@
     border: none;
 }
 
+.goal-input-field-md {
+    width: 100px;
+    border: none;
+}
+
 .goal-input-field-lg {
     width: 200px;
     border: none;

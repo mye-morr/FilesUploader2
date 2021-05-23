@@ -9,6 +9,7 @@ namespace FilesUploader.Models.Goals
     {
         Minutes,
         Times,
-        Points
+        Points,
+        SecondsFromMidnight
     }
 }

@@ -19,6 +19,6 @@ namespace FilesUploader.Models.WebHook
         public Dictionary<DateTime, int> PointsLoggedInHabitsDayWise                        { get; set; }
         public Dictionary<DateTime, Dictionary<string, int>> ErrandsLoggedDayWise           { get; set; }
         public Dictionary<string, int> ErrandsLoggedWeekly                                  { get; set; }
-        public Dictionary<DateTime, bool> NoEvents                                          { get; set; } = new Dictionary<DateTime, bool>();
+        public Dictionary<DateTime, bool> LessThanFiveEvents                                { get; set; } = new Dictionary<DateTime, bool>();
     }
 }

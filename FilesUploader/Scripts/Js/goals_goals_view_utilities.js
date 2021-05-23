@@ -203,7 +203,35 @@
 
             var div = document.createElement('div');
             'd-flex flex-column mb-2'.split(' ').forEach((v, i, a) => div.classList.add(v)); 
-            div.innerHTML = listItems[category].querySelector('div.flex-column').innerHTML;
+
+            // get div based on category
+            switch (category) {
+
+                case GOAL_CATEGORY_HABITS: {
+                    div.innerHTML = listItems[0].querySelector('div.flex-column').innerHTML;
+                    break;
+                }
+
+                case GOAL_CATEGORY_SCHEDULE: {
+                    div.innerHTML = listItems[1].querySelector('div.flex-column').innerHTML;
+                    break;
+                }
+
+                case GOAL_CATEGORY_CATEGORY: {
+                    div.innerHTML = listItems[2].querySelector('div.flex-column').innerHTML;
+                    break;
+                }
+
+                case GOAL_CATEGORY_ERRAND: {
+                    div.innerHTML = listItems[4].querySelector('div.flex-column').innerHTML;
+                    break;
+                }
+
+                case GOAL_CATEGORY_TIMED: {
+                    div.innerHTML = listItems[3].querySelector('div.flex-column').innerHTML;
+                    break;
+                }
+            }
 
             return div;
         }
@@ -268,6 +296,17 @@
                     break;
                 }
 
+                case GOAL_CATEGORY_TIMED: {
+
+                    // and set values
+                    inputs[0].value = info; // times
+                    inputs[1].value = self.fromSecondsToTime(duration); // by
+                    inputs[1].classList.add('time-picker');
+                    inputs[2].value = penalty; // penalty
+
+                    break;
+                }
+
                 case GOAL_CATEGORY_ERRAND: {
 
                     // and set values
@@ -316,7 +355,7 @@
                             Unit: GOAL_UNIT_POINTS,
                             Duration: parseInt(points.value),
                             Info: undefined,
-                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Date: self.currentWk(),
                             Penalty: parseFloat(penalty.value)
                         };
 
@@ -351,7 +390,7 @@
                             Unit: GOAL_UNIT_MINS,
                             Duration: parseInt(minutes.value),
                             Info: undefined,
-                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Date: self.currentWk(),
                             Penalty: parseFloat(penalty.value)
                         };
 
@@ -391,7 +430,7 @@
                             Unit: GOAL_UNIT_MINS,
                             Duration: parseInt(minutes.value),
                             Info: category.value,
-                            Date: Week.ISO(Week.getCurrWkStart()),
+                            Date: self.currentWk(),
                             Penalty: parseFloat(penalty.value)
                         };
                     }
@@ -411,10 +450,31 @@
                         Type: goalsType,
                         Category: GOAL_CATEGORY_ERRAND,
                         Unit: GOAL_UNIT_TIMES,
-                        Duration: parseInt(times.value),
-                        Info: errand.value,
-                        Date: Week.ISO(Week.getCurrWkStart()),
-                        Penalty: parseFloat(penalty.value)
+                        Duration: parseInt(times),
+                        Info: errand,
+                        Date: self.currentWk(),
+                        Penalty: parseFloat(penalty)
+                    };
+
+                    break;
+                }
+
+                case GOAL_CATEGORY_TIMED: {
+
+                    // and set values
+                    var errand = inputs[0].value; // errand
+                    var by = inputs[1].value; // by
+                    var penalty = inputs[2].value; // penalty
+
+                    goalData = {
+                        Id: id,
+                        Type: goalsType,
+                        Category: GOAL_CATEGORY_TIMED,
+                        Unit: GOAL_UNIT_SECS_FROM_MIDNIGHT,
+                        Duration: self.fromTimeToSeconds(by),
+                        Info: errand,
+                        Date: self.currentWk(),
+                        Penalty: parseFloat(penalty)
                     };
 
                     break;
@@ -428,6 +488,25 @@
         // shows error message
         self.showError = function (ref) {
             ref.getElementsByClassName('error')[0].classList.remove('d-none');
+        };
+
+        // Converts given time string to seconds since midnight
+        self.fromTimeToSeconds = function (timeVal) {
+
+            m1 = moment(timeVal, "h:mm:ss A");
+            m2 = moment().startOf('day');
+            return m1.diff(m2, 'seconds');
+        };
+
+        // Converts given seconds since midnight to the absolute time
+        self.fromSecondsToTime = function (secs) {
+
+            return moment().startOf('day').add(secs, 'seconds').format("h:mm:ss A");
+        };
+
+        // converts moment date to given format
+        self.currentWk = function () {
+            return Week.getCurrWkStart().format('MM/DD/YYYY');
         };
 
     };

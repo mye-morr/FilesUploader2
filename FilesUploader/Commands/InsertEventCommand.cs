@@ -1,5 +1,6 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Models.Goals;
 using FilesUploader.Utilities;
 using System;
 using System.Collections.Generic;
@@ -27,7 +28,8 @@ namespace FilesUploader.Commands
         // possible types of this command
         public enum CommandTypes { TimedEvent, PlannedHabit, Errand,
                                    FailedPlannedHabit, FailedUnplannedEventAmt, FailedUnplannedEventPoints,
-                                   NeverPlannedHabit, NeverUnplannedEventAmt, NeverUnplannedEventPoints }
+                                   NeverPlannedHabit, NeverUnplannedEventAmt, NeverUnplannedEventPoints,
+                                   TaskAmt, TaskPoints }
 
         // Regular expression for this command
         public const string TIMED_REGEX = @"[\w|\d|\s|,]*(t[\d]+)";
@@ -37,6 +39,8 @@ namespace FilesUploader.Commands
         public const string FAIL_UNPLANNED_POINTS_REGEX = @"fail\s*([\w|\d]*),{2}\s*(-{0,1}\d+)";
         public const string NEVER_UNPLANNED_AMT_REGEX = @"never\s*([\w|\d]*)[,]\s*(-{0,1}\d.*)";
         public const string NEVER_UNPLANNED_POINTS_REGEX = @"never\s*([\w|\d]*),{2}\s*(-{0,1}\d+)";
+        public const string TASK_REGEX_AMT_REGEX = @"([\w|\d|\s]+)[,]\s*(-{0,1}\d.*)";
+        public const string TASK_REGEX_POINTS_REGEX = @"([\w|\d|\s]+),{2}\s*(-{0,1}\d+)";
 
         // placeholders
         private List<string> values;
@@ -67,6 +71,8 @@ namespace FilesUploader.Commands
             Regex failUnplannedPointsRegex = new Regex(FAIL_UNPLANNED_POINTS_REGEX);
             Regex neverUnplannedAmtRegex = new Regex(NEVER_UNPLANNED_AMT_REGEX);
             Regex neverUnplannedPointsRegex = new Regex(NEVER_UNPLANNED_POINTS_REGEX);
+            Regex taskAmtRegex = new Regex(TASK_REGEX_AMT_REGEX);
+            Regex taskPointsRegex = new Regex(TASK_REGEX_POINTS_REGEX);
 
             // if this is a timed command
             if (timedRegex.IsMatch(command))
@@ -116,6 +122,20 @@ namespace FilesUploader.Commands
             {
                 commandType = CommandTypes.NeverPlannedHabit;
                 this.habitAcronym = neverPlannedRegex.Match(command).Groups[1].Value;
+            }
+            // if this is a task amount uplanned event command
+            else if (taskAmtRegex.IsMatch(command))
+            {
+                commandType = CommandTypes.TaskAmt;
+                this.habitAcronym = taskAmtRegex.Match(command).Groups[1].Value;
+                this.amount = Utils.ToCents(Utils.ToDouble(taskAmtRegex.Match(command).Groups[2].Value).Value);
+            }
+            // if this is a task points uplanned event command
+            else if (taskPointsRegex.IsMatch(command))
+            {
+                commandType = CommandTypes.TaskPoints;
+                this.habitAcronym = taskPointsRegex.Match(command).Groups[1].Value;
+                this.points = Utils.ToInt(taskPointsRegex.Match(command).Groups[2].Value);
             }
             // otherwise it may be freeform text or saved habit
             else
@@ -208,6 +228,35 @@ namespace FilesUploader.Commands
                             break;
                         }
 
+                    case CommandTypes.TaskAmt:
+                        {
+
+                            commandParams.Add("habitAcronym", habitAcronym);
+                            commandParams.Add("amount", Utils.ToDollar(amount));
+
+                            if (amount > 0)
+                            {
+                                // return user information about the credit
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                            }
+                            else
+                            {
+                                // return user informatino about charge
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                            }
+
+                            break;
+                        }
+
+                    case CommandTypes.TaskPoints:
+                        {
+
+                            commandParams.Add("habitAcronym", habitAcronym);
+                            commandParams.Add("points", points);
+                            commandParams.Add("response", null);
+                            break;
+                        }
+
                     default:
                         {
                             // if this is a saved habit
@@ -232,6 +281,7 @@ namespace FilesUploader.Commands
                                         // this might be an (one-word) errand that user is informing us that he did
                                         // so set command type as errand
                                         commandType = CommandTypes.Errand;
+                                        commandParams["type"] = commandType;
                                     }
                                 }
                                 else
@@ -274,25 +324,31 @@ namespace FilesUploader.Commands
                             {
                                 // find if user has any daily errands
                                 var errands = tableGoalsDAO.Select(userId,
-                                                Models.Goals.GoalTypes.Daily,
+                                                GoalTypes.Daily,
                                                 DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
-                                                Models.Goals.GoalCategories.Errand,
+                                                new List<GoalCategories>() { GoalCategories.Errand, GoalCategories.Timed },
                                                 goalTxt: habitAcronym);
 
                                 // if we got any daily errand goal for this errand
                                 if (errands != null)
                                 {
-                                    commandParams["type"] = commandType;
+                                    // get category for errand
+                                    var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
+
+                                    // set type as category
+                                    commandParams["type"] = errandCategory;
 
                                     // query database to find this errand entry for today
-                                    var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, values[1]);
+                                    var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
                                     var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
                                     var errandSoFarInADay = errandToday?.Count;
-                                    var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay);
+                                    var timesRemaining = errandCategory == GoalCategories.Errand ? errandGoalCommittedCount - errandSoFarInADay : 0;
 
-                                    // if errand is remaining
-                                    if (timesRemaining > 0)
+                                    // if this is an errand
+                                    if (errandCategory == GoalCategories.Errand &&
+                                        // if errand is remaining
+                                        timesRemaining > 0)
                                     {
                                         // send reply
                                         returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining);
@@ -324,7 +380,7 @@ namespace FilesUploader.Commands
                                         var weekEnd = weekStart.AddDays(6);
 
                                         // query database to find this errand entry for this week
-                                        var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, values[1]);
+                                        var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
 
                                         var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
                                         var errandSoFarInADay = errandWeekly?.Count;
@@ -418,6 +474,22 @@ namespace FilesUploader.Commands
                         // process via handler
                         returnValue = ProcessNeverUnplannedEventWithPoints(tableEventsDAO, userId, habitAcronym, points);
 
+                        break;
+                    }
+
+                case CommandTypes.TaskAmt:
+                    {
+                        // process via handler
+                        returnValue = ProcessTaskAmtUnplanned(tableEventsDAO, tableUsersWalletDAO,
+                                                                            userId, habitAcronym, amount);
+                        break;
+                    }
+
+                case CommandTypes.TaskPoints:
+                    {
+                        // process via handler
+                        returnValue = ProcessTaskPointsUnplanned(tableEventsDAO,
+                                                                  userId, habitAcronym, points);
                         break;
                     }
 
@@ -617,29 +689,70 @@ namespace FilesUploader.Commands
             return null;
         }
 
+        protected string ProcessTaskAmtUnplanned(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO,
+                                                 long userId, string habitAcronym, long amount)
+        {
+            // insert the event
+            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned, amount);
+
+            // Credit in wallet
+            tableUsersWalletDAO.Insert(userId, habitAcronym, amount);
+
+            // insert log
+            logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
+
+            if(amount > 0)
+            {
+                // return user information about the credit
+                return String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            }
+            else
+            {
+                // return user informatino about charge
+                return String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            }
+            
+        }
+
+        protected string ProcessTaskPointsUnplanned(TableEventsDAO tableEventsDAO,
+                                                 long userId, string habitAcronym, int points)
+        {
+            // insert the event
+            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned, points);
+
+            // insert log
+            logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with points={points}");
+            return null;
+        }
+
         protected string ProcessErrand(TableGoalsDAO tableGoalsDAO, TableEventsDAO tableEventsDAO, long userId, string habitAcronym)
         {
             string returnValue = null;
 
             // find if user has any daily errands
             var errands = tableGoalsDAO.Select(userId,
-                            Models.Goals.GoalTypes.Daily,
-                            DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
-                            Models.Goals.GoalCategories.Errand,
-                            goalTxt: habitAcronym);
+                                                GoalTypes.Daily,
+                                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
+                                                new List<GoalCategories>() { GoalCategories.Errand, GoalCategories.Timed },
+                                                goalTxt: habitAcronym);
 
             // if we got any daily errand goal for this errand
             if (errands != null)
             {
+                // get category for errand
+                var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
+
                 // query database to find this errand entry for today
-                var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, values[1]);
+                var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
                 var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
                 var errandSoFarInADay = errandToday?.Count;
-                var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay);
+                var timesRemaining = errandCategory == GoalCategories.Errand ? errandGoalCommittedCount - errandSoFarInADay : 0;
 
-                // if errand is remaining
-                if (timesRemaining > 0)
+                // if this is an errand
+                if (errandCategory == GoalCategories.Errand &&
+                    // if errand is remaining
+                    timesRemaining > 0)
                 {
                     // send reply
                     returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining);
@@ -650,6 +763,13 @@ namespace FilesUploader.Commands
                     // send reply
                     returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                     logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
+                }
+
+                // if we could decide on the event
+                if(returnValue != null)
+                {
+                    // inser the event
+                    tableEventsDAO.Insert(userId, habitAcronym, errandCategory == GoalCategories.Timed ? EventTypes.Timed : EventTypes.Planned);
                 }
             }
 
@@ -668,12 +788,15 @@ namespace FilesUploader.Commands
                 // if we got any goal for week for this errand
                 if (errands != null)
                 {
+                    // inser the event
+                    tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Planned);
+
                     // get week start / end
                     var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
                     var weekEnd = weekStart.AddDays(6);
 
                     // query database to find this errand entry for this week
-                    var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, values[1]);
+                    var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
 
                     var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
                     var errandSoFarInADay = errandWeekly?.Count;
@@ -694,6 +817,11 @@ namespace FilesUploader.Commands
                     }
                 }
             }
+
+            // if we stil did find any errand in goals
+            if(returnValue == null)
+                // insert the event as unplanned
+                tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned);
 
             return returnValue;
         }

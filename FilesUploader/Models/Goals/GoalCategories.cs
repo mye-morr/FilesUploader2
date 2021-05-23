@@ -10,6 +10,7 @@ namespace FilesUploader.Models.Goals
         Habits, 
         Schedule, 
         Category,
-        Errand
+        Errand,
+        Timed
     }
 }

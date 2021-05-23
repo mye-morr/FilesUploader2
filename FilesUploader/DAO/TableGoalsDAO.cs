@@ -199,6 +199,38 @@ namespace FilesUploader.DAO
 
 
         /// <summary>
+        /// Selects rows for given userId on given date and goal type/category and errand text
+        /// </summary>
+        /// <param name="userId">id of user whose rows are to be retrieved</param>
+        /// <param name="goalType">type of goal</param>
+        /// <param name="date">date for the goal</param>
+        /// <param name="goalCategories">categories for the goals</param>
+        /// <param name="goalTxt">text set in errand</param>
+        /// <returns></returns>
+        public List<string[]> Select(long userId, GoalTypes goalType, DateTime date, List<GoalCategories> goalCategories, string goalTxt)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", goalType.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_INFO] }", goalTxt);
+
+            var categories = string.Empty;
+            foreach (var category in goalCategories)
+                categories += $"'{category}', ";
+            categories = categories.Substring(0, categories.Length - 2);
+
+            // fire base
+            return Select($" SELECT * FROM { TBL_NAME } " +
+                          $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_DATE] }] = @{ COL_NAMES[TBL_COL_DATE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_INFO] }] = @{ COL_NAMES[TBL_COL_INFO] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_CATEGORY] }] IN ({ categories })", sqlParams);
+        }
+
+        /// <summary>
         /// Selects rows for given userId on given date
         /// </summary>
         /// <param name="userId">id of user whose rows are to be retrieved</param>
@@ -217,6 +249,31 @@ namespace FilesUploader.DAO
             return Select($" SELECT * FROM { TBL_NAME } " +
                           $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
                           $" AND [{ COL_NAMES[TBL_COL_DATE] }] = @{ COL_NAMES[TBL_COL_DATE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }", sqlParams);
+        }
+
+        /// <summary>
+        /// Selects rows for given userId on given date based on type and category
+        /// </summary>
+        /// <param name="userId">id of user whose rows are to be retrieved</param>
+        /// <param name="goalType">type of goal daily or weekly</param>
+        /// <param name="goalCategory">category of goal</param>
+        /// <param name="date">date for which goals are to be retrieved</param>
+        /// <returns></returns>
+        public List<string[]> SelectByUserIdDateTypeCategory(long userId, GoalTypes goalType, GoalCategories goalCategory, DateTime date)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_DATE] }", date.Date);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_TYPE] }", goalType.ToString());
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", goalCategory.ToString());
+
+            // fire base
+            return Select($" SELECT * FROM { TBL_NAME } " +
+                          $" WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_DATE] }] = @{ COL_NAMES[TBL_COL_DATE] }" +
+                          $" AND [{ COL_NAMES[TBL_COL_CATEGORY] }] = @{ COL_NAMES[TBL_COL_CATEGORY] }" +
                           $" AND [{ COL_NAMES[TBL_COL_TYPE] }] = @{ COL_NAMES[TBL_COL_TYPE] }", sqlParams);
         }
     }

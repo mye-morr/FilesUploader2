@@ -39,7 +39,8 @@ namespace FilesUploader.DAO
             SqlCommand cmd = new SqlCommand(query);
 
             // and open the connection
-            conn.Open();
+            if(conn.State != ConnectionState.Open)
+                conn.Open();
 
             // If any sql parameters are provided
             if (sqlParams != null)

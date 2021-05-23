@@ -15,6 +15,17 @@ namespace FilesUploader.Utilities
     public class DateTimeUtilities
     {
         /// <summary>
+        /// Construct date time object from
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="format"></param>
+        /// <returns></returns>
+        public static DateTime FromString(string date, string format = DateTimeConstants.MM_DD_YY)
+        {
+            return DateTime.ParseExact(date, format, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
         /// COnverts datetime object to string in given format
         /// </summary>
         /// <param name="dateTime"></param>
@@ -31,6 +42,17 @@ namespace FilesUploader.Utilities
         /// <param name="format">target format string/param>
         /// <returns></returns>
         public static string ToDate(DateTime date, string format = DateTimeConstants.MM_DD_YY)
+        {
+            return date.ToString(format);
+        }
+
+        /// <summary>
+        /// Converts date to given format string
+        /// </summary>
+        /// <param name="date"></param>
+        /// <param name="format">target format string/param>
+        /// <returns></returns>
+        public static string ToTime(DateTime date, string format = DateTimeConstants.HH_MM_SS_TT)
         {
             return date.ToString(format);
         }

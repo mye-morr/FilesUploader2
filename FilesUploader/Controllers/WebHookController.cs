@@ -11,6 +11,7 @@ using System.Reflection;
 using System.Net;
 using System.Web.Helpers;
 using Newtonsoft.Json;
+using System.Linq;
 using System.Globalization;
 using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
@@ -480,8 +481,9 @@ namespace FilesUploader.Controllers
                                                                              userStateData.MinutesLoggedWeekly,
                                                                              userStateData.ErrandsLoggedDayWise,
                                                                              userStateData.ErrandsLoggedWeekly,
-                                                                             userStateData.NoEvents);
+                                                                             userStateData.LessThanFiveEvents);
 
+                        #region Charging
                         // go over each charge
                         foreach (var penaltyCharge in penaltyCharges)
                         {
@@ -492,6 +494,7 @@ namespace FilesUploader.Controllers
                             // Insert in log
                             logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={userId}/{penaltyCharge.Reason}");
                         }
+                        #endregion
                     }
                 }
 
@@ -503,29 +506,62 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public ActionResult ComputePenaltyGoalsNotViewed(string authKey, string date)
+        #region public ActionResult ComputeDailyPenalty(string authKey, string date)
         /// <summary>
-        /// Computes penalty for users who didn't view their goals yesterday
+        /// Computes daily penalty for users 
+        ///     - who didn't view their goals yesterday
+        ///     - who didn't meet timed goals yesterday
         /// This WebHook must run daily at End of the Day
         /// </summary>
         /// <param name="authKey">authorization key to run the API</param>
-        /// <param name="date">date for which penalty is to be computed</param>
+        /// <param name="date">date for which penalty is to be computed, defaults to yesterday</param>
         /// <returns></returns>
-        public ActionResult ComputePenaltyGoalsNotViewed(string authKey, string date)
+        public ActionResult ComputeDailyPenalty(string authKey, string date)
         {
             // if auth key is valid
-            if(GeneralConstants.API_AUTH_KEY.Equals(authKey))
+            if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
                 try
                 {
                     // get the date for yesterday if date argument not provided
-                    var dateYesterday = !string.IsNullOrEmpty(date) ? 
-                                            DateTime.ParseExact(date, GeneralConstants.DT_FORMAT3, CultureInfo.InvariantCulture).Date : 
+                    var dateYesterday = !string.IsNullOrEmpty(date) ?
+                                            DateTime.ParseExact(date, GeneralConstants.DT_FORMAT3, CultureInfo.InvariantCulture).Date :
                                             DateTime.UtcNow.AddDays(-1);
 
-                    // process using handler
-                    var penaltyCharges = webHookHandler.ComputePenaltyGoalsNotViewed(dateYesterday);
+                    // get week for the date
+                    var currentWeek = dateYesterday.StartOfWeek(DayOfWeek.Monday);
 
+                    // get all users
+                    var usersInfo = tableLoginInfoDAO.SelectAll();
+
+                    // placeholder for penalty charges
+                    var penaltyCharges = new List<(long UserId, long Amount, string Reason)>();
+
+                    // go over each user
+                    foreach (var userInfo in usersInfo)
+                    {
+                        // get id of user
+                        var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
+
+                        // get timezone of user
+                        var userTimezone = tableUserTimezoneDAO.Select(userId);
+                        
+                        #region Compute penalty for Goals not viewed
+                        var goalsNotViewedPenalty = webHookHandler.ComputePenaltyGoalsNotViewed(userId, dateYesterday);
+                        goalsNotViewedPenalty?.ForEach((p) => penaltyCharges.Add((userId, p.Amount, p.Reason)));
+                        #endregion
+
+                        #region Compute charges for yesterday using handler
+                        // get goals for this user
+                        var userGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, currentWeek);
+                        List<Goal> timedGoals = (List<Goal>)(userGoals?.Where(goal => goal.Category == GoalCategories.Timed));
+
+                        var timedBasedPenalty = webHookHandler.ComputePenaltyTimedGoals(userId, userTimezone, DateTime.UtcNow.AddDays(-1), timedGoals);
+                        timedBasedPenalty?.ForEach((p) => penaltyCharges.Add((userId, p.Amount, p.Reason)));
+                        #endregion
+                    }
+
+                    #region Charging
                     // go over each charge
                     foreach (var (UserId, Amount, Reason) in penaltyCharges)
                     {
@@ -535,8 +571,9 @@ namespace FilesUploader.Controllers
                         // Insert in log
                         logger.Debug(nameof(PaymentConstants.ChargeFor.Penalty), $"userId={UserId}/{Reason}");
                     }
+                    #endregion
                 }
-                catch(Exception e)
+                catch (Exception e)
                 {
                     // show error
                     return Json(new { Error = e.Message }, JsonRequestBehavior.AllowGet);

@@ -137,7 +137,7 @@ namespace FilesUploader.Handlers
         {
             // all penalties available out of the box will be stored here
             Dictionary<PenaltyTypes, Penalty> allPenalties = new Dictionary<PenaltyTypes, Penalty>();
-            allPenalties.Add(PenaltyTypes.NoEventsLogged, new Penalty() { PenaltyType = PenaltyTypes.NoEventsLogged });
+            allPenalties.Add(PenaltyTypes.LessThanFiveEventsLogged, new Penalty() { PenaltyType = PenaltyTypes.LessThanFiveEventsLogged });
             allPenalties.Add(PenaltyTypes.NoPointsLogged, new Penalty() { PenaltyType = PenaltyTypes.NoPointsLogged });
             allPenalties.Add(PenaltyTypes.NoSchedule, new Penalty() { PenaltyType = PenaltyTypes.NoSchedule });
             allPenalties.Add(PenaltyTypes.NoWeeklyGoals, new Penalty() { PenaltyType = PenaltyTypes.NoWeeklyGoals });
@@ -235,7 +235,8 @@ namespace FilesUploader.Handlers
                         Category = (GoalCategories)Enum.Parse(typeof(GoalCategories), goalRow[TableGoalsDAO.TBL_COL_CATEGORY]),
                         Type = (GoalTypes)Enum.Parse(typeof(GoalTypes), goalRow[TableGoalsDAO.TBL_COL_TYPE]),
                         Unit = (GoalUnits)Enum.Parse(typeof(GoalUnits), goalRow[TableGoalsDAO.TBL_COL_UNIT]),
-                        Date = DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_DATE]),
+                        //Date = DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_DATE]),
+                        Date = goalRow[TableGoalsDAO.TBL_COL_DATE].Split(' ')[0],
                         Duration = Utils.ToInt(goalRow[TableGoalsDAO.TBL_COL_DURATION]),
                         Info = goalRow[TableGoalsDAO.TBL_COL_INFO],
                         Penalty = Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_PENALTY]))
@@ -256,11 +257,11 @@ namespace FilesUploader.Handlers
         /// <param name="goal">goal to be added</param>
         public long AddGoal(long userId, Goal goal)
         {
-            var userTimezone = tableUserTimezoneDAO.Select(userId);
-            goal.Date = DateTimeUtilities.GetDateTime(goal.Date, userTimezone).ToDateTime();
+            //var userTimezone = tableUserTimezoneDAO.Select(userId);
+            //goal.Date = DateTimeUtilities.GetDateTime(goal.Date, userTimezone).ToDateTime();
 
             // get date as on start of the week
-            var startOfTheWeek = goal.Date.StartOfWeek(DayOfWeek.Monday).Date;
+            var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
 
             // insert via DAO
             tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));
@@ -279,7 +280,7 @@ namespace FilesUploader.Handlers
         public void UpdateGoal(long userId, Goal goal)
         {
             // get date as on start of the week
-            var startOfTheWeek = goal.Date.StartOfWeek(DayOfWeek.Monday).Date;
+            var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
 
             // insert via DAO
             tableGoalsDAO.Update(userId, goal.Id, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));

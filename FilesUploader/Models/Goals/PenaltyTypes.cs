@@ -7,7 +7,7 @@ namespace FilesUploader.Models.Goals
 {
     public enum PenaltyTypes
     {
-        NoEventsLogged,
+        LessThanFiveEventsLogged,
         NoPointsLogged,
         NoSchedule,
         NoWeeklyGoals,

@@ -1,4 +1,5 @@
-﻿using FilesUploader.DAO;
+﻿using FilesUploader.Constants;
+using FilesUploader.DAO;
 using FilesUploader.Handlers;
 using FilesUploader.Models.Goals;
 using FilesUploader.Utilities;
@@ -295,13 +296,13 @@ namespace FilesUploader.Controllers
         /// <param name="date">date</param>
         /// <returns></returns>
         [HttpGet]
-        public JsonResult GetGoals(GoalTypes goalType, DateTime date)
+        public JsonResult GetGoals(GoalTypes goalType, string date)
         {
             // if we have session
             if (HasValidUserId)
             {
                 // return goals for this user
-                return Json(goalsHandler.GetGoals(UserId, goalType, date), JsonRequestBehavior.AllowGet);
+                return Json(goalsHandler.GetGoals(UserId, goalType, DateTimeUtilities.FromString(date, DateTimeConstants.MM_DD_YY_2)), JsonRequestBehavior.AllowGet);
             }
 
             // return invalid session
