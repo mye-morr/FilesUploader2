@@ -126,8 +126,8 @@ namespace FilesUploader.Handlers
 
                         #endregion
 
-                        // insert in wallet
-                        tableUsersWalletDAO.Insert(userId, reason, amountInCents);
+                        // insert in wallet as a negative as any amount charged will be debit only
+                        tableUsersWalletDAO.Insert(userId, reason, -amountInCents);
 
                         // insert log
                         logger.Debug(nameof(LogCategories.Charge), $"Charged amountInCents={amountInCents} in user's(id={userId}) wallet");
