@@ -195,6 +195,9 @@
   <data name="SmsOutboundEventInsertErrandRemaining" xml:space="preserve">
     <value>Good Job. Just {1} more to go.</value>
   </data>
+  <data name="SmsOutboundGoalTimedOut" xml:space="preserve">
+    <value>Error: Can't credit as deadline passed for goal {0}</value>
+  </data>
   <data name="SmsOutboundHabitNotFound" xml:space="preserve">
     <value>Error: {0} could not be found in Habits</value>
   </data>

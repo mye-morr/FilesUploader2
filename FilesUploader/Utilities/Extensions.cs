@@ -13,6 +13,11 @@ namespace FilesUploader.Utilities
             int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
             return dt.AddDays(-1 * diff).Date;
         }
+
+        public static DateTime EndOfDay(this DateTime dt)
+        {
+            return dt.AddHours(23).AddMinutes(59).AddSeconds(59);
+        }
     }
 
     public static class NodaDateTimeExtensions

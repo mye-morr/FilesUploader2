@@ -149,6 +149,9 @@ namespace FilesUploader.Utilities
                 var scheduleRowParent = scheduleRow.ParentNode;
                 scheduleRowParent.RemoveChild(scheduleRow);
 
+                // initialize points and amount to 0
+                long totalAmount = 0, totalPts = 0;
+
                 // Go over the schedule stored
                 foreach (var evt in scheduleData)
                 {
@@ -160,6 +163,9 @@ namespace FilesUploader.Utilities
                     var mins = evt.Mins;
                     var type = evt.Type;
 
+                    totalAmount += Utils.ToCents(evt.Amount);
+                    totalPts += evt.Points;
+
                     // Place in HTML
                     // Populate row with data
                     var categoryWiseSummaryIthNode = scheduleRow.CloneNode(true);
@@ -168,12 +174,17 @@ namespace FilesUploader.Utilities
                         desc, 
                         (hasAmount ? amountDollar.ToString() : string.Empty), 
                         (!hasAmount ? points.ToString() : string.Empty),
-                        mins > 0 ? mins.ToString() : string.Empty,
-                        !string.IsNullOrEmpty(category) ? category : string.Empty);
+                        mins > 0 ? mins.ToString() : string.Empty);
 
                     // and append to the parent
                     scheduleRowParent.AppendChild(categoryWiseSummaryIthNode);
                 }
+
+                // Set points and amount
+                var totalPointsCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-points')]");
+                totalPointsCol.InnerHtml = String.Format(totalPointsCol.InnerHtml, totalPts);
+                var totalAmountCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-amount')]");
+                totalAmountCol.InnerHtml = String.Format(totalAmountCol.InnerHtml, Utils.ToDollar(totalAmount));
             }
 
             // Get the copyright year

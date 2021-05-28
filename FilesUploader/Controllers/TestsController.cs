@@ -387,7 +387,7 @@ namespace FilesUploader.Controllers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO });
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
                     }
                     else
                     {

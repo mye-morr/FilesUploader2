@@ -295,6 +295,15 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Error: Can&apos;t credit as deadline passed for goal {0}.
+        /// </summary>
+        internal static string SmsOutboundGoalTimedOut {
+            get {
+                return ResourceManager.GetString("SmsOutboundGoalTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Error: {0} could not be found in Habits.
         /// </summary>
         internal static string SmsOutboundHabitNotFound {

@@ -10,6 +10,15 @@
 
 $(function () {
 
+    // types of menu
+    window.USER_MENU = "userMenu";
+    window.TOPICS_MENU = "topicsMenu";
+    window.EVENT_CONTEXT_MENU = "eventContextMenu";
+    window.FILE_CONTEXT_MENU = "fileContextMenu";
+
+    // stores type of menu that is open
+    window.OPEN_MENU_TYPE = undefined;
+
     /* -----------------------------------------------------------------------------------
     *                                Device Capability Check
     *-----------------------------------------------------------------------------------*/
@@ -49,10 +58,35 @@ $(function () {
 
     // closes all menus
     window.closeMenus = function () {
-        closeMenu("#file-context-menu"); // Invoked on right click on file icon
-        closeMenu("#topics-menu");      // invoked from Hamburger on Home/Index
-        closeMenu("#user-menu");        // Invoked from User-name on Home/Index
-        closeMenu("#eventContextMenu")  // Invoked from Event-box on Home/Events
+        
+        if (OPEN_MENU_TYPE != undefined) {
+            
+            // open menu type
+            switch (OPEN_MENU_TYPE) {
+
+                case FILE_CONTEXT_MENU: {
+                    closeMenu("#file-context-menu"); // Invoked on right click on file icon
+                    break;
+                }
+
+                case TOPICS_MENU: {
+                    closeMenu("#topics-menu");      // invoked from Hamburger on Home/Index
+                    break;
+                }
+
+                case USER_MENU: {
+                    closeMenu("#user-menu");        // Invoked from User-name on Home/Index
+                    break;
+                }
+
+                case EVENT_CONTEXT_MENU: {
+                    closeMenu("#eventContextMenu")  // Invoked from Event-box on Home/Events
+                    break;
+                }
+
+            }
+        }
+
     };
 
     /* -----------------------------------------------------------------------------------
@@ -134,6 +168,9 @@ $(document).ready(function () {
         // first close any open menus
         closeMenus();
 
+        // set menu type
+        OPEN_MENU_TYPE = TOPICS_MENU;
+
         // co-ordinates to display the menu
         var top = e.pageY
         var left = e.pageX;
@@ -172,6 +209,9 @@ $(document).ready(function () {
 
         // first close any open menus
         closeMenus();
+
+        // set menu type
+        OPEN_MENU_TYPE = USER_MENU;
 
         // co-ordinates to display the menu
         var right = 0;

@@ -1123,7 +1123,7 @@ namespace FilesUploader.Handlers
                     }
 
                     var startOfDay = yesterdayInUserTimezone.Date;
-                    var endOfDay = startOfDay.AddHours(23).AddMinutes(59).AddSeconds(59);
+                    var endOfDay = startOfDay.EndOfDay();
 
                     // placeholder indicating we found the goal events
                     bool goalEventsFound = false;
@@ -1299,7 +1299,8 @@ namespace FilesUploader.Handlers
                         // and schedule hasn't already been sent
                         !userIdForWhomDailyScheduleSent.Contains(userId))
                     {
-                        var events = tableEventsDAO.SelectAll(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
+                        // select events which have amount or points
+                        var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
                             // as user doesn't have any schedule
                             // add events for this user rather than schedule
                             events?.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,

@@ -697,6 +697,9 @@ $(document).ready(function () {
             left: left
         }).addClass("show");
 
+        // set menu type we opened
+        OPEN_MENU_TYPE = EVENT_CONTEXT_MENU;
+
         // and block the browser's default right click menu
         return false;
     };

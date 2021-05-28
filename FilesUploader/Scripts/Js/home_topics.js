@@ -566,6 +566,9 @@ $(document).ready(function () {
             left: left
         }).addClass("show");
 
+        // set menu type we opened
+        OPEN_MENU_TYPE = FILE_CONTEXT_MENU;
+
         // and block the browser's default right click menu
         return false; 
     }).on("click", function () {

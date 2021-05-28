@@ -107,7 +107,7 @@ namespace FilesUploader.Handlers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO });
+                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
                     }
                     else
                     {
