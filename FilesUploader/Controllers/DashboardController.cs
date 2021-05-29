@@ -14,9 +14,11 @@ namespace FilesUploader.Controllers
     [Authorize(Roles = TableRoleInfoDAO.ROLE_ADMIN_SUPERUSER)]
     public class DashboardController : BaseController
     {
+        #region DAOs
         private readonly TableEventsDAO tableEventsDAO;
         private readonly TableUsersWalletDAO tableUsersWalletDAO;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+        #endregion
 
         #region CTOR
         public DashboardController()
@@ -146,6 +148,89 @@ namespace FilesUploader.Controllers
             else
             {
                 // send to login
+                return RedirectToLoginPage();
+            }
+        }
+        #endregion
+
+        #region public ActionResult History()
+        /// <summary>
+        /// Renders the history page
+        /// </summary>
+        /// <returns></returns>
+        public ActionResult History()
+        {
+            // if we have session
+            if(HasValidUserId)
+            {
+                // populate menu items
+                base.PopulateViewBag("Dashboard");
+
+                // instantitate the model
+                var historyModel = new HistoryModel();
+                
+                // get timezone of user
+                var userTimezone = tableUserTimezoneDAO.Select(UserId);
+
+                // select all events for user ordered by date, time desc
+                var events = tableEventsDAO.SelectAllWithAmtOrPoints(UserId);
+
+                // if we got something
+                if(events?.Count > 0)
+                {
+                    // go over aech one
+                    foreach(var evt in events)
+                    {
+                        var desc = evt[TableEventsDAO.TBL_COL_DESC];
+                        var category = evt[TableEventsDAO.TBL_COL_CATEGORY];
+                        var points = Utils.ToInt(evt[TableEventsDAO.TBL_COL_POINTS]);
+                        var hasAmount = evt[TableEventsDAO.TBL_COL_AMOUNT] == null ? false : true;
+                        var amount = Utils.ToLong(evt[TableEventsDAO.TBL_COL_AMOUNT]);
+                        var amountDollar = Utils.ToDollar(amount);
+                        var mins = Utils.ToInt(evt[TableEventsDAO.TBL_COL_APPROX_TIME]);
+                        var date = evt[TableEventsDAO.TBL_COL_DATE];
+                        var time = evt[TableEventsDAO.TBL_COL_TIME];
+                        var dateTime = DateTimeUtilities.GetStartDate(date, time);
+                        var dateTimeInUserTimeZone = DateTimeUtilities.GetDateTime(dateTime, userTimezone).ToDateTime();
+                        var type = (EventTypes)Enum.Parse(typeof(EventTypes), evt[TableEventsDAO.TBL_COL_TYPE]);
+
+                        switch (type)
+                        {
+                            case EventTypes.Unplanned:
+                            case EventTypes.Planned:
+                                {
+                                    if (hasAmount)
+                                    {
+                                        historyModel.EventsRows.Add(new AmountEventRow()
+                                        {
+                                            Date = dateTimeInUserTimeZone,
+                                            Desc = desc,
+                                            Amount = amountDollar,
+                                            Type = type
+                                        });
+                                    }
+                                    else
+                                    {
+                                        historyModel.EventsRows.Add(new PointsEventRow()
+                                        {
+                                            Date = dateTimeInUserTimeZone,
+                                            Desc = desc,
+                                            Points = points,
+                                            Type = type
+                                        });
+                                    }
+
+                                    break;
+                                }
+                        }
+                    }
+                }
+
+                // render view
+                return View(historyModel);
+            }
+            else
+            {
                 return RedirectToLoginPage();
             }
         }

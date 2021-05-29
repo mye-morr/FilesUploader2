@@ -2,8 +2,15 @@
 @model FilesUploader.Models.Dashboard.DashboardModel
 @{
     ViewBag.Title = "Dashboard";
-Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
 }
+
+<!-- Date time Utils -->
+<link rel="stylesheet" href="~/Content/technovista_bootstrap-datetimepicker.min.css" />
+<script src="~/Scripts/moment.min.js"></script>
+<script src="~/Scripts/technovista_bootstrap-datetimepicker.min.js"></script>
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/dashboard_index.js"></script>
 
 <div class="container">
 
@@ -13,7 +20,7 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
             @using (Html.BeginForm("Index", "Dashboard", FormMethod.Post, new { enctype = "multipart/form-data", @class = "needs-validation" }))
             {
                 <div class="d-flex flex-row">
-                    @Html.TextBoxFor(model => model.Date, htmlAttributes: new { @type = "text", @class = "form-control form-control-sm mr-2", placeholder = "mm/dd/yyyy" })
+                    @Html.TextBoxFor(model => model.Date, htmlAttributes: new { @type = "text", @class = "form-control form-control-sm mr-2 time-picker", placeholder = "mm/dd/yyyy" })
                     <button class="btn btn-primary btn-sm" type="submit">Show</button>
                 </div>
             }
@@ -28,7 +35,7 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                 <div class="card-header font-weight-bold">
                     <div class="w-100 d-flex flex-row justify-content-between">
                         <span>Events</span>
-                        <div class="border-left pl-3"> 
+                        <div class="border-left pl-3">
                             <span class="text-muted small">Points: </span>
                             <span class="@(Model.PointsBalance < 0 ? "text-danger" : "")">@Model.PointsBalance</span>
                         </div>
@@ -119,8 +126,8 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                             {
                                 <tr>
                                     <td class="text-center">@walletRow.DateTime</td>
-                                    <td >@walletRow.Desc</td>
-                                    @if(walletRow.Amount < 0)
+                                    <td>@walletRow.Desc</td>
+                                    @if (walletRow.Amount < 0)
                                     {
                                         <td class="text-center bg-danger text-light">@Math.Round(walletRow.Amount, 2)</td>
                                         <td></td>
@@ -128,7 +135,8 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                                     else
                                     {
                                         <td></td>
-                                        <td class="text-center">@Math.Round(walletRow.Amount, 2)</td>   
+                                        <td class="text-center">@Math.Round(walletRow.Amount, 2)</td>
+
                                     }
                                 </tr>
                             }
@@ -141,5 +149,6 @@ Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
                 </div>
             </div>
         </div>
+
     </div>
 </div>

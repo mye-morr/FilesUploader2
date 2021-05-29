@@ -11,30 +11,35 @@
         <!-- Menu to show for Users management -->
         @if (GeneralUtilities.GetHighestRole(Session[SessionConstants.SESSION_VAR_USERROLES] as string[]).Equals(TableRoleInfoDAO.ROLE_ADMIN))
         {
-            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout"
+            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Users Management" || ViewBag.Title == "User Detail" ? "selected-nav-item font-weight-bold" : "")"
                href="@Url.Action("Management", "Users", null)">
                 <i class="fa fa-users margin-right-10 c-green"></i>
                 Users
             </a>
-            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Compute Engine" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout"
+            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Compute Engine" ? "selected-nav-item font-weight-bold" : "")"
                href="@Url.Action("ComputeEngine", "Tests", null)">
                 <i class="fa fa-automobile margin-right-10 c-green"></i>
                 Compute Engine
             </a>
-            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Sms Test Console" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout"
+            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Sms Test Console" ? "selected-nav-item font-weight-bold" : "")" 
                href="@Url.Action("Sms", "Tests", null)">
                 <i class="fa fa-envelope margin-right-10 c-green"></i>
                 Sms Console
             </a>
-            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Dashboard" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout"
+            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Dashboard" ? "selected-nav-item font-weight-bold" : "")"
                href="@Url.Action("Index", "Dashboard", null)">
                 <i class="fa fa-dashboard margin-right-10 c-green"></i>
                 Dashboard
             </a>
+            <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "History" ? "selected-nav-item font-weight-bold" : "")"
+               href="@Url.Action("History", "Dashboard", null)">
+                <i class="fa fa-history margin-right-10 c-green"></i>
+                History
+            </a>
         }
 
         <!-- Menu for Settings Page -->
-        <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Settings" ? "selected-nav-item font-weight-bold" : "")" id="user-menu-logout"
+        <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Settings" ? "selected-nav-item font-weight-bold" : "")"
            href="@Url.Action("All", "Settings", null)">
             <i class="fa fa-gear margin-right-10 c-green"></i>
             Settings
@@ -42,7 +47,7 @@
 
         <div class="dropdown-divider"></div>
         <a class="dropdown-item link-simple pl-3" id="user-menu-logout"
-             href="@Url.Action("Logout", "Account", null)">
+           href="@Url.Action("Logout", "Account", null)">
             <i class="fa fa-sign-out margin-right-10 c-red"></i>
             Log out
         </a>

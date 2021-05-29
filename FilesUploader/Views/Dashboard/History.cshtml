@@ -1,0 +1,53 @@
+﻿@using FilesUploader.Models.Dashboard
+@model FilesUploader.Models.Dashboard.HistoryModel
+@{
+    ViewBag.Title = "History";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<div class="container">
+    <div class="row mt-3">
+        <div class="col-6 mx-auto">
+
+            @if(Model.EventsRows != null && Model.EventsRows.Count > 0)
+            {
+                <table class="table table-sm table-bordered table-hover small">
+                    <thead class="bg-dark text-light">
+                        <tr>
+                            <td class="text-center">Date</td>
+                            <td class="w-50">Desc</td>
+                            <td class="text-center">Amount ($)</td>
+                            <td class="text-center">Points</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var eventRow in Model.EventsRows)
+                        {
+                        <tr>
+                            <td class="text-center text-muted">@eventRow.Date</td>
+                            <td>@eventRow.Desc</td>
+                            @if (eventRow is AmountEventRow)
+                            {
+                                var amt = (eventRow as AmountEventRow).Amount;
+                                <td class="text-center @(amt < 0 ? "bg-danger text-light" : "")">@Math.Round(amt, 2)</td>
+                                <td></td>
+                            }
+                            else if (eventRow is PointsEventRow)
+                            {
+                                var points = (eventRow as PointsEventRow).Points;
+                                <td></td>
+                                <td class="text-center @(points < 0 ? "bg-danger text-light" : "")">@points</td>
+                            }
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                @: No data found
+            }
+
+        </div>
+    </div>
+</div>

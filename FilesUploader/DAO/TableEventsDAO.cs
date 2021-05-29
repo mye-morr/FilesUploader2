@@ -101,7 +101,7 @@ namespace FilesUploader.DAO
         }
 
         /// <summary>
-        /// Selects all events for given user
+        /// Selects all events for given user from start to end date, having amount or points not NULL
         /// </summary>
         /// <param name="userId">id of the user</param>
         /// <param name="start">date on which events are to be fetched</param>
@@ -120,6 +120,23 @@ namespace FilesUploader.DAO
                           $" BETWEEN @{ COL_NAMES[TBL_COL_DATE] } AND @{ COL_NAMES[TBL_COL_DATE] }_end  " +
                           $" AND { COL_NAMES[TBL_COL_USER_ID]  } = @{ COL_NAMES[TBL_COL_USER_ID]  }" +
                           $" AND ({ COL_NAMES[TBL_COL_AMOUNT] } IS NOT NULL OR { COL_NAMES[TBL_COL_POINTS]  } IS NOT NULL) ", sqlParams);
+        }
+
+        /// <summary>
+        /// Selects all events for given user having amount or points not NULL
+        /// </summary>
+        /// <param name="userId">id of the user</param>
+        /// <returns></returns>
+        public List<string[]> SelectAllWithAmtOrPoints(long userId)
+        {
+            // create parameters for query
+            Dictionary<string, object> sqlParams = new Dictionary<string, object>();
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID]  }", userId);
+
+            return Select($" SELECT * FROM { TBL_NAME } " +
+                          $" WHERE { COL_NAMES[TBL_COL_USER_ID]  } = @{ COL_NAMES[TBL_COL_USER_ID]  }" +
+                          $" AND ({ COL_NAMES[TBL_COL_AMOUNT] } IS NOT NULL OR { COL_NAMES[TBL_COL_POINTS]  } IS NOT NULL) " +
+                          $" ORDER BY { COL_NAMES[TBL_COL_DATE] } DESC, { COL_NAMES[TBL_COL_TIME] } DESC", sqlParams);
         }
 
         /// <summary>

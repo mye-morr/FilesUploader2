@@ -322,6 +322,7 @@
     <Compile Include="Models\CreateTableForm.cs" />
     <Compile Include="Models\Dashboard\DashboardModel.cs" />
     <Compile Include="Models\Dashboard\EventRow.cs" />
+    <Compile Include="Models\Dashboard\HistoryModel.cs" />
     <Compile Include="Models\Dashboard\WalletRow.cs" />
     <Compile Include="Models\DeleteFileForm.cs" />
     <Compile Include="Commands\InsertEventCommand.cs" />
@@ -602,6 +603,7 @@
     <Content Include="Scripts\FullCalendar\locales-all.min.js" />
     <Content Include="Scripts\FullCalendar\main.min.js" />
     <Content Include="Scripts\Js\account_create.js" />
+    <Content Include="Scripts\Js\dashboard_index.js" />
     <Content Include="Scripts\Js\goals_general_penalties.js" />
     <Content Include="Scripts\Js\goals_goals_view_utilities.js" />
     <Content Include="Scripts\Js\goals_goals_utilities.js" />
@@ -811,6 +813,7 @@
     <Content Include="Views\Shared\_UserMenu.cshtml" />
     <Content Include="Views\Shared\_HamburgerMenu.cshtml" />
     <Content Include="Views\Dashboard\Index.cshtml" />
+    <Content Include="Views\Dashboard\History.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
