@@ -21,7 +21,8 @@ namespace FilesUploader.DAO
         public const int TBL_COL_UNIT       = 6;
         public const int TBL_COL_INFO       = 7;
         public const int TBL_COL_PENALTY    = 8;
-        public const int TBL_MAX_COLS       = 9;
+        public const int TBL_COL_INSERT_DT_TIME = 9;
+        public const int TBL_MAX_COLS       = 10;
 
         // table name in database
         public const string TBL_NAME = "TblGoals";
@@ -38,6 +39,7 @@ namespace FilesUploader.DAO
                                                 { TBL_COL_UNIT      , "unit"    },
                                                 { TBL_COL_INFO      , "info"    },
                                                 { TBL_COL_PENALTY   , "penalty" },
+                                                { TBL_COL_INSERT_DT_TIME, "insertDateTime"},
                                             };
 
         /// <summary>

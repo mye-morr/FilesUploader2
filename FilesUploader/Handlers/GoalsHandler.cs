@@ -225,6 +225,9 @@ namespace FilesUploader.Handlers
             // query database
             var goalRows = tableGoalsDAO.SelectByUserIdAndDateAndType(userId, goalType, startOfTheWeek);
 
+            // get users timezone
+            var userTimezone = tableUserTimezoneDAO.Select(userId);
+
             // if we got something
             if(goalRows != null)
             {
@@ -239,7 +242,8 @@ namespace FilesUploader.Handlers
                         Date = goalRow[TableGoalsDAO.TBL_COL_DATE].Split(' ')[0],
                         Duration = Utils.ToInt(goalRow[TableGoalsDAO.TBL_COL_DURATION]),
                         Info = goalRow[TableGoalsDAO.TBL_COL_INFO],
-                        Penalty = Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_PENALTY]))
+                        Penalty = Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_PENALTY])),
+                        InsertDtTime = DateTimeUtilities.GetDateTime(DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_INSERT_DT_TIME]), userTimezone).ToDateTime().Date
                     });
                 }
             }

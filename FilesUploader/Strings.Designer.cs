@@ -250,6 +250,15 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You have accumulated a total of ${0:0.00} and {1} points..
+        /// </summary>
+        internal static string SmsOutboundAmtPoints {
+            get {
+                return ResourceManager.GetString("SmsOutboundAmtPoints", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to ${0:0.00} has been charged towards {1}.
         /// </summary>
         internal static string SmsOutboundCharge {

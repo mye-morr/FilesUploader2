@@ -245,6 +245,7 @@
     <Compile Include="Commands\AppealPlanCommand.cs" />
     <Compile Include="Commands\InsertPlanCommand.cs" />
     <Compile Include="Commands\PingCommand.cs" />
+    <Compile Include="Commands\ProgressCommand.cs" />
     <Compile Include="Constants\CommunicationConstants.cs" />
     <Compile Include="Constants\DateTimeConstants.cs" />
     <Compile Include="Constants\DbConstants.cs" />

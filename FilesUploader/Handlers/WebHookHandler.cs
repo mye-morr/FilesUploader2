@@ -677,6 +677,10 @@ namespace FilesUploader.Handlers
                                     // Go over each day for points logged
                                     foreach (var date in pointsLoggedInHabitsDayWise.Keys)
                                     {
+                                        // if data is less than goal insert date time
+                                        if (date < goal.InsertDtTime) 
+                                            continue; // move to next date
+
                                         // if less points are accumiulated than what was committed
                                         if (pointsLoggedInHabitsDayWise[date] < goal.Duration)
                                         {
@@ -699,6 +703,10 @@ namespace FilesUploader.Handlers
                                     // Go over each day for category wise minutes logged
                                     foreach (var date in minutesLoggedCategoryWiseDaily.Keys)
                                     {
+                                        // if data is less than goal insert date time
+                                        if (date < goal.InsertDtTime)
+                                            continue; // move to next date
+
                                         // if user didn't log this category
                                         if (!minutesLoggedCategoryWiseDaily[date].ContainsKey(goalCategory) ||
                                             // or if the user logged this category but didn't meet duration
@@ -721,6 +729,10 @@ namespace FilesUploader.Handlers
                                     // Go over each day for points logged
                                     foreach (var date in minutesLoggedDayWise.Keys)
                                     {
+                                        // if data is less than goal insert date time
+                                        if (date < goal.InsertDtTime)
+                                            continue; // move to next date
+
                                         // if less minutes are accumiulated than what was committed
                                         if (minutesLoggedDayWise[date] < goal.Duration)
                                         {
@@ -741,8 +753,12 @@ namespace FilesUploader.Handlers
                                     // go over each one
                                     foreach(var date in errandsLoggedDayWise.Keys)
                                     {
+                                        // if data is less than goal insert date time
+                                        if (date < goal.InsertDtTime)
+                                            continue; // move to next date
+
                                         // if goal errand is not present
-                                        if(!errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ||
+                                        if (!errandsLoggedDayWise[date].ContainsKey(goal.Info?.ToLower()) ||
                                             // or duration is less than commitred
                                             errandsLoggedDayWise[date][goal.Info?.ToLower()] < goal.Duration)
                                         {
@@ -1104,6 +1120,10 @@ namespace FilesUploader.Handlers
             {
                 foreach (var goal in timedBasedGoals)
                 {
+                    // if this goal was added on later date
+                    if (yesterday < goal.InsertDtTime)
+                        continue; // move to next
+
                     // get events for this goal
                     //var goalEvents = tableEventsDAO.SelectAll(userId, yesterday, goal.Info);
                     // get events of a day before and after to filter as per timezone

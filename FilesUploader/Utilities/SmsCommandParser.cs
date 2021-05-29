@@ -69,6 +69,14 @@ namespace FilesUploader.Utilities
                     return new PingCommand();
                 }
 
+                // Check if this is Progress command
+                commandRegex = new Regex(ProgressCommand.REGEX);
+                if (commandRegex.IsMatch(command))
+                {
+                    // return the object of that command
+                    return new ProgressCommand();
+                }
+
                 // Check if this is Insert Plan Command
                 commandRegex = new Regex(InsertPlanCommand.REGEX);
                 if (commandRegex.IsMatch(command))

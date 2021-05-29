@@ -22,7 +22,8 @@ namespace FilesUploader.Commands
         DidChore,
         FailedChore,
         HealthyHabit,
-        UnhealthyHabit
+        UnhealthyHabit,
+        Progress
     }
     #endregion
 

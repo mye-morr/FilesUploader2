@@ -389,6 +389,11 @@ namespace FilesUploader.Controllers
                         // STEP - 5 : and execute it
                         commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
                     }
+                    else if (command is ProgressCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { tableEventsDAO, tableUserTimezoneDAO });
+                    }
                     else
                     {
                         // STEP - 5 : and excute it
@@ -412,8 +417,16 @@ namespace FilesUploader.Controllers
                 ViewBag.CommandParams.Add("response", response);
             }
 
-            // Set in VieBag
-            ViewBag.SmsResponse = ViewBag.CommandParams.ContainsKey("response") && !string.IsNullOrEmpty(ViewBag.CommandParams["response"]) ? ViewBag.CommandParams["response"] : "None";
+            if(ViewBag.CommandParams == null)
+            {
+                // Set in VieBag
+                ViewBag.SmsResponse = "None";
+            }
+            else
+            {
+                // Set in VieBag
+                ViewBag.SmsResponse = ViewBag.CommandParams?.ContainsKey("response") && !string.IsNullOrEmpty(ViewBag.CommandParams["response"]) ? ViewBag.CommandParams["response"] : "None";
+            }
 
             // Invoke same view
             return View("Sms", new SmsRequest() { To = to, From = from, Body = sms });

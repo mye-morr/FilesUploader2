@@ -23,5 +23,6 @@ namespace FilesUploader.Models.Goals
         public GoalUnits Unit           { get; set; }
         public string Info              { get; set; }
         public double Penalty           { get; set; }
+        public DateTime InsertDtTime    { get; set; }
     }
 }

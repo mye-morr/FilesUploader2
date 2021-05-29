@@ -243,60 +243,15 @@ namespace FilesUploader.Commands
                             commandParams.Add("habitAcronym", habitAcronym);
                             commandParams.Add("amount", Utils.ToDollar(amount));
 
-                            // query if we have any weekly errand goal for this task
-                            var taskAsGoal = tableGoalsDAO.Select(userId,
-                                                                  GoalTypes.Daily,
-                                                                  DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date,
-                                                                  GoalCategories.Timed,
-                                                                  goalTxt: habitAcronym);
-
-                            bool processSMS;
-                            // if we got something
-                            if (taskAsGoal?.Count > 0)
+                            if (amount > 0)
                             {
-                                // get secs from midnight
-                                var secsFromMidnight = Utils.ToInt(taskAsGoal[0][TableGoalsDAO.TBL_COL_DURATION]);
-                                var goalDeadlineUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone)
-                                                                .ToDateTime().Date
-                                                                .AddSeconds(secsFromMidnight);
-
-                                var timeUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone).ToDateTime();
-
-                                // if deadline is less than now, 
-                                // means deadline passed
-                                if (goalDeadlineUserTimezone < timeUserTimezone)
-                                {
-                                    processSMS = false;
-                                }
-                                else
-                                {
-                                    // process SMS
-                                    processSMS = true;
-                                }
+                                // return user information about the credit
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
                             }
                             else
                             {
-                                // process as no matching task found
-                                processSMS = true;
-                            }
-
-                            // if we are to process SMS
-                            if (processSMS)
-                            {
-                                if (amount > 0)
-                                {
-                                    // return user information about the credit
-                                    commandParams.Add("response", String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
-                                }
-                                else
-                                {
-                                    // return user informatino about charge
-                                    commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
-                                }
-                            }
-                            else
-                            {
-                                commandParams.Add("response", String.Format(Strings.SmsOutboundGoalTimedOut, habitAcronym));
+                                // return user informatino about charge
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
                             }
 
                             break;
@@ -307,55 +262,7 @@ namespace FilesUploader.Commands
 
                             commandParams.Add("habitAcronym", habitAcronym);
                             commandParams.Add("points", points);
-
-                            // query if we have any weekly errand goal for this task
-                            var taskAsGoal = tableGoalsDAO.Select(userId,
-                                                                  GoalTypes.Daily,
-                                                                  DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date,
-                                                                  GoalCategories.Timed,
-                                                                  goalTxt: habitAcronym);
-
-                            bool processSMS;
-
-                            // if we got something
-                            if (taskAsGoal?.Count > 0)
-                            {
-                                // get secs from midnight
-                                var secsFromMidnight = Utils.ToInt(taskAsGoal[0][TableGoalsDAO.TBL_COL_DURATION]);
-                                var goalDeadlineUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone)
-                                                                .ToDateTime().Date
-                                                                .AddSeconds(secsFromMidnight);
-
-                                var timeUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, userTimezone).ToDateTime();
-
-                                // if deadline is less than now, 
-                                // means deadline passed
-                                if (goalDeadlineUserTimezone < timeUserTimezone)
-                                {
-                                    processSMS = false;
-                                }
-                                else
-                                {
-                                    // process SMS
-                                    processSMS = true;
-                                }
-                            }
-                            else
-                            {
-                                // process as no matching task found
-                                processSMS = true;
-                            }
-
-                            // if we are to process SMS
-                            if (processSMS)
-                            {
-                                commandParams.Add("response", null);
-                            }
-                            else
-                            {
-                                // return user information about passed time
-                                commandParams.Add("response", String.Format(Strings.SmsOutboundGoalTimedOut, habitAcronym));
-                            }
+                            commandParams.Add("response", null);
 
                             break;
                         }
@@ -440,6 +347,8 @@ namespace FilesUploader.Commands
                                 {
                                     // get category for errand
                                     var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
+                                    // get penalty for the goal
+                                    var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
 
                                     // set type as category
                                     commandParams["type"] = errandCategory;
@@ -467,7 +376,7 @@ namespace FilesUploader.Commands
                                                 else
                                                 {
                                                     // send reply
-                                                    returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                                    returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
                                                 }
 
                                                 // since we decided on the event
@@ -498,9 +407,6 @@ namespace FilesUploader.Commands
                                                 }
                                                 else
                                                 {
-                                                    // get penalty for the goal
-                                                    var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
-
                                                     // respond with Kudos
                                                     // return user information about the credit
                                                     returnValue = String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym);
@@ -531,6 +437,9 @@ namespace FilesUploader.Commands
                                         // since we couldn find it
                                         eventType = EventTypes.Planned;
 
+                                        // get penalty for the goal
+                                        var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
+
                                         // get week start / end
                                         var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
                                         var weekEnd = weekStart.AddDays(6);
@@ -551,7 +460,7 @@ namespace FilesUploader.Commands
                                         else
                                         {
                                             // send reply
-                                            returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                            returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
                                         }
 
                                         // since we decide on this tat it is not found
@@ -918,9 +827,11 @@ namespace FilesUploader.Commands
             {
                 // get category for errand
                 var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
+                // get penalty for the goal
+                var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
 
                 // decide based on goal category
-                switch(errandCategory)
+                switch (errandCategory)
                 {
                     // which can be errand
                     case GoalCategories.Errand:
@@ -944,8 +855,11 @@ namespace FilesUploader.Commands
                             }
                             else
                             {
+                                // Credit in wallet with penalty amount
+                                tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
+
                                 // send reply
-                                returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
                                 logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                             }
 
@@ -983,9 +897,6 @@ namespace FilesUploader.Commands
                             }
                             else
                             {
-                                // get penalty for the goal
-                                var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
-
                                 // Credit in wallet with penalty amount
                                 tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
 
@@ -1024,6 +935,9 @@ namespace FilesUploader.Commands
                     // since it is found to be stored
                     eventType = EventTypes.Planned;
 
+                    // get penalty for the goal
+                    var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
+
                     // get week start / end
                     var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
                     var weekEnd = weekStart.AddDays(6);
@@ -1044,8 +958,11 @@ namespace FilesUploader.Commands
                     }
                     else
                     {
+                        // Credit in wallet with penalty amount
+                        tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
+
                         // send reply
-                        returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                        returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
                         logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                     }
 

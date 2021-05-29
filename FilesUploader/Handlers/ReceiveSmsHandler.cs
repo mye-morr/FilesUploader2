@@ -109,6 +109,11 @@ namespace FilesUploader.Handlers
                         // STEP - 5 : and execute it
                         response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
                     }
+                    else if(command is ProgressCommand)
+                    {
+                        // STEP - 5 : and execute it
+                        response = command.Execute(new List<DAO.DAO> { tableEventsDAO, tableUserTimezoneDAO });
+                    }
                     else
                     {
                         // STEP - 5 : and excute it
