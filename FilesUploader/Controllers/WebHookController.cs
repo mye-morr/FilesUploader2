@@ -554,9 +554,9 @@ namespace FilesUploader.Controllers
                         #region Compute charges for yesterday using handler
                         // get goals for this user
                         var userGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, currentWeek);
-                        List<Goal> timedGoals = (List<Goal>)(userGoals?.Where(goal => goal.Category == GoalCategories.Timed));
+                        List<Goal> timedGoals = (List<Goal>)(userGoals?.Where(goal => goal.Category == GoalCategories.Timed)).ToList<Goal>();
 
-                        var timedBasedPenalty = webHookHandler.ComputePenaltyTimedGoals(userId, userTimezone, DateTime.UtcNow.AddDays(-1), timedGoals);
+                        var timedBasedPenalty = webHookHandler.ComputePenaltyTimedGoals(userId, userTimezone, dateYesterday, timedGoals);
                         timedBasedPenalty?.ForEach((p) => penaltyCharges.Add((userId, p.Amount, p.Reason)));
                         #endregion
                     }
