@@ -1252,32 +1252,11 @@ namespace FilesUploader.Handlers
         {
             // get current date at Utc
             var utcNow = DateTime.UtcNow;
+            var yesterday = utcNow.AddDays(-1);
+            var tomorrow = utcNow.AddDays(1);
 
             // palceholder for response
             List<string> response = new List<string>();
-
-            //------------------------------------------------------------------
-            // STEP-1 : Select users to whom we have sent communication today
-            //          and build list of userIds to whom communication has been 
-            //          sent
-            //------------------------------------------------------------------
-
-            // Select users to whom we have sent communication today
-            var communicationSentForUsers = tableUserCommunicationDAO.Select(utcNow, CommunicationConstants.COMMUNICATION_MODE_EMAIL, CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
-
-            // placholder to store userIds for whom daily schedule has been sent
-            List<long> userIdForWhomDailyScheduleSent = new List<long>();
-
-            // Build list of userIds for whom daily schedule has been sent
-            if (communicationSentForUsers != null)
-            {
-                communicationSentForUsers.ForEach(row => userIdForWhomDailyScheduleSent.Add(Int64.Parse(row[TableUserCommunicationDAO.TBL_COL_USER_ID])));
-
-                // add log
-                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
-
-                response.Add($"Count of users to whom we have already sent communication today : { userIdForWhomDailyScheduleSent.Count }");
-            }
 
             //------------------------------------------------------------------
             // STEP-2 : Get all schedule from one day before and after Utc Now
@@ -1286,7 +1265,7 @@ namespace FilesUploader.Handlers
             //------------------------------------------------------------------
 
             // Get all schedule from one day before and after Utc Now
-            var usersSchedule = tableScheduleDAO.SelectAll(DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
+            var usersSchedule = tableScheduleDAO.SelectAll(yesterday, tomorrow);
 
             // Placeholder to keep user schedule grouped by userIds
             Dictionary<long, List<ScheduleOrEvent>> userScheduleDictionary = new Dictionary<long, List<ScheduleOrEvent>>();
@@ -1294,16 +1273,17 @@ namespace FilesUploader.Handlers
             if (usersSchedule != null)
             {
                 // add log
-                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"All users schedule from { DateTime.UtcNow.AddDays(-1) } to { DateTime.UtcNow.AddDays(1) } : { usersSchedule.Count }");
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"All users schedule from { yesterday } to { tomorrow } : { usersSchedule.Count }");
 
                 // Build the dictionary which will contain all userIds for whom daily schedule has not been sent today
-                usersSchedule.ForEach(element => AddToDictionary(userIdForWhomDailyScheduleSent, ref userScheduleDictionary,
+                usersSchedule.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
                                                                 Int64.Parse(element[TableScheduleDAO.TBL_COL_USER_ID]),
                                                                 element));
             }
 
             // get all users present in the application database
             var allUsers = tableLoginInfoDAO.SelectAll();
+            var allUserIds = new List<long>();
 
             // if we got something
             if(allUsers != null)
@@ -1314,13 +1294,14 @@ namespace FilesUploader.Handlers
                     // get id of this user
                     var userId = Int64.Parse(user[TableLoginInfoDAO.TBL_COL_ID]);
 
+                    // add to our list
+                    allUserIds.Add(userId);
+
                     // and if this user isn't already present in the dictionay
-                    if(!userScheduleDictionary.ContainsKey(userId) && 
-                        // and schedule hasn't already been sent
-                        !userIdForWhomDailyScheduleSent.Contains(userId))
+                    if (!userScheduleDictionary.ContainsKey(userId))
                     {
                         // select events which have amount or points
-                        var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow.AddDays(1));
+                        var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, yesterday, tomorrow);
                             // as user doesn't have any schedule
                             // add events for this user rather than schedule
                             events?.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
@@ -1328,171 +1309,164 @@ namespace FilesUploader.Handlers
                                                                         element, false));
 
                         // add log
-                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary");
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary but potential events={events?.Count}");
                     }
                 }
             }
 
-            // If we got any schedule summary to send
-            if (userScheduleDictionary != null && userScheduleDictionary.Count > 0)
+            // add log
+            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"We finally have to potentially send schedule mail to { userScheduleDictionary.Count } users");
+
+            // response text placeholder
+            string responseTxt = string.Empty;
+
+            // Go over each user id for whom schedule is potentially to be sent
+            foreach (var userId in allUserIds)
             {
-                // add log
-                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"We finally have to potentially send schedule mail to { userScheduleDictionary.Count } users");
+                // reset response text
+                responseTxt = string.Empty;
 
-                // response text placeholder
-                string responseTxt = string.Empty;
+                //------------------------------------------------------------------
+                // STEP-3 : Get user's timezone and find if there is a midnight there
+                //------------------------------------------------------------------
 
-                // Go over each user id for whom schedule is potentially to be sent
-                foreach(var userId in userScheduleDictionary.Keys)
+                // get user's timezone
+                var userTimeZoneName = tableUserTimezoneDAO.Select(userId);
+
+                // if user has not defined timezone as a boundary case
+                if (string.IsNullOrEmpty(userTimeZoneName))
                 {
-                    // reset response text
-                    responseTxt = string.Empty;
+                    // then consider user time zone as server time zone
+                    userTimeZoneName = DateTimeUtilities.GetServerTimezone().ToString();
+                }
 
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] is in timezone { userTimeZoneName }");
+
+                // get schedule for this user
+                var userSchedule = userScheduleDictionary != null && userScheduleDictionary.ContainsKey(userId) ? userScheduleDictionary[userId] : null;
+                var userDetails = tableLoginInfoDAO.Select(userId);
+                var username = userDetails[TableLoginInfoDAO.TBL_COL_USERNAME];
+                var userEmail = userDetails[TableLoginInfoDAO.TBL_COL_EMAIL];
+                string scheduleSummaryInHtml = null;
+
+                logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] picked for yesterday={yesterday}");
+
+                // set the date which is in user's timezone a day before
+                string dateInUserTimezone = DateTimeUtilities.ToDate(yesterday); //  DateTimeUtilities.GetDateTime(aDayPrevious, userTimeZoneName). .Date.ToString(GeneralConstants.DT_FORMAT2, CultureInfo.InvariantCulture);
+
+                // add log
+                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] we get a schedule mail for { dateInUserTimezone }");
+
+                // placeholer for filtered scheduled based on date in user's timezone
+                List<ScheduleOrEvent> filteredSchedules;
+
+                // placeholder to decide if user has schedule
+                bool userHasSchedule = true;
+
+                // has a schedule
+                if (userSchedule != null &&
                     //------------------------------------------------------------------
-                    // STEP-3 : Get user's timezone and find if there is a midnight there
+                    // STEP-4 : Filter schedules which lie in user's timezone and form a 
+                    //          summary of these schedules containing category wise totals
                     //------------------------------------------------------------------
 
-                    // get user's timezone
-                    var userTimeZoneName = tableUserTimezoneDAO.Select(userId);
-
-                    // if user has not defined timezone as a boundary case
-                    if(string.IsNullOrEmpty(userTimeZoneName))
-                    {
-                        // then consider user time zone as server time zone
-                        userTimeZoneName = DateTimeUtilities.GetServerTimezone().ToString();
-                    }
-
+                    // Filter the schedules based on user time zone, so that only the schedules of yesterday
+                    // remain in the list
+                    (filteredSchedules = FilterSchedules(utcNow, userSchedule, userTimeZoneName, yesterday)) != null)
+                {
                     // add log
-                    logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] is in timezone { userTimeZoneName }");
+                    logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has { filteredSchedules.Count } schedule items for { dateInUserTimezone }.");
 
-                    // If we have midnight in user's time zone
-                    if (DateTimeUtilities.IsMidnight(utcNow, userTimeZoneName))
+                    // if we got them
+                    if (filteredSchedules != null && filteredSchedules.Count > 0)
                     {
-                        // get schedule for this user
-                        var userSchedule = userScheduleDictionary[userId];
-                        var userDetails = tableLoginInfoDAO.Select(userId);
-                        var username = userDetails[TableLoginInfoDAO.TBL_COL_USERNAME];
-                        var userEmail = userDetails[TableLoginInfoDAO.TBL_COL_EMAIL];
-                        string scheduleSummaryInHtml = null;
-
-                        // Get time in user timezone
-                        var usersDay = DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName);
+                        // since user has one (be it events)
+                        userHasSchedule = true;
 
                         // add log
-                        logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has midnight and time there is { usersDay }/{userTimeZoneName}");
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has schedule items for { dateInUserTimezone }.");
 
-                        // Move three hours back from midnight (as midnight is till 2:55am)
-                        var aDayPrevious = usersDay.PlusHours(-3);
+                        //------------------------------------------------------------------
+                        // STEP-5 : Read email template and populate it with user data
+                        //          and send the mail
+                        //------------------------------------------------------------------
 
-                        // set the date which is in user's timezone a day before
-                        string dateInUserTimezone = aDayPrevious.Date.ToString(GeneralConstants.DT_FORMAT2, CultureInfo.InvariantCulture);
+                        // Write in HTML form the category wise totals
+                        scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, filteredSchedules);
 
                         // add log
-                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] we get a schedule mail for { dateInUserTimezone }");
-
-                        // placeholer for filtered scheduled based on date in user's timezone
-                        List<ScheduleOrEvent> filteredSchedules;
-
-                        // has a schedule
-                        if (userSchedule != null &&
-                            //------------------------------------------------------------------
-                            // STEP-4 : Filter schedules which lie in user's timezone and form a 
-                            //          summary of these schedules containing category wise totals
-                            //------------------------------------------------------------------
-
-                            // Filter the schedules based on user time zone, so that only the schedules of yesterday
-                            // remain in the list
-                            (filteredSchedules = FilterSchedules(utcNow, userSchedule, userTimeZoneName, aDayPrevious)) != null)
-                        {
-                            // add log
-                            logger.Debug(System.Reflection.MethodBase.GetCurrentMethod().Name, $"[userId = { userId }] has { filteredSchedules.Count } schedule items for { dateInUserTimezone }.");
-
-                            // if we got them
-                            if (filteredSchedules != null && filteredSchedules.Count > 0)
-                            {
-                                // add log
-                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has schedule items for { dateInUserTimezone }.");
-
-                                //------------------------------------------------------------------
-                                // STEP-5 : Read email template and populate it with user data
-                                //          and send the mail
-                                //------------------------------------------------------------------
-
-                                // Write in HTML form the category wise totals
-                                scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, filteredSchedules);
-
-                                // add log
-                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
-                                responseTxt += $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.";
-                            }
-                        }
-                        else
-                        {
-                            //------------------------------------------------------------------
-                            // STEP-4/5: Since this user doesn't have any schedule, so send
-                            //          a stinker message to this user. Read email template and 
-                            //          populate it with user data and send the mail
-                            //------------------------------------------------------------------
-
-                            // add log
-                            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
-
-                            // Write in HTML form the category wise totals
-                            scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, null);
-
-                            // add log
-                            logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
-                            responseTxt += $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.";
-                        }
-
-                        // then send the daily schedule summary
-                        if (!string.IsNullOrEmpty(scheduleSummaryInHtml))
-                        {
-                            try
-                            {
-                                // Email this summary to user
-                                CommunicationUtilities.SendEmail(username, userEmail,
-                                                                 String.Format(CommunicationConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
-                                                                 scheduleSummaryInHtml);
-                                
-                                // add log
-                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
-                                responseTxt += $", [userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.";
-
-                                //------------------------------------------------------------------
-                                // STEP-6 : Store in communication table that we have sent communication
-                                //          to this user for today
-                                //------------------------------------------------------------------
-
-                                // now that summary is sent, insert an entry for this user
-                                // we only store first 5000 chars of email to save space
-                                tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, CommunicationConstants.COMMUNICATION_MODE_EMAIL, CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
-
-                                // add log
-                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Communication table updated.");
-                                responseTxt += $", [userId = { userId }] Communication table updated.";
-                            }
-                            catch(Exception e)
-                            {
-                                // add log
-                                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
-                                responseTxt += $", [userId = { userId }] Failed to send email to user. Error occured : { e.Message }";
-                            }
-                        }
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
+                        responseTxt += $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.";
                     }
                     else
                     {
-                        // add log
-                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] it isn't midnight. It is { DateTimeUtilities.GetDateTime(utcNow, userTimeZoneName) }");
+                        // as we got none for this user
+                        userHasSchedule = false;
                     }
-
-                    // add to response
-                    response.Add(responseTxt);
                 }
-            }
-            else
-            {
-                response.Add($"No users left to whom schedule mail is to be sent");
+                else
+                {
+                    // as we got none for this user
+                    userHasSchedule = false;
+                }
+                
+                if(!userHasSchedule)
+                {
+                    //------------------------------------------------------------------
+                    // STEP-4/5: Since this user doesn't have any schedule, so send
+                    //          a stinker message to this user. Read email template and 
+                    //          populate it with user data and send the mail
+                    //------------------------------------------------------------------
+
+                    // add log
+                    logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
+
+                    // Write in HTML form the category wise totals
+                    scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, null);
+
+                    // add log
+                    logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
+                    responseTxt += $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.";
+                }
+
+                // then send the daily schedule summary / no summary
+                if (!string.IsNullOrEmpty(scheduleSummaryInHtml))
+                {
+                    try
+                    {
+                        // Email this summary to user
+                        CommunicationUtilities.SendEmail(username, userEmail,
+                                                         String.Format(CommunicationConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
+                                                         scheduleSummaryInHtml);
+
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
+                        responseTxt += $", [userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.";
+
+                        //------------------------------------------------------------------
+                        // STEP-6 : Store in communication table that we have sent communication
+                        //          to this user for today
+                        //------------------------------------------------------------------
+
+                        // now that summary is sent, insert an entry for this user
+                        // we only store first 5000 chars of email to save space
+                        tableUserCommunicationDAO.InsertOrUpdate(userId, utcNow, scheduleSummaryInHtml.Length > 5000 ? scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, CommunicationConstants.COMMUNICATION_MODE_EMAIL, CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Communication table updated.");
+                        responseTxt += $", [userId = { userId }] Communication table updated.";
+                    }
+                    catch (Exception e)
+                    {
+                        // add log
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
+                        responseTxt += $", [userId = { userId }] Failed to send email to user. Error occured : { e.Message }";
+                    }
+                }
+
+                // add to response
+                response.Add(responseTxt);
             }
 
             // return the response
@@ -1509,7 +1483,7 @@ namespace FilesUploader.Handlers
         /// <param name="userTimeZoneName">time zone name of user timezone</param>
         /// <param name="aDayPrevious">a date before current day in user's timezone</param>
         /// <returns>date and filtered schedules</returns>
-        private List<ScheduleOrEvent> FilterSchedules(DateTime utcNow, List<ScheduleOrEvent> userSchedules, string userTimeZoneName, ZonedDateTime aDayPrevious)
+        private List<ScheduleOrEvent> FilterSchedules(DateTime utcNow, List<ScheduleOrEvent> userSchedules, string userTimeZoneName, DateTime aDayPrevious)
         {
             // palceholder for filtered schedules
             List<ScheduleOrEvent> filteredSchedules = new List<ScheduleOrEvent>();
@@ -1545,16 +1519,8 @@ namespace FilesUploader.Handlers
         /// <param name="userScheduleDictionary">dictionary ref where element is to be added</param>
         /// <param name="userId">id of user</param>
         /// <param name="element">element to add</param>
-        private void AddToDictionary(List<long> userIdForWhomDailyScheduleSent, ref Dictionary<long, List<ScheduleOrEvent>>  userScheduleDictionary, long userId, string[] element, bool isSchedule = true)
+        private void AddToDictionary(ref Dictionary<long, List<ScheduleOrEvent>>  userScheduleDictionary, long userId, string[] element, bool isSchedule = true)
         {
-            // if communication has already been sent
-            if (userIdForWhomDailyScheduleSent.Contains(userId))
-            {
-                // add log
-                logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Skipped adding [userId = { userId } | { element } to ] user schedule dictionary");
-                return; // just return
-            }
-
             // add to dictionary
             AddScheduleOrEvent(ref userScheduleDictionary, userId, element, true);
 
