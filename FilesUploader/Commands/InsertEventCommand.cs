@@ -815,6 +815,9 @@ namespace FilesUploader.Commands
             var eventType = EventTypes.Unplanned;   // holds type if event
             var eventProcessed = false;             // this decides if event should be stored
 
+            // assume no amount
+            amount = -1;
+
             // find if user has any daily errands
             var errands = tableGoalsDAO.Select(userId,
                                                 GoalTypes.Daily,
@@ -897,6 +900,9 @@ namespace FilesUploader.Commands
                             }
                             else
                             {
+                                // set amount as penalty
+                                amount = penalty;
+
                                 // Credit in wallet with penalty amount
                                 tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
 
@@ -958,6 +964,9 @@ namespace FilesUploader.Commands
                     }
                     else
                     {
+                        // set amount as penalty
+                        amount = penalty;
+
                         // Credit in wallet with penalty amount
                         tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
 
@@ -981,8 +990,11 @@ namespace FilesUploader.Commands
             // if event was processed
             if(eventProcessed)
             {
-                // insert the event
-                tableEventsDAO.Insert(userId, habitAcronym, eventType);
+                // insert the event with amount if we got one
+                if (amount > 0)
+                    tableEventsDAO.Insert(userId, habitAcronym, eventType, amount);
+                else // otherwise without it
+                    tableEventsDAO.Insert(userId, habitAcronym, eventType);
             }
 
             // respond to user

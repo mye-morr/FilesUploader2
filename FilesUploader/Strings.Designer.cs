@@ -97,6 +97,15 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your daily schedule summary for {0} | ${1:0.00} | {2}.
+        /// </summary>
+        internal static string EmailOutboundDailyScheduleSubject {
+            get {
+                return ResourceManager.GetString("EmailOutboundDailyScheduleSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to An error has occured.
         /// </summary>
         internal static string ErrorOccured {

@@ -129,6 +129,9 @@
   <data name="AppealSmsBody" xml:space="preserve">
     <value>{0} has appealed to you for non committment of plan. Please check your email.</value>
   </data>
+  <data name="EmailOutboundDailyScheduleSubject" xml:space="preserve">
+    <value>Your daily schedule summary for {0} | ${1:0.00} | {2}</value>
+  </data>
   <data name="ErrorOccured" xml:space="preserve">
     <value>An error has occured</value>
   </data>

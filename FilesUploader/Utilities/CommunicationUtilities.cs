@@ -129,8 +129,11 @@ namespace FilesUploader.Utilities
         /// <param name="username">user name of user</param>
         /// <param name="scheduleData">schedule rows to send</param>
         /// <returns></returns>
-        public static string DraftScheduleSummaryMail(string templateFilePath, string username, List<ScheduleOrEvent> scheduleData)
+        public static (string, string) DraftScheduleSummaryMail(string templateFilePath, string dateInUserTimezone, string username, List<ScheduleOrEvent> scheduleData)
         {
+            // initialize points and amount to 0
+            long totalAmount = 0, totalPts = 0;
+
             // Load Html Email Template file
             var htmlTemplate = new HtmlDocument();
             htmlTemplate.Load(templateFilePath);
@@ -148,9 +151,6 @@ namespace FilesUploader.Utilities
                 // remove this template as will be append content populated rows
                 var scheduleRowParent = scheduleRow.ParentNode;
                 scheduleRowParent.RemoveChild(scheduleRow);
-
-                // initialize points and amount to 0
-                long totalAmount = 0, totalPts = 0;
 
                 // Go over the schedule stored
                 foreach (var evt in scheduleData)
@@ -180,11 +180,12 @@ namespace FilesUploader.Utilities
                     scheduleRowParent.AppendChild(categoryWiseSummaryIthNode);
                 }
 
+                // We have these in subject now
                 // Set points and amount
-                var totalPointsCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-points')]");
-                totalPointsCol.InnerHtml = String.Format(totalPointsCol.InnerHtml, totalPts);
-                var totalAmountCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-amount')]");
-                totalAmountCol.InnerHtml = String.Format(totalAmountCol.InnerHtml, Utils.ToDollar(totalAmount));
+                //var totalPointsCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-points')]");
+                //totalPointsCol.InnerHtml = String.Format(totalPointsCol.InnerHtml, totalPts);
+                //var totalAmountCol = htmlTemplate.DocumentNode.SelectSingleNode("//td[contains(@class, 'total-amount')]");
+                //totalAmountCol.InnerHtml = String.Format(totalAmountCol.InnerHtml, Utils.ToDollar(totalAmount));
             }
 
             // Get the copyright year
@@ -197,7 +198,9 @@ namespace FilesUploader.Utilities
             string schedulesSummary = htmlTemplate.DocumentNode.OuterHtml;
 
             // return the summary we created
-            return schedulesSummary;
+            return (schedulesSummary,
+                String.Format(Strings.EmailOutboundDailyScheduleSubject, dateInUserTimezone, Utils.ToDollar(totalAmount), totalPts)
+                );
         }
         #endregion
 

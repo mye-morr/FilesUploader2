@@ -1364,6 +1364,9 @@ namespace FilesUploader.Handlers
                 // placeholder to decide if user has schedule
                 bool userHasSchedule = true;
 
+                // placeholder for email subject
+                string emailSubject = string.Empty;
+
                 // has a schedule
                 if (userSchedule != null &&
                     //------------------------------------------------------------------
@@ -1393,7 +1396,7 @@ namespace FilesUploader.Handlers
                         //------------------------------------------------------------------
 
                         // Write in HTML form the category wise totals
-                        scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, username, filteredSchedules);
+                        (scheduleSummaryInHtml, emailSubject) = CommunicationUtilities.DraftScheduleSummaryMail(scheduleTemplateFilePath, dateInUserTimezone, username, filteredSchedules);
 
                         // add log
                         logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary created for { dateInUserTimezone }.");
@@ -1423,7 +1426,7 @@ namespace FilesUploader.Handlers
                     logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] has no logged schedule items for { dateInUserTimezone }");
 
                     // Write in HTML form the category wise totals
-                    scheduleSummaryInHtml = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, username, null);
+                    (scheduleSummaryInHtml, emailSubject) = CommunicationUtilities.DraftScheduleSummaryMail(noScheduleTemplateFilePath, dateInUserTimezone, username, null);
 
                     // add log
                     logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Schedule summary stinker created for { dateInUserTimezone }.");
@@ -1437,11 +1440,11 @@ namespace FilesUploader.Handlers
                     {
                         // Email this summary to user
                         CommunicationUtilities.SendEmail(username, userEmail,
-                                                         String.Format(CommunicationConstants.DAILY_SCHEDULE_EMAIL_SUBJECT, dateInUserTimezone),
+                                                         emailSubject,
                                                          scheduleSummaryInHtml);
 
                         // add log
-                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.");
+                        logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Email sent to {username} having email { userEmail } / emailSubject={emailSubject} for date { dateInUserTimezone }.");
                         responseTxt += $", [userId = { userId }] Email sent to {username} having email { userEmail } for date { dateInUserTimezone }.";
 
                         //------------------------------------------------------------------
