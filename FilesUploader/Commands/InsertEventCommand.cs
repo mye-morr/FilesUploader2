@@ -206,7 +206,17 @@ namespace FilesUploader.Commands
                         {
                             commandParams.Add("habitAcronym", habitAcronym);
                             commandParams.Add("amount", Utils.ToDollar(amount));
-                            commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+
+                            if (amount < 0)
+                            {
+                                // return info about charge
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                            }
+                            else
+                            {
+                                // no info to be returned about credit
+                                commandParams.Add("response", null);
+                            }
 
                             break;
                         }
@@ -224,7 +234,17 @@ namespace FilesUploader.Commands
                         {
                             commandParams.Add("habitAcronym", habitAcronym);
                             commandParams.Add("amount", Utils.ToDollar(amount));
-                            commandParams.Add("response", String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+
+                            if (amount < 0)
+                            {
+                                // return info about charge
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                            }
+                            else
+                            {
+                                // no info to be returned about credit
+                                commandParams.Add("response", null);
+                            }
 
                             break;
                         }
@@ -243,15 +263,15 @@ namespace FilesUploader.Commands
                             commandParams.Add("habitAcronym", habitAcronym);
                             commandParams.Add("amount", Utils.ToDollar(amount));
 
-                            if (amount > 0)
+                            if (amount < 0)
                             {
-                                // return user information about the credit
-                                commandParams.Add("response", String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                                // return info about charge
+                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
                             }
                             else
                             {
-                                // return user informatino about charge
-                                commandParams.Add("response", String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym));
+                                // no info to be returned about credit
+                                commandParams.Add("response", null);
                             }
 
                             break;
@@ -376,7 +396,7 @@ namespace FilesUploader.Commands
                                                 else
                                                 {
                                                     // send reply
-                                                    returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
+                                                    returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                                                 }
 
                                                 // since we decided on the event
@@ -408,8 +428,7 @@ namespace FilesUploader.Commands
                                                 else
                                                 {
                                                     // respond with Kudos
-                                                    // return user information about the credit
-                                                    returnValue = String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym);
+                                                    returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                                                 }
 
                                                 // since we decided on the event
@@ -460,7 +479,7 @@ namespace FilesUploader.Commands
                                         else
                                         {
                                             // send reply
-                                            returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
+                                            returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                                         }
 
                                         // since we decide on this tat it is not found
@@ -687,8 +706,16 @@ namespace FilesUploader.Commands
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
 
-            // return user information about the charge
-            return String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            if (amount < 0)
+            {
+                // return info about charge
+                return String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            }
+            else
+            {
+                // no info to be returned about credit
+                return null;
+            }
         }
 
         protected string ProcessFailedUnplannedEventWithPoints(TableEventsDAO tableEventsDAO,
@@ -715,8 +742,16 @@ namespace FilesUploader.Commands
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
 
-            // return user information about the credit
-            return String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            if (amount < 0)
+            {
+                // return info about charge
+                return String.Format(Strings.SmsOutboundChargeWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+            }
+            else
+            {
+                // no info to be returned about credit
+                return null;
+            }
         }
 
         protected string ProcessNeverUnplannedEventWithPoints(TableEventsDAO tableEventsDAO,
@@ -787,7 +822,7 @@ namespace FilesUploader.Commands
             if (amount > 0)
             {
                 // return user information about the credit
-                return String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(amount)), habitAcronym);
+                return null;
             }
             else
             {
@@ -862,7 +897,7 @@ namespace FilesUploader.Commands
                                 tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
 
                                 // send reply
-                                returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
+                                returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                                 logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                             }
 
@@ -910,8 +945,7 @@ namespace FilesUploader.Commands
                                 logger.Debug(TAG, $"Credited for timedGoal={habitAcronym} with amount={penalty} cents");
 
                                 // respond with Kudos
-                                // return user information about the credit
-                                returnValue = String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym);
+                                returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                             }
 
                             // since we decided on the event
@@ -971,7 +1005,7 @@ namespace FilesUploader.Commands
                         tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
 
                         // send reply
-                        returnValue = $"{Strings.SmsOutboundEventInsertErrandAchieved}{String.Format(Strings.SmsOutboundCreditWallet, Utils.ToDollar(Math.Abs(penalty)), habitAcronym)}";
+                        returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
                         logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                     }
 
