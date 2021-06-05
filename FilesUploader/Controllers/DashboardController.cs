@@ -69,6 +69,7 @@ namespace FilesUploader.Controllers
 
                         switch(type)
                         {
+                            case EventTypes.Session:
                             case EventTypes.Unplanned:
                             case EventTypes.Planned:
                                 {
@@ -96,7 +97,6 @@ namespace FilesUploader.Controllers
                                 }
 
                             default:
-                            case EventTypes.Session:
                             case EventTypes.Timed:
                                 {
                                     dashboardModel.EventsRows.Add(new ScheduleEventRow()
@@ -196,6 +196,7 @@ namespace FilesUploader.Controllers
 
                         switch (type)
                         {
+                            case EventTypes.Session:
                             case EventTypes.Unplanned:
                             case EventTypes.Planned:
                                 {

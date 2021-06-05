@@ -16,6 +16,8 @@ namespace FilesUploader.Models
         public int          dur     { get; set; }         // Total time / Duration of the session
         public List<Int32> nxstep   { get; set; }         // Array of integer minute offsets storing sub task completion time
         public List<TreadR> tread   { get; set; }        // Currently Unknown
+        public long         amt     { get; set; }        // Amount set by user (optional)
+        public long         pts     { get; set; }        // Points set by user (optional)
     }
 
     public class TreadR

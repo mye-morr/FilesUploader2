@@ -352,12 +352,35 @@ namespace FilesUploader.Handlers
                                                                                 DateFormatString = GeneralConstants.DATE_FORMAT_EVENTS_GUI
                                                                             });
 
+                var amt = session.amt;
+                var pts = session.pts;
+
+                // Only one of amt/pts would be present
+                // or both may not be present
+                string amtStr = null, ptsStr = null;
+                if(amt == 0 && pts == 0)
+                {
+                    amtStr = ptsStr = null;
+                }
+                else if(amt == 0 && pts != 0)
+                {
+                    amtStr = null;
+                    ptsStr = pts.ToString();
+                }
+                else
+                {
+                    amtStr = amt.ToString();
+                    ptsStr = null;
+                }
+
                 string[] values = new string[] {
                                              session.name,
                                              session.dur.ToString(),
                                              null,                                                          // category
                                              session.start.ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT),          // to UTC
                                              session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),   // to UTC
+                                             amtStr,
+                                             ptsStr,
                                             };
 
                 // insert into database
