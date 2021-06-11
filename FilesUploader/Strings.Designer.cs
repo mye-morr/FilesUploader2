@@ -304,7 +304,7 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Good Job. Just {1} more to go..
+        ///   Looks up a localized string similar to Good Job. Just {0} more to go..
         /// </summary>
         internal static string SmsOutboundEventInsertErrandRemaining {
             get {

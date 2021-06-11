@@ -384,8 +384,8 @@ namespace FilesUploader.Commands
                                                 var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
                                                 var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
-                                                var errandSoFarInADay = errandToday?.Count;
-                                                var timesRemaining = errandGoalCommittedCount - errandSoFarInADay;
+                                                var errandSoFarInADay = errandToday != null ? errandToday?.Count : 0;
+                                                var timesRemaining = errandGoalCommittedCount - errandSoFarInADay - 1;
 
                                                 // if errand is remaining
                                                 if (timesRemaining > 0)
@@ -467,8 +467,8 @@ namespace FilesUploader.Commands
                                         var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
 
                                         var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
-                                        var errandSoFarInADay = errandWeekly?.Count;
-                                        var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay);
+                                        var errandSoFarInADay = errandWeekly != null ? errandWeekly?.Count : 0;
+                                        var timesRemaining = (errandGoalCommittedCount - errandSoFarInADay) - 1;
 
                                         // if errand is remaining
                                         if (timesRemaining > 0)
@@ -497,7 +497,7 @@ namespace FilesUploader.Commands
 
                                 commandParams.Add("eventType", eventType);
                                 commandParams.Add("errand", habitAcronym);
-                                commandParams.Add("returnValue", returnValue);
+                                commandParams.Add("response", returnValue);
                             }
                             break;
                         }
@@ -881,8 +881,8 @@ namespace FilesUploader.Commands
                             var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
                             var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
-                            var errandSoFarInADay = errandToday?.Count;
-                            var timesRemaining = errandGoalCommittedCount - errandSoFarInADay;
+                            int errandSoFarInADay = errandToday != null ? errandToday.Count : 0;
+                            var timesRemaining = errandGoalCommittedCount - errandSoFarInADay - 1;
 
                             // if errand is remaining
                             if (timesRemaining > 0)
@@ -986,8 +986,8 @@ namespace FilesUploader.Commands
                     var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
 
                     var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
-                    var errandSoFarInADay = errandWeekly?.Count;
-                    var timesRemaining = errandGoalCommittedCount - errandSoFarInADay;
+                    int errandSoFarInADay = errandWeekly != null ? errandWeekly.Count : 0;
+                    var timesRemaining = errandGoalCommittedCount - errandSoFarInADay - 1;
 
                     // if errand is remaining
                     if (timesRemaining > 0)
