@@ -97,7 +97,7 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your daily schedule summary for {0} | ${1:0.00} | {2}.
+        ///   Looks up a localized string similar to You earned ${0:0.00} and accumulated {1} points!.
         /// </summary>
         internal static string EmailOutboundDailyScheduleSubject {
             get {

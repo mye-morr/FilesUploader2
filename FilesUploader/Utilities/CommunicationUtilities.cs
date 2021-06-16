@@ -199,7 +199,7 @@ namespace FilesUploader.Utilities
 
             // return the summary we created
             return (schedulesSummary,
-                String.Format(Strings.EmailOutboundDailyScheduleSubject, dateInUserTimezone, Utils.ToDollar(totalAmount), totalPts)
+                String.Format(Strings.EmailOutboundDailyScheduleSubject, Utils.ToDollar(totalAmount), totalPts)
                 );
         }
         #endregion
