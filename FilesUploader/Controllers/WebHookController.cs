@@ -96,7 +96,7 @@ namespace FilesUploader.Controllers
                                                 userTablesDAO, tableScheduleDAO, tableUserTimezoneDAO, 
                                                 tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
                                                 tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
+            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
 
             // instantitate logger
             logger = new Logger<WebHookController>();

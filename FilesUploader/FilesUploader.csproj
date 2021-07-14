@@ -262,6 +262,7 @@
     <Compile Include="Controllers\BaseController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\GoalsController.cs" />
+    <Compile Include="Controllers\HabitsController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\LogsController.cs" />
     <Compile Include="Controllers\PlansController.cs" />
@@ -303,6 +304,7 @@
     <Compile Include="Handlers\BankHandler.cs" />
     <Compile Include="Handlers\CustomerHandler.cs" />
     <Compile Include="Handlers\GoalsHandler.cs" />
+    <Compile Include="Handlers\HabitsHandler.cs" />
     <Compile Include="Handlers\ScheduleHandler.cs" />
     <Compile Include="Handlers\FileHandler.cs" />
     <Compile Include="Handlers\PaymentHandler.cs" />
@@ -330,9 +332,9 @@
     <Compile Include="Models\Goals\GoalCategories.cs" />
     <Compile Include="Models\Goals\GoalUnits.cs" />
     <Compile Include="Models\Goals\GoalTypes.cs" />
-    <Compile Include="Models\Goals\Habit.cs" />
     <Compile Include="Models\Goals\Penalty.cs" />
     <Compile Include="Models\Goals\PenaltyTypes.cs" />
+    <Compile Include="Models\Habits\Habit.cs" />
     <Compile Include="Models\PhoneNumberTableModel.cs" />
     <Compile Include="Models\Plans\AppealedPlan.cs" />
     <Compile Include="Models\Plans\BoardModel.cs" />
@@ -607,7 +609,8 @@
     <Content Include="Scripts\Js\goals_general_penalties.js" />
     <Content Include="Scripts\Js\goals_goals_view_utilities.js" />
     <Content Include="Scripts\Js\goals_goals_utilities.js" />
-    <Content Include="Scripts\Js\goals_goodbad_habits.js" />
+    <Content Include="Scripts\Js\habits_index.js" />
+    <Content Include="Scripts\Js\habits_goodbad_habits.js" />
     <Content Include="Scripts\Js\goals_index.js" />
     <Content Include="Scripts\Js\home_schedule.js" />
     <Content Include="Scripts\Js\home_tables.js" />
@@ -803,7 +806,6 @@
     <Content Include="Views\Goals\Index.cshtml" />
     <Content Include="Views\Goals\Day.cshtml" />
     <Content Include="Views\Goals\_GeneralPenalties.cshtml" />
-    <Content Include="Views\Goals\_GoodBadHabits.cshtml" />
     <Content Include="Views\Goals\_AddGoalModal.cshtml" />
     <Content Include="Views\Goals\_GoalsView.cshtml" />
     <Content Include="Views\Tests\ComputeEngine.cshtml" />
@@ -814,6 +816,8 @@
     <Content Include="Views\Shared\_HamburgerMenu.cshtml" />
     <Content Include="Views\Dashboard\Index.cshtml" />
     <Content Include="Views\Dashboard\History.cshtml" />
+    <Content Include="Views\Habits\Index.cshtml" />
+    <Content Include="Views\Habits\_GoodBadHabits.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

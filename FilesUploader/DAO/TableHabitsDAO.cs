@@ -18,7 +18,8 @@ namespace FilesUploader.DAO
         public const int TBL_COL_ACRONYM    = 3;
         public const int TBL_COL_PLUSPOINTS = 4;
         public const int TBL_COL_MINUSPOINTS= 5;
-        public const int TBL_MAX_COLS       = 6;
+        public const int TBL_COL_CATEGORY   = 6;
+        public const int TBL_MAX_COLS       = 7;
 
         // table name in database
         public const string TBL_NAME = "TblHabits";
@@ -31,7 +32,8 @@ namespace FilesUploader.DAO
                                                 { TBL_COL_NAME       , "name"       },
                                                 { TBL_COL_ACRONYM    , "acronym"    },
                                                 { TBL_COL_PLUSPOINTS , "plusPoints" },
-                                                { TBL_COL_MINUSPOINTS, "minusPoints"}
+                                                { TBL_COL_MINUSPOINTS, "minusPoints"},
+                                                { TBL_COL_CATEGORY   , "category"}
                                             };
 
         /// <summary>
@@ -42,7 +44,7 @@ namespace FilesUploader.DAO
         /// <param name="acronym">acronym for the habit</param>
         /// <param name="plusPoints">points gained on achievment</param>
         /// <param name="minusPoints">points lost on non achievement</param>
-        public void Insert(long userId, string name, string acronym, int plusPoints, int minusPoints)
+        public void Insert(long userId, string name, string acronym, int plusPoints, int minusPoints, string category)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -51,14 +53,15 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_ACRONYM] }"      , acronym);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_PLUSPOINTS] }"   , plusPoints);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_MINUSPOINTS] }"  , minusPoints);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }"     , category);
 
             // invoke via base
             InsertUpdateRow($"  INSERT INTO { TBL_NAME } " +
                             $"  ([{ COL_NAMES[TBL_COL_USER_ID] }], [{ COL_NAMES[TBL_COL_NAME] }], [{ COL_NAMES[TBL_COL_ACRONYM] }], " +
-                            $"   [{ COL_NAMES[TBL_COL_PLUSPOINTS] }], [{ COL_NAMES[TBL_COL_MINUSPOINTS] }])" +
+                            $"   [{ COL_NAMES[TBL_COL_PLUSPOINTS] }], [{ COL_NAMES[TBL_COL_MINUSPOINTS] }], [{ COL_NAMES[TBL_COL_CATEGORY] }])" +
                             $"  VALUES" +
                             $"  (@{ COL_NAMES[TBL_COL_USER_ID] }, @{ COL_NAMES[TBL_COL_NAME] }, @{ COL_NAMES[TBL_COL_ACRONYM] }, " +
-                            $"   @{ COL_NAMES[TBL_COL_PLUSPOINTS] }, @{ COL_NAMES[TBL_COL_MINUSPOINTS] })", sqlParams);
+                            $"   @{ COL_NAMES[TBL_COL_PLUSPOINTS] }, @{ COL_NAMES[TBL_COL_MINUSPOINTS] }, @{ COL_NAMES[TBL_COL_CATEGORY] })", sqlParams);
         }
 
         /// <summary>
@@ -70,7 +73,7 @@ namespace FilesUploader.DAO
         /// <param name="acronym">acronym for the habit</param>
         /// <param name="plusPoints">points gained on achievment</param>
         /// <param name="minusPoints">points lost on non achievement</param>
-        public void Update(long userId, long id, string name, string acronym, int plusPoints, int minusPoints)
+        public void Update(long userId, long id, string name, string acronym, int plusPoints, int minusPoints, string category)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -80,6 +83,7 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_ACRONYM] }", acronym);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_PLUSPOINTS] }", plusPoints);
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_MINUSPOINTS] }", minusPoints);
+            sqlParams.Add($"@{ COL_NAMES[TBL_COL_CATEGORY] }", category);
 
             // invoke via base
             InsertUpdateRow($"  UPDATE { TBL_NAME } " +
@@ -87,6 +91,7 @@ namespace FilesUploader.DAO
                             $"  , [{ COL_NAMES[TBL_COL_ACRONYM] }] = @{ COL_NAMES[TBL_COL_ACRONYM] }" +
                             $"  , [{ COL_NAMES[TBL_COL_PLUSPOINTS] }] = @{ COL_NAMES[TBL_COL_PLUSPOINTS] }" +
                             $"  , [{ COL_NAMES[TBL_COL_MINUSPOINTS] }] = @{ COL_NAMES[TBL_COL_MINUSPOINTS] }" +
+                            $"  , [{ COL_NAMES[TBL_COL_CATEGORY] }] = @{ COL_NAMES[TBL_COL_CATEGORY] }" +
                             $"  WHERE [{ COL_NAMES[TBL_COL_USER_ID] }] = @{ COL_NAMES[TBL_COL_USER_ID] }" +
                             $"  AND [{ COL_NAMES[TBL_COL_ID] }] = @{ COL_NAMES[TBL_COL_ID] }", sqlParams);
         }
@@ -121,7 +126,7 @@ namespace FilesUploader.DAO
             sqlParams.Add($"@{ COL_NAMES[TBL_COL_USER_ID] }", userId);
 
             // fire base
-            return Select($"SELECT * FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] }", sqlParams);
+            return Select($"SELECT * FROM { TBL_NAME } WHERE { COL_NAMES[TBL_COL_USER_ID] } = @{ COL_NAMES[TBL_COL_USER_ID] } ORDER BY [Category]", sqlParams);
         }
 
         /// <summary>

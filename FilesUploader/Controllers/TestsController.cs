@@ -66,7 +66,7 @@ namespace FilesUploader.Controllers
             tableUnplannedEventsDAO = new TableUnplannedEventsDAO();
 
             // instantiate handler
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
+            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, tablePlansAppealsDAO, userTablesDAO, tableScheduleDAO,
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
                                                 tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);

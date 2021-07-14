@@ -17,7 +17,6 @@ namespace FilesUploader.Controllers
     public class GoalsController : BaseController
     {
         // reference to DAOs
-        private readonly TableHabitsDAO tableHabitsDAO;
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableScheduleDAO tableScheduleDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
@@ -31,7 +30,6 @@ namespace FilesUploader.Controllers
         public GoalsController()
         {
             // instantiate DAOs
-            tableHabitsDAO = new TableHabitsDAO();
             tablePenaltiesDAO = new TablePenaltiesDAO();
             tableScheduleDAO = new TableScheduleDAO();
             tableGoalsDAO = new TableGoalsDAO();
@@ -39,7 +37,7 @@ namespace FilesUploader.Controllers
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate handler
-            goalsHandler = new GoalsHandler(tableHabitsDAO, tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
+            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
         }
         #endregion
 
@@ -47,7 +45,7 @@ namespace FilesUploader.Controllers
         // GET: Goals
         public ActionResult Index()
         {
-            // if we haev valid session
+            // if we have valid session
             if(HasValidUserId)
             {
                 // populate menu items
@@ -78,133 +76,6 @@ namespace FilesUploader.Controllers
                 // redirect to login
                 return RedirectToLoginPage();
             }
-        }
-        #endregion
-
-        //
-        // Good / Bad Habits Actions
-        //
-
-        #region public JsonResult GetHabits()
-        /// <summary>
-        /// Returns habits for the logged in user
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        public JsonResult GetHabits()
-        {
-            // if we have session
-            if(HasValidUserId)
-            {
-                // return habits for this user
-                return Json(goalsHandler.GetHabits(UserId), JsonRequestBehavior.AllowGet);
-            }
-
-            // return invalid session
-            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
-        }
-        #endregion
-
-        #region public JsonResult AddHabit(string name, string acronym, int plusPoints, int minusPoints)
-        /// <summary>
-        /// Adds a habit
-        /// </summary>
-        /// <param name="name">name of habit</param>
-        /// <param name="acronym">acronym for habit</param>
-        /// <param name="plusPoints">plus poitns for habit</param>
-        /// <param name="minusPoints">minus points for habit</param>
-        /// <returns></returns>
-        [HttpPost]
-        public JsonResult AddHabit(string name, string acronym, int plusPoints, int minusPoints)
-        {
-            // if we have session
-            if (HasValidUserId)
-            {
-                try
-                {
-                    // invoke handler to process
-                    var id = goalsHandler.AddHabit(UserId, name, acronym, plusPoints, minusPoints);
-
-                    // return habits for this user
-                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints, MinusPoints = minusPoints }, JsonRequestBehavior.AllowGet);
-                }
-                catch(Exception e)
-                {
-                    // return error
-                    return Json(new { Error = e.Message }, JsonRequestBehavior.AllowGet);
-                }
-            }
-
-            // return invalid session
-            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
-        }
-        #endregion
-
-        #region public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, int minusPoints)
-        /// <summary>
-        /// Updates a habit
-        /// </summary>
-        /// <param name="id">id of habit to update</param>
-        /// <param name="name">name of habit</param>
-        /// <param name="acronym">acronym for habit</param>
-        /// <param name="plusPoints">plus poitns for habit</param>
-        /// <param name="minusPoints">minus points for habit</param>
-        /// <returns></returns>
-        [HttpPost]
-        public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, int minusPoints)
-        {
-            // if we have session
-            if (HasValidUserId)
-            {
-                try
-                {
-                    // invoke handler to process
-                    goalsHandler.UpdateHabit(UserId, id, name, acronym, plusPoints, minusPoints);
-
-                    // return habits for this user
-                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints, MinusPoints = minusPoints }, JsonRequestBehavior.AllowGet);
-                }
-                catch (Exception e)
-                {
-                    // return error
-                    return Json(new { Error = e.Message }, JsonRequestBehavior.AllowGet);
-                }
-            }
-
-            // return invalid session
-            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
-        }
-        #endregion
-
-        #region public JsonResult DeleteHabit(long id)
-        /// <summary>
-        /// Deletes a habit
-        /// </summary>
-        /// <param name="id">id of habit to delete</param>
-        /// <returns></returns>
-        [HttpPost]
-        public JsonResult DeleteHabit(long id)
-        {
-            // if we have session
-            if (HasValidUserId)
-            {
-                try
-                {
-                    // invoke handler to process
-                    goalsHandler.DeleteHabit(UserId, id);
-
-                    // return habits for this user
-                    return Json(new { Id = id}, JsonRequestBehavior.AllowGet);
-                }
-                catch (Exception e)
-                {
-                    // return error
-                    return Json(new { Error = e.Message }, JsonRequestBehavior.AllowGet);
-                }
-            }
-
-            // return invalid session
-            return Json(new { Error = Strings.InvalidSession, ErrorCode = Strings.InvalidSessionCode }, JsonRequestBehavior.AllowGet);
         }
         #endregion
 

@@ -21,6 +21,11 @@
         <i class="fa fa-soccer-ball-o margin-right-10 c-green"></i>
         Goals
     </a>
+    <a class="dropdown-item link-simple pl-3 @(ViewBag.Title == "Habits" ? "selected-nav-item font-weight-bold" : "")"
+       href="@Url.Action("Index", "Habits", null)">
+        <i class="fa fa-tachometer margin-right-10 c-green"></i>
+        Habits
+    </a>
 
     @if (ViewBag.Topics != null)
     {
