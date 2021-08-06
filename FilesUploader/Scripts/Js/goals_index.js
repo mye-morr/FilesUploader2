@@ -131,15 +131,6 @@ $(document).ready(function () {
                     Penalties.setPenalties(response);
                 });
 
-            // Get habits from backend
-            Habits.getHabits()
-                .then(function (response) {
-
-                    Habits.clearHabitsUI();
-
-                    // set on UI
-                    Habits.setHabits(response);
-                });
         }
 
         // Get Daily Goals

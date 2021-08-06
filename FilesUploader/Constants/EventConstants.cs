@@ -7,6 +7,18 @@ namespace FilesUploader.Constants
 {
     public class EventConstants
     {
-        public enum EventTypes { Unplanned, Planned, Session, Timed }
+        public enum EventTypes
+        {
+            Unplanned,
+            Planned,
+            Session,
+            Timed,
+            ChillPillSession,
+            PhoneAwaySession,
+            InternetMonitorSession,
+            Habit,
+            Impulse,
+            Lost
+        }
     }
 }

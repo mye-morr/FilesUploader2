@@ -384,7 +384,7 @@ namespace FilesUploader.Handlers
                                             };
 
                 // insert into database
-                DbUtils.Insert(userTablesDAO, userId, EventTypes.Session, TableEventsDAO.TBL_NAME, new List<string>(values));
+                DbUtils.Insert(userTablesDAO, userId, session.type, TableEventsDAO.TBL_NAME, new List<string>(values));
 
                 // increment uploaded count
                 sessionsUploaded++;

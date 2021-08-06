@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using static FilesUploader.Constants.EventConstants;
 
 namespace FilesUploader.Models
 {
@@ -18,6 +19,7 @@ namespace FilesUploader.Models
         public List<TreadR> tread   { get; set; }        // Currently Unknown
         public long         amt     { get; set; }        // Amount set by user (optional)
         public long         pts     { get; set; }        // Points set by user (optional)
+        public EventTypes   type    { get; set; }        // Type of session - ChillPill, PhoneAway, InternetMonitor, Session, Habit, Impulse, Lost
     }
 
     public class TreadR
