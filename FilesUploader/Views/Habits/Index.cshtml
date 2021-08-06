@@ -1,0 +1,34 @@
+﻿
+@{
+    ViewBag.Title = "Habits";
+    Layout = "~/Views/Shared/_LayoutNavUserHamburger.cshtml";
+}
+
+<!-- Moment JS -->
+<script src="~/Scripts/moment.min.js"></script>
+<!-- Custom JS events / functions -->
+<script type="module" src="~/Scripts/Js/habits_index.js?version=3809"></script>
+<!-- Custom CSS -->
+<link href="~/Content/Css/goals_index.css?version=3900" rel="stylesheet" />
+
+<div id="globalMessages" class="auto-dismissible-alert text-center alert alert-info @(ViewBag.Message == null ? "d-none" : "")">
+    @ViewBag.Message
+</div>
+
+<div id="globalErrors" class="text-center alert alert-danger @(ViewBag.Error == null ? "d-none" : "")">
+    @ViewBag.Error
+</div>
+
+<div class="container">
+
+    <!-- Bottom Row -->
+    <div class="row mt-3">
+
+        <!-- Good Bad Habits -->
+        <div class="col-md-6 col-12">
+            @Html.Partial("_GoodBadHabits")
+        </div>
+
+    </div>
+</div>
+
