@@ -317,7 +317,6 @@ namespace FilesUploader.Commands
                                 else
                                 {
                                     // get points for the habit
-                                    var habitMinusPoints = Utils.ToInt(habitData[0][TableHabitsDAO.TBL_COL_MINUSPOINTS]);
                                     var habitPlusPoints = Utils.ToInt(habitData[0][TableHabitsDAO.TBL_COL_PLUSPOINTS]);
 
                                     // decide based on type
@@ -333,8 +332,7 @@ namespace FilesUploader.Commands
                                         case CommandTypes.FailedPlannedHabit: {
 
                                                 commandParams.Add("habitAcronym", habitAcronym);
-                                                commandParams.Add("points", -habitMinusPoints);
-                                                commandParams.Add("response", null);
+                                                commandParams.Add("response", Strings.SmsOutboundHabitFailNotSupported);
                                                 break; 
                                             }
                                         case CommandTypes.NeverPlannedHabit: {
@@ -367,9 +365,10 @@ namespace FilesUploader.Commands
                                 {
                                     // get category for errand
                                     var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
-                                    // get penalty for the goal
+                                    // get penalty and step reward for the goal
                                     var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
-
+                                    var stepReward = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_STEP_REWARD]);
+                                    
                                     // set type as category
                                     commandParams["type"] = errandCategory;
 
@@ -383,20 +382,42 @@ namespace FilesUploader.Commands
                                                 // query database to find this errand entry for today
                                                 var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
-                                                var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                                                var errandGoalCommittedMinCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                                                var errandGoalCommittedMaxCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_MAX_DURATION]);
                                                 var errandSoFarInADay = errandToday != null ? errandToday?.Count : 0;
-                                                var timesRemaining = errandGoalCommittedCount - errandSoFarInADay - 1;
+                                                var minTimesRemaining = errandGoalCommittedMinCount - errandSoFarInADay - 1;
+                                                var maxTimesRemaning = errandGoalCommittedMaxCount - errandSoFarInADay - 1;
 
-                                                // if errand is remaining
-                                                if (timesRemaining > 0)
+                                                // if errand is remaining at min count
+                                                if (minTimesRemaining > 0)
                                                 {
                                                     // send reply
-                                                    returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining);
+                                                    returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, minTimesRemaining);
                                                 }
+                                                // user has completed even the max count
+                                                else if (maxTimesRemaning == 0)
+                                                {
+                                                    // this means user ahs achieved the maximum times as well
+                                                    // so goal is achieved
+                                                    returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                                }
+                                                // user has completed max count and is still pursuing the goal
+                                                else if(maxTimesRemaning <= 0)
+                                                {
+                                                    // inform to user has he has already achieved the goal
+                                                    returnValue = Strings.SmsOutboundEventInsertErrandAlreadyAchieved;
+                                                }
+                                                // user just completed min count
+                                                else if (minTimesRemaining == 0)
+                                                {
+                                                    // send reply
+                                                    returnValue = String.Format(Strings.SmsOutboundEventInsertErrandMinAchieved, maxTimesRemaning);
+                                                }
+                                                // user has crossed min count and moving near to max count
                                                 else
                                                 {
                                                     // send reply
-                                                    returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                                    returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, maxTimesRemaning);
                                                 }
 
                                                 // since we decided on the event
@@ -628,17 +649,16 @@ namespace FilesUploader.Commands
                             else
                             {
                                 // get points for the habit
-                                var habitMinusPoints = Utils.ToInt(habitData[0][TableHabitsDAO.TBL_COL_MINUSPOINTS]);
                                 var habitPlusPoints = Utils.ToInt(habitData[0][TableHabitsDAO.TBL_COL_PLUSPOINTS]);
 
                                 // log it
-                                logger.Debug(TAG, $"Found points for habitAcronym={habitAcronym} plus={habitMinusPoints}/minus={habitPlusPoints}");
+                                logger.Debug(TAG, $"Found points for habitAcronym={habitAcronym} plus={habitPlusPoints}");
 
                                 // decide based on type
                                 switch(commandType)
                                 {
                                     case CommandTypes.PlannedHabit: { returnValue = ProcessPlannedHabit(tableEventsDAO, userId, habitAcronym, habitPlusPoints); break; }
-                                    case CommandTypes.FailedPlannedHabit: { returnValue = ProcessFailedPlannedHabit(tableEventsDAO, userId, habitAcronym, habitMinusPoints); break; }
+                                    case CommandTypes.FailedPlannedHabit: { returnValue = Strings.SmsOutboundHabitFailNotSupported; break; }
                                     case CommandTypes.NeverPlannedHabit: { returnValue = ProcessNeverPlannedHabit(tableEventsDAO, userId, habitAcronym, habitPlusPoints); break; }
                                 }
                                 
@@ -865,8 +885,9 @@ namespace FilesUploader.Commands
             {
                 // get category for errand
                 var errandCategory = (GoalCategories)Enum.Parse(typeof(GoalCategories), errands[0][TableGoalsDAO.TBL_COL_CATEGORY]);
-                // get penalty for the goal
+                // get penalty and step reward for the goal
                 var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
+                var stepReward = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_STEP_REWARD]);
 
                 // decide based on goal category
                 switch (errandCategory)
@@ -880,24 +901,53 @@ namespace FilesUploader.Commands
                             // query database to find this errand entry for today
                             var errandToday = tableEventsDAO.SelectAll(userId, DateTime.UtcNow, habitAcronym);
 
-                            var errandGoalCommittedCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                            var errandGoalCommittedMinCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_DURATION]);
+                            var errandGoalCommittedMaxCount = Utils.ToInt(errands[0][TableGoalsDAO.TBL_COL_MAX_DURATION]);
                             int errandSoFarInADay = errandToday != null ? errandToday.Count : 0;
-                            var timesRemaining = errandGoalCommittedCount - errandSoFarInADay - 1;
+                            var minTimesRemaining = errandGoalCommittedMinCount - errandSoFarInADay - 1;
+                            var maxTimesRemaning = errandGoalCommittedMaxCount - errandSoFarInADay - 1;
 
-                            // if errand is remaining
-                            if (timesRemaining > 0)
+                            // as long as steps are within range, credit the step amount
+                            if (errandSoFarInADay < errandGoalCommittedMaxCount)
+                            {
+                                // since a step has been completed, credit wallet with step reward
+                                tableUsersWalletDAO.Insert(userId, habitAcronym, stepReward);
+                            }
+
+                            // if errand is remaining at min count
+                            if (minTimesRemaining > 0)
                             {
                                 // send reply
-                                returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, timesRemaining);
+                                returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, minTimesRemaining);
                                 logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                             }
+                            // user has completed even the max count
+                            else if (maxTimesRemaning == 0)
+                            {
+                                // this means user ahs achieved the maximum times as well
+                                // so goal is achieved
+                                returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
+                            }
+                            // user has completed max count and is still pursuing the goal
+                            else if (maxTimesRemaning <= 0)
+                            {
+                                // inform to user has he has already achieved the goal
+                                returnValue = Strings.SmsOutboundEventInsertErrandAlreadyAchieved;
+                                logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
+                            }
+                            // user just completed min count
+                            else if (minTimesRemaining == 0)
+                            {
+                                // send reply
+                                returnValue = String.Format(Strings.SmsOutboundEventInsertErrandMinAchieved, maxTimesRemaning);
+                                logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
+                            }
+                            // user has crossed min count and moving near to max count
                             else
                             {
-                                // Credit in wallet with penalty amount
-                                tableUsersWalletDAO.Insert(userId, habitAcronym, penalty);
-
                                 // send reply
-                                returnValue = Strings.SmsOutboundEventInsertErrandAchieved;
+                                returnValue = String.Format(Strings.SmsOutboundEventInsertErrandRemaining, maxTimesRemaning);
                                 logger.Debug(typeof(InsertEventCommand).Name, $"Sending response={returnValue} as found daily errand");
                             }
 

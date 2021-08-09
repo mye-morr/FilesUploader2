@@ -41,11 +41,10 @@ $(document).ready(function () {
                 var name = addHabitIputs[0].value;
                 var acronym = addHabitIputs[1].value;
                 var plusPoints = addHabitIputs[2].value;
-                var minusPoints = addHabitIputs[3].value;
-                var category = addHabitIputs[4].value;
+                var category = addHabitIputs[3].value;
 
                 // Post data to server
-                self.addHabitPost(name, acronym, plusPoints, minusPoints, category)
+                self.addHabitPost(name, acronym, plusPoints, category)
                     .then(function (response) {
 
                         // clear off any errors
@@ -59,7 +58,7 @@ $(document).ready(function () {
                         else {
 
                             // invoke post add
-                            self.addHabitUI(response.Id, response.Name, response.Acronym, response.PlusPoints, response.MinusPoints, response.Category);
+                            self.addHabitUI(response.Id, response.Name, response.Acronym, response.PlusPoints, response.Category);
 
                             // clear input errors
                             self.clearInputErrors(addHabitIputs);
@@ -75,7 +74,7 @@ $(document).ready(function () {
         };
 
         // Adds a habit as a table row on UI
-        self.addHabitPost = function (name, acronym, plusPoints, minusPoints, category) {
+        self.addHabitPost = function (name, acronym, plusPoints, category) {
 
             let options = {
                 method: 'POST',
@@ -90,7 +89,6 @@ $(document).ready(function () {
                 "name": name,
                 "acronym": acronym,
                 "plusPoints": plusPoints,
-                "minusPoints": minusPoints,
                 "category": category
             }), options)
                 .then(function (response) {
@@ -104,7 +102,7 @@ $(document).ready(function () {
         };
 
         // Adds a row to habits table
-        self.addHabitUI = function (id, name, acronym, plusPoints, minusPoints, category) {
+        self.addHabitUI = function (id, name, acronym, plusPoints, category) {
 
             var habitsTable = document.getElementById('habits');
             var habitRow = habitsTable.insertRow(habits.rows.length > 0 ? habits.rows.length - 1 : habits.rows.length);
@@ -127,17 +125,12 @@ $(document).ready(function () {
             plusPointsCell.classList.add('text-center');
             plusPointsCell.classList.add('border-right');
 
-            var minusPointsCell = habitRow.insertCell(3);
-            minusPointsCell.innerHTML = '<span>' + minusPoints + '</span>';
-            minusPointsCell.classList.add('text-center');
-            minusPointsCell.classList.add('border-right');
-
-            var categoryCell = habitRow.insertCell(4);
-            categoryCell.innerHTML = '<span>' + category + '</span>';
+            var categoryCell = habitRow.insertCell(3);
+            categoryCell.innerHTML = '<span>' + (category == undefined ? '' : category) + '</span>';
             categoryCell.classList.add('text-center');
             categoryCell.classList.add('border-right');
 
-            var actionsCell = habitRow.insertCell(5);
+            var actionsCell = habitRow.insertCell(4);
             var actionsDiv = document.createElement('div');
             actionsDiv.innerHTML = '<i class="fa c-blue fa-edit link-simple" onclick="Habits.beginEdit(this)"></i>' + 
                                     '<i class="fa c-gray fa-times link-simple d-none" onclick="Habits.cancelEdit(this)"></i>' +
@@ -152,7 +145,7 @@ $(document).ready(function () {
             
         };
 
-        // palceholder for row edit
+        // placeholder for row edit
         self.lastEditRow = undefined;
 
         // begins editing a habit
@@ -172,9 +165,7 @@ $(document).ready(function () {
             acronymSpan.classList.add('d-none');
             var plusPointsSpan = cols[2].querySelector('span');
             plusPointsSpan.classList.add('d-none');
-            var minusPointsSpan = cols[3].querySelector('span');
-            minusPointsSpan.classList.add('d-none');
-            var categorySpan = cols[4].querySelector('span');
+            var categorySpan = cols[3].querySelector('span');
             categorySpan.classList.add('d-none');
 
             // create inputs
@@ -190,10 +181,6 @@ $(document).ready(function () {
             plusPointsInput.classList.add('form-control');
             plusPointsInput.classList.add('form-control-sm');
             plusPointsInput.value = plusPointsSpan.innerText.trim();
-            var minusPointsInput = document.createElement('input');
-            minusPointsInput.classList.add('form-control');
-            minusPointsInput.classList.add('form-control-sm');
-            minusPointsInput.value = minusPointsSpan.innerText.trim();
             var categoryInput = document.createElement('input');
             categoryInput.classList.add('form-control');
             categoryInput.classList.add('form-control-sm');
@@ -203,8 +190,7 @@ $(document).ready(function () {
             cols[0].append(nameInput);
             cols[1].append(acronymInput);
             cols[2].append(plusPointsInput);
-            cols[3].append(minusPointsInput);
-            cols[4].append(categoryInput);
+            cols[3].append(categoryInput);
 
             // hide / show buttons
             var col = ref.closest('td');
@@ -231,11 +217,10 @@ $(document).ready(function () {
             var nameInput = cols[0].querySelector('input');
             var acronymInput = cols[1].querySelector('input');
             var plusPointsInput = cols[2].querySelector('input');
-            var minusPointsInput = cols[3].querySelector('input');
-            var categoryInput = cols[4].querySelector('input');
+            var categoryInput = cols[3].querySelector('input');
 
             // post to server
-            self.updateHabitPost(id, nameInput.value, acronymInput.value, plusPointsInput.value, minusPointsInput.value, categoryInput.value)
+            self.updateHabitPost(id, nameInput.value, acronymInput.value, plusPointsInput.value, categoryInput.value)
                 .then(function (response) {
 
                     // if we got error
@@ -249,28 +234,24 @@ $(document).ready(function () {
                         var nameSpan = cols[0].querySelector('span');
                         var acronymSpan = cols[1].querySelector('span');
                         var plusPointsSpan = cols[2].querySelector('span');
-                        var minusPointsSpan = cols[3].querySelector('span');
-                        var categorySpan = cols[4].querySelector('span');
+                        var categorySpan = cols[3].querySelector('span');
 
                         // set updated value
                         nameSpan.innerText = nameInput.value;
                         acronymSpan.innerText = acronymInput.value;
                         plusPointsSpan.innerText = plusPointsInput.value;
-                        minusPointsSpan.innerText = minusPointsInput.value;
                         categorySpan.innerText = categoryInput.value;
 
                         // remove inputs
                         nameInput.remove();
                         acronymInput.remove();
                         plusPointsInput.remove();
-                        minusPointsInput.remove();
                         categoryInput.remove();
 
                         // show spans
                         nameSpan.classList.remove('d-none');
                         acronymSpan.classList.remove('d-none');
                         plusPointsSpan.classList.remove('d-none');
-                        minusPointsSpan.classList.remove('d-none');
                         categorySpan.classList.remove('d-none');
 
                         // hide / show buttons
@@ -299,14 +280,12 @@ $(document).ready(function () {
             cols[1].querySelector('input').remove();
             cols[2].querySelector('input').remove();
             cols[3].querySelector('input').remove();
-            cols[4].querySelector('input').remove();
 
             // get reference to spans adn show them
             cols[0].querySelector('span').classList.remove('d-none');
             cols[1].querySelector('span').classList.remove('d-none');
             cols[2].querySelector('span').classList.remove('d-none');
             cols[3].querySelector('span').classList.remove('d-none');
-            cols[4].querySelector('span').classList.remove('d-none');
 
             // hide / show buttons
             var col = ref.closest('td');
@@ -341,7 +320,7 @@ $(document).ready(function () {
         };
 
         // Posts an updated a habit 
-        self.updateHabitPost = function (id, name, acronym, plusPoints, minusPoints, category) {
+        self.updateHabitPost = function (id, name, acronym, plusPoints, category) {
 
             let options = {
                 method: 'POST',
@@ -357,7 +336,6 @@ $(document).ready(function () {
                 "name": name,
                 "acronym": acronym,
                 "plusPoints": plusPoints,
-                "minusPoints": minusPoints,
                 "category": category
             }), options)
                 .then(function (response) {
@@ -431,7 +409,6 @@ $(document).ready(function () {
                         response[inx].Name,
                         response[inx].Acronym,
                         response[inx].PlusPoints,
-                        response[inx].MinusPoints,
                         response[inx].Category);
                 }
             }

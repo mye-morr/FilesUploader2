@@ -3,7 +3,7 @@
 <script src="~/Scripts/moment.min.js"></script>
 <script src="~/Scripts/technovista_bootstrap-datetimepicker.min.js"></script>
 
-<script src="~/Scripts/Js/goals_goals_utilities.js?version=3810"></script>
+<script src="~/Scripts/Js/goals_goals_utilities.js?version=3900"></script>
 
 <div class="modal fade" id="@ViewBag.ModalId" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered mw-100" role="document" id="addGoalModal">
@@ -25,9 +25,22 @@
                             </div>
                             <div class="col-11 pl-0 d-flex flex-column">
                                 <span>
-                                    Have a minimum of
+                                    Have
+                                    <input placeholder="10" class="goal-input-field text-center border-bottom-black" />
+                                    to
                                     <input placeholder="100" class="goal-input-field text-center border-bottom-black" />
-                                    points otherwise a penalty of $
+                                    points in
+                                    @if (ViewBag.HabitsCategories != null && ViewBag.HabitsCategories.Count > 0)
+                                    {
+                                        @Html.DropDownList("habitCategories", new SelectList(ViewBag.HabitsCategories), htmlAttributes: new { @class = "form-control-sm", id = "habitCategories" })
+                                    }
+                                    else
+                                    {
+                                        <select id="habitCategories">
+                                            <option value="None">None</option>
+                                        </select>
+                                    }
+                                    category otherwise a penalty of $
                                     <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
                                 </span>
                                 <small class="text-muted">Points are accumulated from following habits</small>
@@ -117,14 +130,18 @@
                             </div>
                             <div class="col-11 pl-0 d-flex flex-column">
                                 <span>
-                                    Have
+                                    Take between
                                     <input placeholder="2" class="goal-input-field text-center border-bottom-black" />
-                                    times
+                                    to
+                                    <input placeholder="6" class="goal-input-field text-center border-bottom-black" />
+                                    steps in
                                     <input placeholder="anything you desire" class="goal-input-field-lg text-center border-bottom-black" />
-                                    otherwise a penalty of $
+                                    with
+                                    <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
+                                    credit on each step otherwise a penalty of $
                                     <input placeholder="0.00" class="goal-input-field text-center border-bottom-black" />
                                 </span>
-                                <small class="text-muted">Anything that you may want to set your goal for.</small>
+                                <small class="text-muted">Anything that you may want to set your goal for with credit on each step followed.</small>
                                 <small class="d-none text-danger font-weight-bold error">Please enter all values</small>
                             </div>
                         </div>

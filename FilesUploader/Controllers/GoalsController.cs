@@ -20,6 +20,7 @@ namespace FilesUploader.Controllers
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableScheduleDAO tableScheduleDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
         private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
 
@@ -33,11 +34,12 @@ namespace FilesUploader.Controllers
             tablePenaltiesDAO = new TablePenaltiesDAO();
             tableScheduleDAO = new TableScheduleDAO();
             tableGoalsDAO = new TableGoalsDAO();
+            tableHabitsDAO = new TableHabitsDAO();
             tableGoalsMetaDAO = new TableGoalsMetaDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
 
             // instantiate handler
-            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableUserTimezoneDAO);
+            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableHabitsDAO, tableUserTimezoneDAO);
         }
         #endregion
 
@@ -52,6 +54,7 @@ namespace FilesUploader.Controllers
                 base.PopulateViewBag("Goals");
 
                 ViewBag.Categories = goalsHandler.GetCategories(UserId);
+                ViewBag.HabitsCategories = goalsHandler.GetHabitsCategories(UserId);
 
                 #region Update Date that user viewed this page today
                 var userTimezone = tableUserTimezoneDAO.Select(UserId);

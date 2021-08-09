@@ -1,24 +1,13 @@
-﻿<script src="~/Scripts/Js/habits_goodbad_habits.js?version=3900"></script>
+﻿<script src="~/Scripts/Js/habits_goodbad_habits.js?version=3901"></script>
 <div class="card">
     <div class="card-body pl-md-3 pr-md-3 pl-0 pr-0 pb-0">
-        <div class="row">
-            <div class="col-8">
-                <h5 class="card-title">Good / Bad Habits</h5>
-            </div>
-            <div class="col-4 text-right">
-                <button class="btn btn-outline-secondary btn-sm ml-1" onclick="Habits.addHabit()">
-                    <i class="fa fa-save mr-2"></i> Save
-                </button>
-            </div>
-        </div>
-        <div class="card-text mt-3">
+        <div class="card-text">
             <table class="table table-sm" id="habits">
                 <thead>
                     <tr>
                         <td class="text-left border-top-0 border-right font-weight-bold">Name</td>
                         <td class="text-center border-top-0 border-right font-weight-bold">Acronym</td>
                         <td class="text-center border-top-0 border-right font-weight-bold">Plus points</td>
-                        <td class="text-center border-top-0 border-right font-weight-bold">Minus Points</td>
                         <td class="text-center border-top-0 border-right font-weight-bold">Category</td>
                         <td class="text-center border-top-0 font-weight-bold">Actions</td>
                     </tr>
@@ -29,18 +18,18 @@
                             <input class="form-control form-control-sm" />
                         </td>
                         <td class="text-center border-right">
-                            <input class="form-control form-control-sm" />
+                            <input class="form-control form-control-sm" maxlength="6" />
                         </td>
                         <td class="text-center border-right">
-                            <input class="form-control form-control-sm" />
-                        </td>
-                        <td class="text-center border-right">
-                            <input class="form-control form-control-sm" />
+                            <input class="form-control form-control-sm" type="number" />
                         </td>
                         <td class="text-center border-right">
                             <input class="form-control form-control-sm" />
                         </td>
                         <td>
+                            <button class="btn btn-outline-secondary btn-sm ml-1" onclick="Habits.addHabit()">
+                                <i class="fa fa-save mr-2"></i> Add
+                            </button>
                         </td>
                     </tr>
                 </tbody>

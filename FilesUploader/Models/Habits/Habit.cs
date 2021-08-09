@@ -12,7 +12,6 @@ namespace FilesUploader.Models.Habits
         public string Name { get; set; }
         public string Acronym { get; set; }
         public int PlusPoints { get; set; }
-        public int MinusPoints { get; set; }
         public string Category { get; set; }
     }
 }

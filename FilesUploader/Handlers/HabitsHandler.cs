@@ -32,8 +32,8 @@ namespace FilesUploader.Handlers
         /// <returns></returns>
         public List<Habit> GetHabits(long userId)
         {
-        // placeholder for habits
-        List<Habit> habits = new List<Habit>();
+            // placeholder for habits
+            List<Habit> habits = new List<Habit>();
 
             // get habits for user
             var habitRows = tableHabitsDAO.SelectByUserId(userId);
@@ -51,7 +51,6 @@ namespace FilesUploader.Handlers
                         Name = habitRow[TableHabitsDAO.TBL_COL_NAME],
                         Acronym = habitRow[TableHabitsDAO.TBL_COL_ACRONYM],
                         PlusPoints = Utils.ToInt(habitRow[TableHabitsDAO.TBL_COL_PLUSPOINTS]),
-                        MinusPoints = Utils.ToInt(habitRow[TableHabitsDAO.TBL_COL_MINUSPOINTS]),
                         Category = habitRow[TableHabitsDAO.TBL_COL_CATEGORY],
                     });
                 }
@@ -62,27 +61,26 @@ namespace FilesUploader.Handlers
         }
         #endregion
 
-        #region public void AddHabit(long userId, string name, string acronym, int plusPoints, int minusPoints)
+        #region public void AddHabit(long userId, string name, string acronym, int plusPoints, string category)
         /// <summary>
         /// Adds a habit for given user
         /// </summary>
         /// <param name="userId">id of user whose habit is to be added</param>
         /// <param name="name">name of habit</param>
         /// <param name="acronym">acronym for habit</param>
-        /// <param name="plusPoints">plus poitns for habit</param>
-        /// <param name="minusPoints">minus points for habit</param>
+        /// <param name="plusPoints">plus points for habit</param>
         /// <returns></returns>
-        public long AddHabit(long userId, string name, string acronym, int plusPoints, int minusPoints, string category)
+        public long AddHabit(long userId, string name, string acronym, int plusPoints, string category)
         {
             // add via DAO
-            tableHabitsDAO.Insert(userId, name, acronym, plusPoints, minusPoints, category);
+            tableHabitsDAO.Insert(userId, name, acronym, plusPoints, category);
 
             // return id of the row
             return Utils.ToLong(tableHabitsDAO.SelectByUserIdNameAcronym(userId, name, acronym)[0][TableHabitsDAO.TBL_COL_ID]);
         }
         #endregion
 
-        #region public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, int minusPoints)
+        #region public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, string category)
         /// <summary>
         /// Updates a habit for given user
         /// </summary>
@@ -90,13 +88,12 @@ namespace FilesUploader.Handlers
         /// <param name="id">id of habit to be updated</param>
         /// <param name="name">name of habit</param>
         /// <param name="acronym">acronym for habit</param>
-        /// <param name="plusPoints">plus poitns for habit</param>
-        /// <param name="minusPoints">minus points for habit</param>
+        /// <param name="plusPoints">plus ppints for habit</param>
         /// <returns></returns>
-        public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, int minusPoints, string category)
+        public void UpdateHabit(long userId, long id, string name, string acronym, int plusPoints, string category)
         {
             // update via DAO
-            tableHabitsDAO.Update(userId, id, name, acronym, plusPoints, minusPoints, category);
+            tableHabitsDAO.Update(userId, id, name, acronym, plusPoints, category);
         }
         #endregion
 

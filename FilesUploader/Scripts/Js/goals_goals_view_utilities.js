@@ -31,7 +31,7 @@
         };
 
         // edits a goal
-        self.editGoal = function (goalRef, goalsType, id, type, date, category, duration, unit, info, penalty) {
+        self.editGoal = function (goalRef, goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
 
             // get edit goal
             var goal = self._getEditGoalUi(goalsType, category);
@@ -41,7 +41,7 @@
             div.innerHTML = goal.outerHTML;
 
             // set values for input
-            self._setValues(div, goalsType, id, type, date, category, duration, unit, info, penalty);
+            self._setValues(div, goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward);
 
             // get reference to buttons
             var buttons = self._getGoalButtonsDiv(goalRef).querySelectorAll('i');
@@ -54,10 +54,10 @@
         }; 
 
         // cancels editing a goal on UI
-        self.cancelEdit = function (goalRef, goalsType, id, type, date, category, duration, unit, info, penalty) {
+        self.cancelEdit = function (goalRef, goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
 
             // get html for the goal
-            var goal = self._getGoalForUi(goalsType, id, type, date, category, duration, unit, info, penalty);
+            var goal = self._getGoalForUi(goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward);
 
             // get reference to buttons
             var buttons = self._getGoalButtonsDiv(goalRef).querySelectorAll('i');
@@ -89,7 +89,8 @@
                     .then(function (response) {
 
                         // once goal is submitted, show on  UI
-                        var goal = self._getGoalForUi(goalsType, response.Id, response.Type, response.Date, response.Category, response.Duration, response.Unit, response.Info, response.Penalty);
+                        var goal = self._getGoalForUi(goalsType, response.Id, response.Type, response.Date, response.Category, response.Duration, response.MaxDuration,
+                                                                 response.Unit, response.Info, response.Penalty, response.StepReward);
 
                         // show goal on UI
                         self._getGoalDisplayDiv(goalRef).innerHTML = goal.querySelector('div div').innerHTML;
@@ -156,13 +157,13 @@
         };
 
         // get goal html to be put on UI
-        self._getGoalForUi = function (goalsType, id, type, date, category, duration, unit, info, penalty) {
+        self._getGoalForUi = function (goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
             switch (goalsType) {
                 case GOAL_TYPE_DAILY: {
-                    return DGoals.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                    return DGoals.getGoalForUi(id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward);
                 }
                 case GOAL_TYPE_WEEKLY: {
-                    return WGoals.getGoalForUi(id, type, date, category, duration, unit, info, penalty);
+                    return WGoals.getGoalForUi(id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward);
                 }
             }
         };
@@ -222,13 +223,13 @@
                     break;
                 }
 
-                case GOAL_CATEGORY_ERRAND: {
-                    div.innerHTML = listItems[4].querySelector('div.flex-column').innerHTML;
+                case GOAL_CATEGORY_TIMED: {
+                    div.innerHTML = listItems[3].querySelector('div.flex-column').innerHTML;
                     break;
                 }
 
-                case GOAL_CATEGORY_TIMED: {
-                    div.innerHTML = listItems[3].querySelector('div.flex-column').innerHTML;
+                case GOAL_CATEGORY_ERRAND: {
+                    div.innerHTML = listItems[4].querySelector('div.flex-column').innerHTML;
                     break;
                 }
             }
@@ -255,7 +256,7 @@
         };
 
         // set values in the input boxes
-        self._setValues = function (ref, goalsType, id, type, date, category, duration, unit, info, penalty) {
+        self._setValues = function (ref, goalsType, id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
 
             // get inputs
             var inputs = ref.querySelectorAll('input');
@@ -267,8 +268,14 @@
                 case GOAL_CATEGORY_HABITS: {
 
                     // and set values
-                    inputs[0].value = duration; // points
-                    inputs[1].value = penalty; // penalty
+                    inputs[0].value = duration;     // minPoints
+                    inputs[1].value = maxDuration;  // maxPoints
+                    inputs[2].value = penalty;      // penalty
+
+                    // get selects
+                    var select = ref.querySelector('select');
+                    select.value = info;            // habits category
+                    select.removeAttribute('disabled');
 
                     break;
                 }
@@ -310,9 +317,11 @@
                 case GOAL_CATEGORY_ERRAND: {
 
                     // and set values
-                    inputs[0].value = duration; // times
-                    inputs[1].value = info; // errand
-                    inputs[2].value = penalty; // penalty
+                    inputs[0].value = duration;     // min times
+                    inputs[1].value = maxDuration;  // max times
+                    inputs[2].value = info;         // errand
+                    inputs[3].value = stepReward;   // credit
+                    inputs[4].value = penalty;      // penalty
 
                     break;
                 }
@@ -324,6 +333,7 @@
 
             // get inputs
             var inputs = ref.querySelectorAll('input');
+            var select = ref.querySelector('select');
 
             // palceholder for goal data
             var goalData = undefined;
@@ -332,14 +342,18 @@
                 case GOAL_CATEGORY_HABITS: {
 
                     // get reference to points
-                    var points = inputs[0];
-                    var penalty = inputs[1];
+                    var elMinPoints = inputs[0];
+                    var elMaxPoints = inputs[1];
+                    var penalty = inputs[2];
+                    var elCategory = select;
 
                     // indicator if form has error
                     var hasError = false
 
                     // if value for points/penalty is not defined
-                    if (points.value == '' || penalty.value == '') {
+                    if (elMinPoints.value == '' || elMaxPoints.value == '' ||
+                        parseInt(elMaxPoints.value) <= parseInt(elMinPoints.value) ||
+                        penalty.value == '' || elCategory.value == 'None') {
                         hasError = true;
                         self.showError(ref);
                     }
@@ -353,8 +367,9 @@
                             Type: goalsType,
                             Category: GOAL_CATEGORY_HABITS,
                             Unit: GOAL_UNIT_POINTS,
-                            Duration: parseInt(points.value),
-                            Info: undefined,
+                            Duration: parseInt(elMinPoints.value),          // Min Habit Points
+                            MaxDuration: parseInt(elMaxPoints.value),       // Max Habit Points
+                            Info: elCategory.value,                         // Habits Category
                             Date: self.currentWk(),
                             Penalty: parseFloat(penalty.value)
                         };
@@ -402,8 +417,7 @@
                 case GOAL_CATEGORY_CATEGORY: {
 
                     // get selects
-                    var selects = ref.querySelectorAll('select');
-                    var category = selects[0];
+                    var category = select;
 
                     // get reference to inputs
                     var minutes = inputs[0];
@@ -441,20 +455,37 @@
                 case GOAL_CATEGORY_ERRAND: {
 
                     // and set values
-                    var times = inputs[0].value; // times
-                    var errand = inputs[1].value; // errand
-                    var penalty = inputs[2].value; // penalty
+                    var elMinTimes = inputs[0];     // min times
+                    var elMaxTimes = inputs[1];     // max times
+                    var elErrand = inputs[2];       // errand
+                    var elStepReward = inputs[3];   // step reward
+                    var elPenalty = inputs[4];      // penalty
 
-                    goalData = {
-                        Id: id,
-                        Type: goalsType,
-                        Category: GOAL_CATEGORY_ERRAND,
-                        Unit: GOAL_UNIT_TIMES,
-                        Duration: parseInt(times),
-                        Info: errand,
-                        Date: self.currentWk(),
-                        Penalty: parseFloat(penalty)
-                    };
+                    // indicator if form has error
+                    var hasError = false
+
+                    // if value for points/penalty is not defined
+                    if (elMinTimes.value == '' || elMaxTimes.value == '' ||
+                        parseInt(elMaxTimes.value) <= parseInt(elMinTimes.value) ||
+                        elPenalty.value == '' || elErrand.value == '' || elStepReward.value == '') {
+                        hasError = true;
+                        self.showError(ref);
+                    }
+
+                    if (!hasError) {
+                        goalData = {
+                            Id: id,
+                            Type: goalsType,
+                            Category: GOAL_CATEGORY_ERRAND,
+                            Unit: GOAL_UNIT_TIMES,
+                            Duration: parseInt(elMinTimes.value),
+                            MaxDuration: parseInt(elMaxTimes.value),
+                            Info: elErrand.value,
+                            Date: self.currentWk(),
+                            Penalty: parseFloat(elPenalty.value),
+                            StepReward: parseFloat(elStepReward.value)
+                        };
+                    }
 
                     break;
                 }
@@ -462,7 +493,7 @@
                 case GOAL_CATEGORY_TIMED: {
 
                     // and set values
-                    var errand = inputs[0].value; // errand
+                    var elErrand = inputs[0].value; // errand
                     var by = inputs[1].value; // by
                     var penalty = inputs[2].value; // penalty
 
@@ -472,7 +503,7 @@
                         Category: GOAL_CATEGORY_TIMED,
                         Unit: GOAL_UNIT_SECS_FROM_MIDNIGHT,
                         Duration: self.fromTimeToSeconds(by),
-                        Info: errand,
+                        Info: elErrand,
                         Date: self.currentWk(),
                         Penalty: parseFloat(penalty)
                     };

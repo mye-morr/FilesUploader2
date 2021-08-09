@@ -144,7 +144,9 @@ $(document).ready(function () {
 
                     // add to UI
                     for (var inx = 0; inx < response.length; inx++) {
-                        DGoals.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date, response[inx].Category, response[inx].Duration, response[inx].Unit, response[inx].Info, response[inx].Penalty);
+                        DGoals.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date,
+                                           response[inx].Category, response[inx].Duration, response[inx].MaxDuration,
+                                           response[inx].Unit, response[inx].Info, response[inx].Penalty, response[inx].StepReward);
                     }
                 }
                 else {
@@ -165,7 +167,9 @@ $(document).ready(function () {
 
                     // add to UI
                     for (var inx = 0; inx < response.length; inx++) {
-                        WGoals.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date, response[inx].Category, response[inx].Duration, response[inx].Unit, response[inx].Info, response[inx].Penalty);
+                        WGoals.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date,
+                                           response[inx].Category, response[inx].Duration, response[inx].MaxDuration,
+                                           response[inx].Unit, response[inx].Info, response[inx].Penalty, response[inx].StepReward);
                     }
                 }
                 else {

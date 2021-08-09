@@ -10,6 +10,7 @@ using System.Web.Mvc;
 
 namespace FilesUploader.Controllers
 {
+    [Authorize(Roles = TableRoleInfoDAO.ROLE_USER_SUPERUSER_ADMIN)]
     public class HabitsController : BaseController
     {
         // reference to DAOs
@@ -29,12 +30,15 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-
+        #region public ActionResult Index()
         public ActionResult Index()
         {
             // if we have valid session
             if (HasValidUserId)
             {
+                // populate menu items
+                base.PopulateViewBag("Goals");
+
                 return View();
             }
             else
@@ -43,6 +47,7 @@ namespace FilesUploader.Controllers
                 return RedirectToLoginPage();
             }
         }
+        #endregion
 
         //
         // Good / Bad Habits Actions
@@ -68,7 +73,7 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public JsonResult AddHabit(string name, string acronym, int plusPoints, int minusPoints)
+        #region public JsonResult AddHabit(string name, string acronym, int plusPoints, string category)
         /// <summary>
         /// Adds a habit
         /// </summary>
@@ -78,7 +83,7 @@ namespace FilesUploader.Controllers
         /// <param name="minusPoints">minus points for habit</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult AddHabit(string name, string acronym, int plusPoints, int minusPoints, string category)
+        public JsonResult AddHabit(string name, string acronym, int plusPoints, string category)
         {
             // if we have session
             if (HasValidUserId)
@@ -86,10 +91,10 @@ namespace FilesUploader.Controllers
                 try
                 {
                     // invoke handler to process
-                    var id = habitsHandler.AddHabit(UserId, name, acronym, plusPoints, minusPoints, category);
+                    var id = habitsHandler.AddHabit(UserId, name, acronym, plusPoints, category);
 
                     // return habits for this user
-                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints, MinusPoints = minusPoints, Category = category }, JsonRequestBehavior.AllowGet);
+                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints, Category = category }, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception e)
                 {
@@ -103,7 +108,7 @@ namespace FilesUploader.Controllers
         }
         #endregion
 
-        #region public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, int minusPoints, string category)
+        #region public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, string category)
         /// <summary>
         /// Updates a habit
         /// </summary>
@@ -115,7 +120,7 @@ namespace FilesUploader.Controllers
         /// <param name="category">category for habit</param>
         /// <returns></returns>
         [HttpPost]
-        public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, int minusPoints, string category)
+        public JsonResult UpdateHabit(long id, string name, string acronym, int plusPoints, string category)
         {
             // if we have session
             if (HasValidUserId)
@@ -123,10 +128,10 @@ namespace FilesUploader.Controllers
                 try
                 {
                     // invoke handler to process
-                    habitsHandler.UpdateHabit(UserId, id, name, acronym, plusPoints, minusPoints, category);
+                    habitsHandler.UpdateHabit(UserId, id, name, acronym, plusPoints, category);
 
                     // return habits for this user
-                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints, MinusPoints = minusPoints }, JsonRequestBehavior.AllowGet);
+                    return Json(new { Id = id, Name = name, Acronym = acronym, PlusPoints = plusPoints }, JsonRequestBehavior.AllowGet);
                 }
                 catch (Exception e)
                 {

@@ -20,9 +20,11 @@ namespace FilesUploader.Models.Goals
             }
         }
         public int Duration             { get; set; }
+        public int MaxDuration          { get; set; } = 0;
         public GoalUnits Unit           { get; set; }
         public string Info              { get; set; }
         public double Penalty           { get; set; }
+        public double StepReward        { get; set; } = -1;
         public DateTime InsertDtTime    { get; set; }
     }
 }

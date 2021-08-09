@@ -198,11 +198,20 @@
   <data name="SmsOutboundEventInsertErrandAchieved" xml:space="preserve">
     <value>Kudos on achieving your goal.</value>
   </data>
+  <data name="SmsOutboundEventInsertErrandAlreadyAchieved" xml:space="preserve">
+    <value>You have already achieved the maximum steps needed to complete this goal.</value>
+  </data>
+  <data name="SmsOutboundEventInsertErrandMinAchieved" xml:space="preserve">
+    <value>Kudos on achieving minimum committed steps. Just {0} more to go for the maximum.</value>
+  </data>
   <data name="SmsOutboundEventInsertErrandRemaining" xml:space="preserve">
     <value>Good Job. Just {0} more to go.</value>
   </data>
   <data name="SmsOutboundGoalTimedOut" xml:space="preserve">
     <value>Error: Can't credit as deadline passed for goal {0}</value>
+  </data>
+  <data name="SmsOutboundHabitFailNotSupported" xml:space="preserve">
+    <value>'fail' keyword is not supported for a habit</value>
   </data>
   <data name="SmsOutboundHabitNotFound" xml:space="preserve">
     <value>Error: {0} could not be found in Habits</value>

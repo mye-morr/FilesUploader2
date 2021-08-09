@@ -35,18 +35,22 @@
         self.toBeAddedGoals = []
 
         //
-        // Handler for Goal:  Have a minimum of ____ points.
+        // Handler for Goal:  Have ____ to ____ points in _____ category.
+        // This goal is for Habits
         //
         self.checkChanged_GoalMinPoints = function (ref) {
 
             // get inputs
             var inputs = ref.parentElement.parentElement.querySelectorAll('input');
+            var select = ref.parentElement.parentElement.querySelector('select');
 
             self.hideError(ref.parentElement.parentElement);
 
             // get reference to points
-            var points = inputs[1];
-            var penalty = inputs[2];
+            var elMinPoints = inputs[1];
+            var elMaxPoints = inputs[2];
+            var elPenalty = inputs[3];
+            var elCategory = select;
 
             // if the box is checked
             if (ref.checked) {
@@ -54,8 +58,11 @@
                 // indicator if form has error
                 var hasError = false
 
-                // if value for points/penalty is not defined
-                if (points.value == '' || penalty.value == '') {
+                // if value for points/penalty is not defined or category is not chosen
+                if (elMinPoints.value == '' ||
+                    elMaxPoints.value == '' || parseInt(elMaxPoints.value) <= parseInt(elMinPoints.value) ||
+                    elPenalty.value == '' || elCategory.value == 'None') {
+
                     hasError = true;
                     self.showError(ref.parentElement.parentElement);
                     ref.checked = false;
@@ -69,22 +76,25 @@
                         Type: self.goalsType,
                         Category: GOAL_CATEGORY_HABITS,
                         Unit: GOAL_UNIT_POINTS,
-                        Duration: parseInt(points.value),
-                        Info: undefined,
+                        Duration: parseInt(elMinPoints.value),          // Habits Min points
+                        MaxDuration: parseInt(elMaxPoints.value),       // Habits Max points
+                        Info: elCategory.value,                         // Habits Category
                         Date: GoalsViewUtils.currentWk(),
-                        Penalty: parseFloat(penalty.value)
+                        Penalty: parseFloat(elPenalty.value)
                     });
 
                     // disable inputs
-                    points.setAttribute('disabled', true);
-                    penalty.setAttribute('disabled', true);
+                    elMinPoints.setAttribute('disabled', true);
+                    elMaxPoints.setAttribute('disabled', true);
+                    elPenalty.setAttribute('disabled', true);
                 }
             }
             else {
 
                 // disable inputs
-                points.removeAttribute('disabled');
-                penalty.removeAttribute('disabled');
+                elMinPoints.removeAttribute('disabled');
+                elMaxPoints.removeAttribute('disabled');
+                elPenalty.removeAttribute('disabled');
 
                 // remove this goal
                 self.removeGoalFromToBeAdded(GOAL_CATEGORY_HABITS);
@@ -212,7 +222,7 @@
         };
 
         //
-        // Handler for Goal: Have ___ times __________
+        // Handler for Goal: Take between ___ to ___ steps with $____ credit on each step
         // 
         self.checkChanged_GoalMinTimesErrand = function (ref) {
 
@@ -221,10 +231,12 @@
 
             self.hideError(ref.parentElement.parentElement);
 
-            // get reference to points
-            var times = inputs[1];
-            var errand = inputs[2];
-            var penalty = inputs[3];
+            // get reference to inputs
+            var elMinTimes = inputs[1];
+            var elMaxTimes = inputs[2];
+            var elErrand = inputs[3];
+            var elStepReward = inputs[4];
+            var elPenalty = inputs[5];
 
             // if the box is checked
             if (ref.checked) {
@@ -232,8 +244,11 @@
                 // indicator if form has error
                 var hasError = false
 
-                // if value for times/errand/penalty is/are not defined
-                if (times.value == '' || errand.value == '' || penalty.value == '') {
+                // if value for times/errand/penalty is/are not defined or step reward not provided
+                if (elMinTimes.value == '' ||
+                    elMaxTimes.value == '' || parseInt(elMaxTimes.value) <= parseInt(elMinTimes.value) ||
+                    elStepReward.value == '' ||
+                    elErrand.value == '' || elPenalty.value == '') {
                     hasError = true;
                     self.showError(ref.parentElement.parentElement);
                     ref.checked = false;
@@ -247,24 +262,30 @@
                         Type: self.goalsType,
                         Category: GOAL_CATEGORY_ERRAND,
                         Unit: GOAL_UNIT_TIMES,
-                        Duration: parseInt(times.value),
-                        Info: errand.value,
+                        Duration: parseInt(elMinTimes.value),           // Min steps
+                        MaxDuration: parseInt(elMaxTimes.value),        // Max steps
+                        Info: elErrand.value,
                         Date: GoalsViewUtils.currentWk(),
-                        Penalty: parseFloat(penalty.value)
+                        Penalty: parseFloat(elPenalty.value),
+                        StepReward: parseFloat(elStepReward.value)
                     });
 
                     // disable inputs
-                    times.setAttribute('disabled', true);
-                    errand.setAttribute('disabled', true);
-                    penalty.setAttribute('disabled', true);
+                    elMinTimes.setAttribute('disabled', true);
+                    elMaxTimes.setAttribute('disabled', true);
+                    elStepReward.setAttribute('disabled', true);
+                    elErrand.setAttribute('disabled', true);
+                    elPenalty.setAttribute('disabled', true);
                 }
             }
             else {
 
                 // disable inputs
-                times.removeAttribute('disabled');
-                errand.removeAttribute('disabled');
-                penalty.removeAttribute('disabled');
+                elMinTimes.removeAttribute('disabled');
+                elMaxTimes.setAttribute('disabled', true);
+                elStepReward.setAttribute('disabled', true);
+                elErrand.removeAttribute('disabled');
+                elPenalty.removeAttribute('disabled');
 
                 // remove this goal
                 self.removeGoalFromToBeAdded(GOAL_CATEGORY_ERRAND);
@@ -389,7 +410,9 @@
 
                         // add to UI
                         for (var inx = 0; inx < response.length; inx++) {
-                            self.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date, response[inx].Category, response[inx].Duration, response[inx].Unit, response[inx].Info, response[inx].Penalty);
+                            self.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date,
+                                             response[inx].Category, response[inx].Duration, response[inx].MaxDuration,
+                                             response[inx].Unit, response[inx].Info, response[inx].Penalty, response[inx].StepReward);
                         }
 
                         // show message for success
@@ -420,7 +443,9 @@
 
                         // add to UI
                         for (var inx = 0; inx < response.length; inx++) {
-                            self.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date, response[inx].Category, response[inx].Duration, response[inx].Unit, response[inx].Info, response[inx].Penalty);
+                            self.addGoalToUi(response[inx].Id, response[inx].Type, response[inx].Date,
+                                             response[inx].Category, response[inx].Duration, response[inx].MaxDuration,
+                                             response[inx].Unit, response[inx].Info, response[inx].Penalty, response[inx].StepReward);
                         }
 
                         // show message for success
@@ -465,7 +490,7 @@
         };
 
         // add a goal row to UI
-        self.addGoalToUi = function (id, type, date, category, duration, unit, info, penalty) {
+        self.addGoalToUi = function (id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
 
             // remove no goals message if necessary
             self.removeNoGoalsMessage();
@@ -477,14 +502,14 @@
                 case GOAL_TYPE_DAILY: {
 
                     goalList = document.getElementById('dailyGoals');
-                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty.toFixed(2));
+                    goal = self.getGoalForUi(id, type, date, category, duration, maxDuration, unit, info, penalty.toFixed(2), stepReward);
                     break;
                 }
 
                 case GOAL_TYPE_WEEKLY: {
 
                     goalList = document.getElementById('weeklyGoals');
-                    goal = self.getGoalForUi(id, type, date, category, duration, unit, info, penalty.toFixed(2));
+                    goal = self.getGoalForUi(id, type, date, category, duration, maxDuration, unit, info, penalty.toFixed(2), stepReward);
                     break;
                 }
             }
@@ -493,14 +518,14 @@
         };
 
         // adds a goal to UI on given list
-        self.getGoalForUi = function (id, type, date, category, duration, unit, info, penalty) {
+        self.getGoalForUi = function (id, type, date, category, duration, maxDuration, unit, info, penalty, stepReward) {
 
             var goalHtml = '';
 
             switch (category) {
                 case GOAL_CATEGORY_HABITS: {
 
-                    goalHtml = 'Have a minimum of <b>' + duration + '</b> points or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
+                    goalHtml = 'Have <b>' + duration + '</b> to <b>' + maxDuration + '</b> points in <b>' + info + '</b> category or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
 
@@ -519,7 +544,7 @@
 
                 case GOAL_CATEGORY_ERRAND: {
 
-                    goalHtml = 'Have <b>' + duration + '</b> times <b>' + info + '</b> or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
+                    goalHtml = 'Take between <b>' + duration + '</b> to <b>' + maxDuration + '</b> steps in <b>' + info + '</b> with <b> $ ' + stepReward + '</b> credit on each step or a penalty of <b class="c-red">$ ' + penalty + '</b> for failure to do so.';
                     break;
                 }
 
@@ -541,7 +566,7 @@
 
             var editButton = document.createElement('a');
             editButton.innerHTML = '<i class="fa fa-edit mr-2 fs-pt8r cursor-pointer"></i>';
-            editButton.setAttribute('onclick', 'GoalsViewUtils.editGoal(this, ' + goalsType + ', ' + id + ', ' + type + ', ' + date + ', ' + category + ', ' + duration + ', ' + unit + ', \'' + info + '\', ' + penalty + ')');
+            editButton.setAttribute('onclick', 'GoalsViewUtils.editGoal(this, ' + goalsType + ', ' + id + ', ' + type + ', ' + date + ', ' + category + ', ' + duration + ', ' + maxDuration + ', ' + unit + ', \'' + info + '\', ' + penalty + ', ' + stepReward + ')');
 
             var submitEditButton = document.createElement('a');
             submitEditButton.innerHTML = '<i class="fa fa-check c-blue fs-pt8r d-none cursor-pointer"></i>';
@@ -549,7 +574,7 @@
 
             var cancelEditButton = document.createElement('a');
             cancelEditButton.innerHTML = '<i class="fa fa-times-circle mr-2 c-light-gray fs-pt8r d-none cursor-pointer"></i>';
-            cancelEditButton.setAttribute('onclick', 'GoalsViewUtils.cancelEdit(this, ' + goalsType + ', ' + id + ', ' + type + ', ' + date + ', ' + category + ', ' + duration + ', ' + unit + ', \'' + info + '\', ' + penalty + ')');
+            cancelEditButton.setAttribute('onclick', 'GoalsViewUtils.cancelEdit(this, ' + goalsType + ', ' + id + ', ' + type + ', ' + date + ', ' + category + ', ' + duration + ', ' + maxDuration + ', ' + unit + ', \'' + info + '\', ' + penalty + ')');
 
             var divButtons = document.createElement("div");
             'd-flex flex-row ml-1'.split(' ').forEach((v, i, a) => divButtons.classList.add(v)); 

@@ -304,6 +304,24 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You have already achieved the maximum steps needed to complete this goal..
+        /// </summary>
+        internal static string SmsOutboundEventInsertErrandAlreadyAchieved {
+            get {
+                return ResourceManager.GetString("SmsOutboundEventInsertErrandAlreadyAchieved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kudos on achieving minimum committed steps. Just {0} more to go for the maximum..
+        /// </summary>
+        internal static string SmsOutboundEventInsertErrandMinAchieved {
+            get {
+                return ResourceManager.GetString("SmsOutboundEventInsertErrandMinAchieved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Good Job. Just {0} more to go..
         /// </summary>
         internal static string SmsOutboundEventInsertErrandRemaining {
@@ -318,6 +336,15 @@ namespace FilesUploader {
         internal static string SmsOutboundGoalTimedOut {
             get {
                 return ResourceManager.GetString("SmsOutboundGoalTimedOut", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &apos;fail&apos; keyword is not supported for a habit.
+        /// </summary>
+        internal static string SmsOutboundHabitFailNotSupported {
+            get {
+                return ResourceManager.GetString("SmsOutboundHabitFailNotSupported", resourceCulture);
             }
         }
         

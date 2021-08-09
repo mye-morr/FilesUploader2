@@ -16,17 +16,19 @@ namespace FilesUploader.Handlers
         // reference to DAOs
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
         private readonly TableGoalsDAO tableGoalsDAO;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
 
         #region CTOR
         public GoalsHandler(TablePenaltiesDAO tablePenaltiesDAO, 
                             TableScheduleDAO tableScheduleDAO, TableGoalsDAO tableGoalsDAO,
-                            TableUserTimezoneDAO tableUserTimezoneDAO)
+                            TableHabitsDAO tableHabitsDAO, TableUserTimezoneDAO tableUserTimezoneDAO)
         {
             this.tablePenaltiesDAO = tablePenaltiesDAO;
             this.tableScheduleDAO = tableScheduleDAO;
             this.tableGoalsDAO = tableGoalsDAO;
+            this.tableHabitsDAO = tableHabitsDAO;
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
         }
         #endregion
@@ -103,13 +105,25 @@ namespace FilesUploader.Handlers
 
         #region public List<string> GetCategories(long userId)
         /// <summary>
-        /// Gets unique categories for this user
+        /// Gets unique schedule categories for this user
         /// </summary>
         /// <param name="userId">id of user for whom categories are to be found</param>
         /// <returns></returns>
         public List<string> GetCategories(long userId)
         {
             return tableScheduleDAO.SelectDistinctCategories(userId);
+        }
+        #endregion
+
+        #region public List<string> GetHabitsCategories(long userId)
+        /// <summary>
+        /// Gets unique habits categories for this user
+        /// </summary>
+        /// <param name="userId">id of user for whom categories are to be found</param>
+        /// <returns></returns>
+        public List<string> GetHabitsCategories(long userId)
+        {
+            return tableHabitsDAO.SelectDistinctCategories(userId);
         }
         #endregion
 
@@ -148,8 +162,10 @@ namespace FilesUploader.Handlers
                         //Date = DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_DATE]),
                         Date = goalRow[TableGoalsDAO.TBL_COL_DATE].Split(' ')[0],
                         Duration = Utils.ToInt(goalRow[TableGoalsDAO.TBL_COL_DURATION]),
+                        MaxDuration = Utils.ToInt(goalRow[TableGoalsDAO.TBL_COL_MAX_DURATION]),
                         Info = goalRow[TableGoalsDAO.TBL_COL_INFO],
                         Penalty = Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_PENALTY])),
+                        StepReward = !string.IsNullOrEmpty(goalRow[TableGoalsDAO.TBL_COL_STEP_REWARD]) ? Utils.ToDollar(Utils.ToLong(goalRow[TableGoalsDAO.TBL_COL_STEP_REWARD])) : -1,
                         InsertDtTime = DateTimeUtilities.GetDateTime(DateTime.Parse(goalRow[TableGoalsDAO.TBL_COL_INSERT_DT_TIME]), userTimezone).ToDateTime().Date
                     });
                 }
@@ -175,7 +191,9 @@ namespace FilesUploader.Handlers
             var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
 
             // insert via DAO
-            tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));
+            tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.MaxDuration, 
+                                         goal.Unit, goal.Info, Utils.ToCents(goal.Penalty),
+                                         goal.StepReward != -1 ? Utils.ToCents(goal.StepReward) : -1);
 
             // return id of goal added
             return Utils.ToLong(tableGoalsDAO.Select(userId, goal.Type, startOfTheWeek, goal.Category)[0][TableGoalsDAO.TBL_COL_ID]);
@@ -194,7 +212,9 @@ namespace FilesUploader.Handlers
             var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
 
             // insert via DAO
-            tableGoalsDAO.Update(userId, goal.Id, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty));
+            tableGoalsDAO.Update(userId, goal.Id, goal.Type, startOfTheWeek, goal.Category, 
+                                 goal.Duration, goal.MaxDuration, goal.Unit, goal.Info, Utils.ToCents(goal.Penalty),
+                                 goal.StepReward != -1 ? Utils.ToCents(goal.StepReward) : -1);
         }
         #endregion
 
