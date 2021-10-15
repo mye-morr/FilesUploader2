@@ -89,7 +89,6 @@ namespace FilesUploader.Controllers
         /// <param name="authKey">API Authorization key</param>
         /// <param name="date">(optional) date for which penalty is to be calculated, defaults to yesterday</param>
         /// <returns></returns>
-        [HttpPost]
         public ActionResult ComputeDailyPenalties(string authKey, string date)
         {
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
