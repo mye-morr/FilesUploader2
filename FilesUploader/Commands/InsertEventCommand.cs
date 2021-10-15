@@ -356,7 +356,7 @@ namespace FilesUploader.Commands
                                 // find if user has any daily errands
                                 var errands = tableGoalsDAO.Select(userId,
                                                 GoalTypes.Daily,
-                                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
+                                                DateTimeUtilities.GetCurrentWeekStart(),
                                                 new List<GoalCategories>() { GoalCategories.Errand, GoalCategories.Timed },
                                                 goalTxt: habitAcronym);
 
@@ -467,7 +467,7 @@ namespace FilesUploader.Commands
                                     // query if we have any weekly errand goal for this errand
                                     errands = tableGoalsDAO.Select(userId,
                                                 GoalTypes.Weekly,
-                                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date,
+                                                DateTimeUtilities.GetCurrentWeekStart(),
                                                 GoalCategories.Errand,
                                                 goalTxt: habitAcronym);
 
@@ -481,8 +481,8 @@ namespace FilesUploader.Commands
                                         var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
 
                                         // get week start / end
-                                        var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
-                                        var weekEnd = weekStart.AddDays(6);
+                                        var weekStart = DateTimeUtilities.GetCurrentWeekStart();
+                                        var weekEnd = DateTimeUtilities.GetEndofTheWeek(weekStart);
 
                                         // query database to find this errand entry for this week
                                         var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
@@ -547,6 +547,7 @@ namespace FilesUploader.Commands
             TableUsersWalletDAO tableUsersWalletDAO = daos[3] as TableUsersWalletDAO;
             TableHabitsDAO tableHabitsDAO           = daos[4] as TableHabitsDAO;
             TableUserTimezoneDAO tableUserTimezoneDAO = daos[5] as TableUserTimezoneDAO;
+            TableUsersStateDAO tableUsersStateDAO = daos[6] as TableUsersStateDAO;
             #endregion
 
             // get timezone of user
@@ -558,7 +559,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.TimedEvent: {
 
                         // process via handler
-                        returnValue = ProcessTimedEvent(userTablesDAO, userId, tablename, values);
+                        returnValue = ProcessTimedEvent(userTablesDAO, tableUsersStateDAO, userTimezone, userId, tablename, values);
 
                         break;
                     }
@@ -566,7 +567,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.FailedUnplannedEventAmt: {
 
                         // process via handler
-                        returnValue = ProcessFailedUnplannedEventWithAmount(tableEventsDAO, tableUsersWalletDAO, 
+                        returnValue = ProcessFailedUnplannedEventWithAmount(tableEventsDAO, tableUsersWalletDAO, tableUsersStateDAO, userTimezone,
                                                                             userId, habitAcronym, amount);
 
                         break;
@@ -575,7 +576,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.FailedUnplannedEventPoints: {
 
                         // process via handler
-                        returnValue = ProcessFailedUnplannedEventWithPoints(tableEventsDAO,
+                        returnValue = ProcessFailedUnplannedEventWithPoints(tableEventsDAO, tableUsersStateDAO, userTimezone,
                                                                             userId, habitAcronym, points);
 
                         break;
@@ -584,7 +585,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.NeverUnplannedEventAmt: {
 
                         // process via handler
-                        returnValue = ProcessNeverUnplannedEventWithAmount(tableEventsDAO, tableUsersWalletDAO,
+                        returnValue = ProcessNeverUnplannedEventWithAmount(tableEventsDAO, tableUsersWalletDAO, tableUsersStateDAO, userTimezone,
                                                                             userId, habitAcronym, amount);
 
                         break;
@@ -593,7 +594,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.NeverUnplannedEventPoints: {
 
                         // process via handler
-                        returnValue = ProcessNeverUnplannedEventWithPoints(tableEventsDAO, userId, habitAcronym, points);
+                        returnValue = ProcessNeverUnplannedEventWithPoints(tableEventsDAO, tableUsersStateDAO, userTimezone, userId, habitAcronym, points);
 
                         break;
                     }
@@ -601,7 +602,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.TaskAmt:
                     {
                         // process via handler
-                        returnValue = ProcessTaskAmt(tableEventsDAO, tableUsersWalletDAO,
+                        returnValue = ProcessTaskAmt(tableEventsDAO, tableUsersWalletDAO, tableUsersStateDAO, userTimezone,
                                                       userId, habitAcronym, amount);
                         break;
                     }
@@ -609,7 +610,7 @@ namespace FilesUploader.Commands
                 case CommandTypes.TaskPoints:
                     {
                         // process via handler
-                        returnValue = ProcessTaskPoints(tableEventsDAO, tableGoalsDAO,
+                        returnValue = ProcessTaskPoints(tableEventsDAO, tableGoalsDAO, tableUsersStateDAO, userTimezone,
                                                          userId, habitAcronym, points);
                         break;
                     }
@@ -650,6 +651,8 @@ namespace FilesUploader.Commands
                             {
                                 // get points for the habit
                                 var habitPlusPoints = Utils.ToInt(habitData[0][TableHabitsDAO.TBL_COL_PLUSPOINTS]);
+                                // get category for the habit
+                                var habitCategory = habitData[0][TableHabitsDAO.TBL_COL_CATEGORY];
 
                                 // log it
                                 logger.Debug(TAG, $"Found points for habitAcronym={habitAcronym} plus={habitPlusPoints}");
@@ -657,9 +660,9 @@ namespace FilesUploader.Commands
                                 // decide based on type
                                 switch(commandType)
                                 {
-                                    case CommandTypes.PlannedHabit: { returnValue = ProcessPlannedHabit(tableEventsDAO, userId, habitAcronym, habitPlusPoints); break; }
+                                    case CommandTypes.PlannedHabit: { returnValue = ProcessPlannedHabit(tableEventsDAO, tableUsersStateDAO, userTimezone, userId, habitAcronym, habitPlusPoints, habitCategory); break; }
                                     case CommandTypes.FailedPlannedHabit: { returnValue = Strings.SmsOutboundHabitFailNotSupported; break; }
-                                    case CommandTypes.NeverPlannedHabit: { returnValue = ProcessNeverPlannedHabit(tableEventsDAO, userId, habitAcronym, habitPlusPoints); break; }
+                                    case CommandTypes.NeverPlannedHabit: { returnValue = ProcessNeverPlannedHabit(tableEventsDAO, tableUsersStateDAO, userTimezone, userId, habitAcronym, habitPlusPoints, habitCategory); break; }
                                 }
                                 
                             }
@@ -669,7 +672,7 @@ namespace FilesUploader.Commands
                         if(commandType == CommandTypes.Errand)
                         {
                             // process via handler
-                            returnValue = ProcessErrand(tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, 
+                            returnValue = ProcessErrand(tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableUsersStateDAO,
                                                             userTimezone, userId, habitAcronym);
                         }
                         break;
@@ -703,10 +706,14 @@ namespace FilesUploader.Commands
         }
         #endregion
 
-        protected string ProcessTimedEvent(UserTablesDAO userTablesDAO, long userId, string tablename, List<string> values)
+        protected string ProcessTimedEvent(UserTablesDAO userTablesDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone, long userId, string tablename, List<string> values)
         {
             // insert using util
             DbUtils.Insert(userTablesDAO, userId, EventTypes.Timed, tablename, values);
+
+            // update user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(), userTimezone, 
+                                                values.ToArray<string>());
 
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Timed} with values={Utils.ToString(values)}");
@@ -714,7 +721,7 @@ namespace FilesUploader.Commands
             return null;
         }
 
-        protected string ProcessFailedUnplannedEventWithAmount(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO, 
+        protected string ProcessFailedUnplannedEventWithAmount(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                                                 long userId, string habitAcronym, long amount)
         {
             // insert the event
@@ -723,6 +730,11 @@ namespace FilesUploader.Commands
             // Charge in wallet
             tableUsersWalletDAO.Insert(userId, habitAcronym, amount);
 
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, amount);
+
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
 
@@ -738,11 +750,16 @@ namespace FilesUploader.Commands
             }
         }
 
-        protected string ProcessFailedUnplannedEventWithPoints(TableEventsDAO tableEventsDAO,
+        protected string ProcessFailedUnplannedEventWithPoints(TableEventsDAO tableEventsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                                                 long userId, string habitAcronym, int points)
         {
             // insert the event
             tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned, points);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, points);
 
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with points={points}");
@@ -750,7 +767,7 @@ namespace FilesUploader.Commands
             return null;
         }
 
-        protected string ProcessNeverUnplannedEventWithAmount(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO,
+        protected string ProcessNeverUnplannedEventWithAmount(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                                                 long userId, string habitAcronym, long amount)
         {
             // insert the event
@@ -759,6 +776,11 @@ namespace FilesUploader.Commands
             // Credit in wallet
             tableUsersWalletDAO.Insert(userId, habitAcronym, amount);
 
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, amount);
+
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
 
@@ -774,11 +796,16 @@ namespace FilesUploader.Commands
             }
         }
 
-        protected string ProcessNeverUnplannedEventWithPoints(TableEventsDAO tableEventsDAO,
+        protected string ProcessNeverUnplannedEventWithPoints(TableEventsDAO tableEventsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                                                 long userId, string habitAcronym, int points)
         {
             // insert the event
             tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned, points);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, points);
 
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with points={points}");
@@ -787,46 +814,61 @@ namespace FilesUploader.Commands
             return null;
         }
 
-        protected string ProcessPlannedHabit(TableEventsDAO tableEventsDAO,
-                                              long userId, string habitAcronym, int points)
+        protected string ProcessPlannedHabit(TableEventsDAO tableEventsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
+                                              long userId, string habitAcronym, int points, string habitCategory)
         {
             // insert the event
-            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Planned, points);
+            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Habit, points, habitCategory);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Habit, points, habitCategory);
 
             // insert log
-            logger.Debug(TAG, $"Inserted event={EventTypes.Planned} {habitAcronym} with points={points}");
+            logger.Debug(TAG, $"Inserted event=Planned|{EventTypes.Habit} {habitAcronym} with points={points}");
 
             return null;
         }
 
-        protected string ProcessFailedPlannedHabit(TableEventsDAO tableEventsDAO,
+        protected string ProcessFailedPlannedHabit(TableEventsDAO tableEventsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                                     long userId, string habitAcronym, int points)
         {
             // insert negative points
             points = -points;
 
             // insert the event
-            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Planned, points);
+            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Habit, points);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Habit, points);
 
             // insert log
-            logger.Debug(TAG, $"Inserted event={EventTypes.Planned} {habitAcronym} with points={points}");
+            logger.Debug(TAG, $"Inserted event=Planned|{EventTypes.Habit} {habitAcronym} with points={points}");
 
             return null;
         }
 
-        protected string ProcessNeverPlannedHabit(TableEventsDAO tableEventsDAO,
-                                                    long userId, string habitAcronym, int points)
+        protected string ProcessNeverPlannedHabit(TableEventsDAO tableEventsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
+                                                    long userId, string habitAcronym, int points, string habitCategory)
         {
             // insert the event
-            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Planned, points);
+            tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Habit, points, habitCategory);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Habit, points, habitCategory);
 
             // insert log
-            logger.Debug(TAG, $"Inserted event={EventTypes.Planned} {habitAcronym} with points={points}");
+            logger.Debug(TAG, $"Inserted event={EventTypes.Habit} {habitAcronym} with points={points}");
 
             return null;
         }
 
-        protected string ProcessTaskAmt(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO,
+        protected string ProcessTaskAmt(TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                         long userId, string habitAcronym, long amount)
         {
 
@@ -835,6 +877,11 @@ namespace FilesUploader.Commands
 
             // Credit in wallet
             tableUsersWalletDAO.Insert(userId, habitAcronym, amount);
+
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, amount);
 
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with amount={amount}");
@@ -851,19 +898,24 @@ namespace FilesUploader.Commands
             }
         }
 
-        protected string ProcessTaskPoints(TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO,
+        protected string ProcessTaskPoints(TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO, TableUsersStateDAO tableUsersStateDAO, string userTimezone,
                                            long userId, string habitAcronym, int points)
         {
 
             // insert the event
             tableEventsDAO.Insert(userId, habitAcronym, EventTypes.Unplanned, points);
 
+            // update event in user state
+            UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(),
+                                               userTimezone,
+                                               habitAcronym, EventTypes.Unplanned, points);
+
             // insert log
             logger.Debug(TAG, $"Inserted event={EventTypes.Unplanned} {habitAcronym} with points={points}");
             return null;
         }
 
-        protected string ProcessErrand(TableGoalsDAO tableGoalsDAO, TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO,
+        protected string ProcessErrand(TableGoalsDAO tableGoalsDAO, TableEventsDAO tableEventsDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUsersStateDAO tableUsersStateDAO,
                                         string userTimezone, long userId, string habitAcronym)
         {
             string returnValue = null;              // return SMS to the user
@@ -876,7 +928,7 @@ namespace FilesUploader.Commands
             // find if user has any daily errands
             var errands = tableGoalsDAO.Select(userId,
                                                 GoalTypes.Daily,
-                                                DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday),
+                                                DateTimeUtilities.GetCurrentWeekStart(),
                                                 new List<GoalCategories>() { GoalCategories.Errand, GoalCategories.Timed },
                                                 goalTxt: habitAcronym);
 
@@ -910,6 +962,9 @@ namespace FilesUploader.Commands
                             // as long as steps are within range, credit the step amount
                             if (errandSoFarInADay < errandGoalCommittedMaxCount)
                             {
+                                // set amount as step reward
+                                amount = stepReward;
+
                                 // since a step has been completed, credit wallet with step reward
                                 tableUsersWalletDAO.Insert(userId, habitAcronym, stepReward);
                             }
@@ -1015,7 +1070,7 @@ namespace FilesUploader.Commands
                 // query if we have any weekly errand goal for this errand
                 errands = tableGoalsDAO.Select(userId,
                             GoalTypes.Weekly,
-                            DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date,
+                            DateTimeUtilities.GetCurrentWeekStart(),
                             GoalCategories.Errand,
                             goalTxt: habitAcronym);
 
@@ -1029,8 +1084,8 @@ namespace FilesUploader.Commands
                     var penalty = Utils.ToLong(errands[0][TableGoalsDAO.TBL_COL_PENALTY]);
 
                     // get week start / end
-                    var weekStart = DateTime.UtcNow.Date.StartOfWeek(DayOfWeek.Monday).Date;
-                    var weekEnd = weekStart.AddDays(6);
+                    var weekStart = DateTimeUtilities.GetCurrentWeekStart();
+                    var weekEnd = DateTimeUtilities.GetEndofTheWeek(weekStart);
 
                     // query database to find this errand entry for this week
                     var errandWeekly = tableEventsDAO.SelectAll(userId, weekStart, weekEnd, habitAcronym);
@@ -1072,13 +1127,26 @@ namespace FilesUploader.Commands
             }
 
             // if event was processed
-            if(eventProcessed)
+            if (eventProcessed)
             {
                 // insert the event with amount if we got one
                 if (amount > 0)
+                {
                     tableEventsDAO.Insert(userId, habitAcronym, eventType, amount);
-                else // otherwise without it
+
+                    // update user state
+                    UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(), userTimezone,
+                                                        habitAcronym, eventType, amount);
+
+                }
+                // otherwise without it 
+                else { 
                     tableEventsDAO.Insert(userId, habitAcronym, eventType);
+
+                    // update user state
+                    UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetCurrentWeekStart(), userTimezone,
+                                                        habitAcronym, eventType);
+                }
             }
 
             // respond to user

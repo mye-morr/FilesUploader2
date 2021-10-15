@@ -37,6 +37,7 @@ namespace FilesUploader.Controllers
         private readonly TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO;
         private readonly TableUsersWalletDAO tableUsersWalletDAO;
         private readonly TableUnplannedEventsDAO tableUnplannedEventsDAO;
+        private readonly TableUsersStateDAO tableUsersStateDAO;
 
         // reference to handler
         private readonly GoalsHandler goalsHandler;
@@ -64,12 +65,13 @@ namespace FilesUploader.Controllers
             tableOverseerAccessCodesDAO = new TableOverseerAccessCodesDAO();
             tableUsersWalletDAO = new TableUsersWalletDAO();
             tableUnplannedEventsDAO = new TableUnplannedEventsDAO();
+            tableUsersStateDAO = new TableUsersStateDAO();
 
             // instantiate handler
             goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableHabitsDAO, tableUserTimezoneDAO);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailDAO, tablePlansDAO, tablePlansAppealsDAO, userTablesDAO, tableScheduleDAO,
                                                 tableUserTimezoneDAO, tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
-                                                tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
+                                                tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO, tableUsersStateDAO);
         }
         #endregion
 
@@ -387,7 +389,7 @@ namespace FilesUploader.Controllers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
+                        commandParams = command.GetCommandParams(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO, tableUsersStateDAO });
                     }
                     else if (command is ProgressCommand)
                     {

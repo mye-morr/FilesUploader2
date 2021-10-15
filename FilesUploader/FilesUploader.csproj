@@ -176,6 +176,10 @@
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Abstractions" />
     <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>Bin\System.Web.Http.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web.Routing" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
@@ -260,6 +264,7 @@
     <Compile Include="Constants\UIConstants.cs" />
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\BaseController.cs" />
+    <Compile Include="Controllers\ComputeEngineController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\GoalsController.cs" />
     <Compile Include="Controllers\HabitsController.cs" />
@@ -271,6 +276,7 @@
     <Compile Include="Controllers\TestsController.cs" />
     <Compile Include="Controllers\UsersController.cs" />
     <Compile Include="Controllers\WebHookController.cs" />
+    <Compile Include="DAO\TableUsersStateDAO.cs" />
     <Compile Include="DAO\DAO.cs" />
     <Compile Include="DAO\TableChargesDAO.cs" />
     <Compile Include="DAO\TableChargesAndRefundsDetailDAO.cs" />
@@ -302,6 +308,7 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Handlers\BankHandler.cs" />
+    <Compile Include="Handlers\ComputeEngineHandler.cs" />
     <Compile Include="Handlers\CustomerHandler.cs" />
     <Compile Include="Handlers\GoalsHandler.cs" />
     <Compile Include="Handlers\HabitsHandler.cs" />
@@ -319,6 +326,22 @@
     <Compile Include="Models\BankAccount.cs" />
     <Compile Include="Models\BankAccountForm.cs" />
     <Compile Include="Models\BankAccountType.cs" />
+    <Compile Include="Models\ComputeEngine\ComputeEngineDebugOptions.cs" />
+    <Compile Include="Models\ComputeEngine\EntryTypes.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\GeneralPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\HabitPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\IPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\IStepGoalPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\PenaltyInfoTypes.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\SchedulePenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\StepGoalPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\ITimedGoalPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\TimedGoalPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\PenaltyInfo\TimedStepGoalPenaltyInfo.cs" />
+    <Compile Include="Models\ComputeEngine\UserEvent.cs" />
+    <Compile Include="Models\ComputeEngine\UserSchedule.cs" />
+    <Compile Include="Models\ComputeEngine\IUserEntry.cs" />
+    <Compile Include="Models\ComputeEngine\UserState_v2.cs" />
     <Compile Include="Models\CreateModel.cs" />
     <Compile Include="Models\CreatePlan.cs" />
     <Compile Include="Models\CreateTableForm.cs" />
@@ -382,6 +405,9 @@
     <Compile Include="Utilities\GeneralUtilities.cs" />
     <Compile Include="Utilities\FilesGridBuilder.cs" />
     <Compile Include="Utilities\ImageUtilities.cs" />
+    <Compile Include="Utilities\JsonConverters\EntryTypeConverter.cs" />
+    <Compile Include="Utilities\JsonConverters\PenaltiesListTypeConverter.cs" />
+    <Compile Include="Utilities\JsonConverters\PenaltyTypesConverter.cs" />
     <Compile Include="Utilities\Logger.cs" />
     <Compile Include="Utilities\PlansGridBuilder.cs" />
     <Compile Include="Utilities\ScheduleGridBuilder.cs" />
@@ -389,6 +415,7 @@
     <Compile Include="Utilities\TempDataStore.cs" />
     <Compile Include="Utilities\UIUtilities.cs" />
     <Compile Include="Utilities\UsersGridBuilder.cs" />
+    <Compile Include="Utilities\UserStateUtilities.cs" />
     <Compile Include="Utilities\UserTableGridBuilder.cs" />
     <Compile Include="Utilities\Utils.cs" />
   </ItemGroup>
@@ -818,6 +845,8 @@
     <Content Include="Views\Dashboard\History.cshtml" />
     <Content Include="Views\Habits\Index.cshtml" />
     <Content Include="Views\Habits\_GoodBadHabits.cshtml" />
+    <Content Include="Views\Tests\UserState.cshtml" />
+    <Content Include="Views\ComputeEngine\UserState.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

@@ -214,6 +214,87 @@ namespace FilesUploader {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged towards Goals Not Viewed on {1}..
+        /// </summary>
+        internal static string PenaltyReasonGoalsNotViewed {
+            get {
+                return ResourceManager.GetString("PenaltyReasonGoalsNotViewed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged as mininum points under category {1} were not obtained on {2}..
+        /// </summary>
+        internal static string PenaltyReasonHabitGoals {
+            get {
+                return ResourceManager.GetString("PenaltyReasonHabitGoals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged towards Less Than Five Events Logged on {1}..
+        /// </summary>
+        internal static string PenaltyReasonLessThanFiveEventsLogged {
+            get {
+                return ResourceManager.GetString("PenaltyReasonLessThanFiveEventsLogged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged towards No Points Logged on {1}..
+        /// </summary>
+        internal static string PenaltyReasonNoPointsLogged {
+            get {
+                return ResourceManager.GetString("PenaltyReasonNoPointsLogged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged towards No Schedule on {1}..
+        /// </summary>
+        internal static string PenaltyReasonNoSchedule {
+            get {
+                return ResourceManager.GetString("PenaltyReasonNoSchedule", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged due to shortfall of {1} minutes in schedule in category {2} on {3}..
+        /// </summary>
+        internal static string PenaltyReasonScheduleCategoryGoals {
+            get {
+                return ResourceManager.GetString("PenaltyReasonScheduleCategoryGoals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged due to shortfall of {1} minutes in schedule on {2}..
+        /// </summary>
+        internal static string PenaltyReasonScheduleGoals {
+            get {
+                return ResourceManager.GetString("PenaltyReasonScheduleGoals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged towards {1} as it was missed by {2} steps on {3}..
+        /// </summary>
+        internal static string PenaltyReasonStepGoals {
+            get {
+                return ResourceManager.GetString("PenaltyReasonStepGoals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ${0:0.00} charged since you failed to achieve {1} by {2} on {3}..
+        /// </summary>
+        internal static string PenaltyReasonTimedGoals {
+            get {
+                return ResourceManager.GetString("PenaltyReasonTimedGoals", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Status can be updated for &apos;In Progress&apos; plans only.
         /// </summary>
         internal static string PlanStatusNotInProgress {

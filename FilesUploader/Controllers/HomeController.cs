@@ -46,6 +46,7 @@ namespace FilesUploader.Controllers
         private readonly TableEventsDAO tableEventsDAO = null;
         private readonly TableScheduleDAO tableScheduleDAO = null;
         private readonly TableUserTimezoneDAO tableUserTimezoneDAO = null;
+        private readonly TableUsersStateDAO tableUsersStateDAO = null;
         #endregion
 
         #region Grid Builders
@@ -79,12 +80,13 @@ namespace FilesUploader.Controllers
             tableEventsDAO = new TableEventsDAO();
             tableScheduleDAO = new TableScheduleDAO();
             tableUserTimezoneDAO = new TableUserTimezoneDAO();
+            tableUsersStateDAO = new TableUsersStateDAO();
 
             // instantiate handlers
             fileHandler = new FileHandler(tableFilesDAO);
             planHandler = new PlanHandler(tablePlansDAO);
             tablesHandler = new TablesHandler(userTablesDAO);
-            scheduleHandler = new ScheduleHandler(tableScheduleDAO);
+            scheduleHandler = new ScheduleHandler(tableScheduleDAO, tableUsersStateDAO, tableUserTimezoneDAO);
 
             // instantitate builder utility for grid
             gridBuilder = new FilesGridBuilder(tableFilesDAO);

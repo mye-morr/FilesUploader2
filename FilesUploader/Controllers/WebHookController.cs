@@ -16,6 +16,8 @@ using System.Globalization;
 using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
 using FilesUploader.Models.Goals;
+using FilesUploader.Models.ComputeEngine;
+using FilesUploader.Models.ComputeEngine.PenaltyInfo;
 
 namespace FilesUploader.Controllers
 {
@@ -53,6 +55,7 @@ namespace FilesUploader.Controllers
         private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
         private readonly TableUsersWalletDAO tableUsersWalletDAO;
+        private readonly TableUsersStateDAO tableUsersStateDAO;
         #endregion
 
         #region Stripe
@@ -89,13 +92,14 @@ namespace FilesUploader.Controllers
             tableGoalsMetaDAO = new TableGoalsMetaDAO();
             tableUserDevicesDAO = new TableUserDevicesDAO();
             tableUsersWalletDAO = new TableUsersWalletDAO();
+            tableUsersStateDAO = new TableUsersStateDAO();
 
             // instantitate handler
             paymentHandler = new PaymentHandler(tableUserBankAccountsDAO, tableUserBankAccountsDetailDAO, tableChargesDAO, tableChargesAndRefundsDetailsDAO, tableUsersWalletDAO, stripeClient);
             webHookHandler = new WebHookHandler(tableChargesAndRefundsDetailsDAO, tablePlansDAO, tablePlansAppealsDAO, 
                                                 userTablesDAO, tableScheduleDAO, tableUserTimezoneDAO, 
                                                 tableUserCommunicationDAO, tableLoginInfoDAO, tableUserDevicesDAO, 
-                                                tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO);
+                                                tableHabitsDAO, tableEventsDAO, tablePenaltiesDAO, tableGoalsMetaDAO, tableUsersStateDAO);
             goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableHabitsDAO, tableUserTimezoneDAO);
 
             // instantitate logger
@@ -402,27 +406,31 @@ namespace FilesUploader.Controllers
         /// and it sends daily schedule summary mail to the user
         /// </summary>
         /// <param name="authKey">Authorization key needed for invoking this API</param>
+        /// <param name="date">(optional) date for which penalty is to be calculated, defaults to yesterday</param>
         /// <returns></returns>
-        public ActionResult SendDailyScheduleMail(string authKey)
+        public ActionResult SendDailyScheduleMail(string authKey, string date)
         {
             // Check for correct auth key
             if (GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
                 try
                 {
+                    // get the date for yesterday if date argument not provided
+                    var dateYesterday = !string.IsNullOrEmpty(date) ?
+                                            DateTime.ParseExact(date, GeneralConstants.DT_FORMAT3, CultureInfo.InvariantCulture).Date :
+                                            DateTime.UtcNow.AddDays(-1).Date;
+
                     // Send daily schedule mail to users
                     // by providing a template file path
-                    var response = webHookHandler.SendDailyScheduleMail(scheduleTemplateFilePath: Path
+                    webHookHandler.SendDailyScheduleMail_v2(dateYesterday,
+                                                            scheduleTemplateFilePath: Path
                                                                                      .Combine(Server
                                                                                      .MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER),
                                                                                                CommunicationConstants.TemplateFiles.DAILY_SCHEDULE_SUMMARY_EMAIL),
-                                                                        noScheduleTemplateFilePath: Path
+                                                            noScheduleTemplateFilePath: Path
                                                                                        .Combine(Server
                                                                                        .MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER),
                                                                                                 CommunicationConstants.TemplateFiles.DAILY_NO_SCHEDULE_SUMMARY_EMAIL));
-
-                    // all good
-                    return View(response);
                 }
                 catch (Exception e)
                 {
@@ -446,7 +454,7 @@ namespace FilesUploader.Controllers
             if(GeneralConstants.API_AUTH_KEY.Equals(authKey))
             {
                 // get current week
-                var currentWeek = DateTime.Now.StartOfWeek(DayOfWeek.Monday);
+                var currentWeek = DateTimeUtilities.GetCurrentWeekStart();
 
                 // get all users
                 var usersInfo = tableLoginInfoDAO.SelectAll();
@@ -529,37 +537,10 @@ namespace FilesUploader.Controllers
                                             DateTime.UtcNow.AddDays(-1);
 
                     // get week for the date
-                    var currentWeek = dateYesterday.StartOfWeek(DayOfWeek.Monday);
-
-                    // get all users
-                    var usersInfo = tableLoginInfoDAO.SelectAll();
+                    var currentWeek = DateTimeUtilities.GetStartOfTheWeek(dateYesterday);
 
                     // placeholder for penalty charges
                     var penaltyCharges = new List<(long UserId, long Amount, string Reason)>();
-
-                    // go over each user
-                    foreach (var userInfo in usersInfo)
-                    {
-                        // get id of user
-                        var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
-
-                        // get timezone of user
-                        var userTimezone = tableUserTimezoneDAO.Select(userId);
-                        
-                        #region Compute penalty for Goals not viewed
-                        var goalsNotViewedPenalty = webHookHandler.ComputePenaltyGoalsNotViewed(userId, dateYesterday);
-                        goalsNotViewedPenalty?.ForEach((p) => penaltyCharges.Add((userId, p.Amount, p.Reason)));
-                        #endregion
-
-                        #region Compute charges for yesterday using handler
-                        // get goals for this user
-                        var userGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, currentWeek);
-                        List<Goal> timedGoals = (List<Goal>)(userGoals?.Where(goal => goal.Category == GoalCategories.Timed)).ToList<Goal>();
-
-                        var timedBasedPenalty = webHookHandler.ComputePenaltyTimedGoals(userId, userTimezone, dateYesterday, timedGoals);
-                        timedBasedPenalty?.ForEach((p) => penaltyCharges.Add((userId, p.Amount, p.Reason)));
-                        #endregion
-                    }
 
                     #region Charging
                     // go over each charge

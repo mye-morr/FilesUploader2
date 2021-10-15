@@ -30,6 +30,7 @@ namespace FilesUploader.Handlers
         private readonly TableUsersWalletDAO tableUsersWalletDAO;
         private readonly TableUnplannedEventsDAO tableUnplannedEventsDAO;
         private readonly TableHabitsDAO tableHabitsDAO;
+        private readonly TableUsersStateDAO tableUsersStateDAO;
 
         /// <summary>
         /// Just a constructor
@@ -38,7 +39,8 @@ namespace FilesUploader.Handlers
                                  TablePlansDAO tablePlansDAO, TableEventsDAO tableEventsDAO, TableGoalsDAO tableGoalsDAO, TableHabitsDAO tableHabitsDAO,
                                  TableTransactionsManagementDAO tableTransactionsManagementDAO,
                                  TableOverseerInfoDAO tableOverseerInfoDAO, TablePlansAppealsDAO tablePlansAppealsDAO, TableOverseerAccessCodesDAO tableOverseerAccessCodesDAO,
-                                 TableUserTimezoneDAO tableUserTimezoneDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUnplannedEventsDAO tableUnplannedEventsDAO)
+                                 TableUserTimezoneDAO tableUserTimezoneDAO, TableUsersWalletDAO tableUsersWalletDAO, TableUnplannedEventsDAO tableUnplannedEventsDAO,
+                                 TableUsersStateDAO tableUsersStateDAO)
         {
             this.tableLoginInfoDAO = tableLoginInfoDAO;
             this.tableUserDevicesDAO = tableUserDevicesDAO;
@@ -54,6 +56,7 @@ namespace FilesUploader.Handlers
             this.tableUserTimezoneDAO = tableUserTimezoneDAO;
             this.tableUsersWalletDAO = tableUsersWalletDAO;
             this.tableUnplannedEventsDAO = tableUnplannedEventsDAO;
+            this.tableUsersStateDAO = tableUsersStateDAO;
         }
 
         /// <summary>
@@ -107,7 +110,7 @@ namespace FilesUploader.Handlers
                     else if (command is InsertEventCommand)
                     {
                         // STEP - 5 : and execute it
-                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO });
+                        response = command.Execute(new List<DAO.DAO> { userTablesDAO, tableGoalsDAO, tableEventsDAO, tableUsersWalletDAO, tableHabitsDAO, tableUserTimezoneDAO, tableUsersStateDAO });
                     }
                     else if(command is ProgressCommand)
                     {

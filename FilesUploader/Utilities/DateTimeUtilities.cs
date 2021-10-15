@@ -14,6 +14,40 @@ namespace FilesUploader.Utilities
     /// </summary>
     public class DateTimeUtilities
     {
+        #region public static DateTime GetStartOfTheWeek(DateTime date)
+        /// <summary>
+        /// Gets the start date of the week for given date
+        /// </summary>
+        /// <param name="date">date within a week</param>
+        /// <returns></returns>
+        public static DateTime GetStartOfTheWeek(DateTime date)
+        {
+            return date.StartOfWeek(DayOfWeek.Monday).Date;
+        }
+        #endregion
+
+        #region public static DateTime GetEndofTheWeek()
+        /// <summary>
+        /// Gets the end date of the week for given date
+        /// </summary>
+        /// <returns></returns>
+        public static DateTime GetEndofTheWeek(DateTime date)
+        {
+            return date.AddDays(6);
+        }
+        #endregion
+
+        #region public static DateTime GetCurrentWeekStart()
+        /// <summary>
+        /// Gets the start date of the current week
+        /// </summary>
+        /// <returns></returns>
+        public static DateTime GetCurrentWeekStart()
+        {
+            return GetStartOfTheWeek(DateTime.UtcNow);
+        }
+        #endregion
+
         /// <summary>
         /// Construct date time object from
         /// </summary>

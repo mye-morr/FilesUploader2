@@ -1,4 +1,5 @@
-﻿using System;
+﻿using FilesUploader.Utilities;
+using System;
 using System.Collections.Generic;
 
 namespace FilesUploader.DAO
@@ -94,7 +95,7 @@ namespace FilesUploader.DAO
         /// <param name="category">category of the event</param>
         /// <param name="date">date of event</param>
         /// <param name="time">time of event</param>
-        public void Insert(long userId, string description, int approxDuration, string category, DateTime date, DateTime time)
+        public long Insert(long userId, string description, int approxDuration, string category, DateTime date, DateTime time)
         {
             // create parameters for query
             Dictionary<string, object> sqlParams = new Dictionary<string, object>();
@@ -114,6 +115,10 @@ namespace FilesUploader.DAO
                               $"VALUES (@{ COL_NAMES[TBL_COL_DESC] }, @{ COL_NAMES[TBL_COL_APPROX_TIME] }, " +
                                         $"@{ COL_NAMES[TBL_COL_CATEGORY] }, @{ COL_NAMES[TBL_COL_DATE] }, " +
                                         $"@{ COL_NAMES[TBL_COL_TIME] }, @{ COL_NAMES[TBL_COL_USER_ID] })", sqlParams);
+
+            // get last generated Id
+            var rows = Select($"SELECT IDENT_CURRENT('{ TBL_NAME }')", null);
+            return Utils.ToLong(rows[0][0]);
         }
 
         /// <summary>

@@ -1,5 +1,6 @@
 ﻿using FilesUploader.Constants;
 using FilesUploader.DAO;
+using FilesUploader.Models.ComputeEngine;
 using FilesUploader.Models.WebHook;
 using HtmlAgilityPack;
 using System;
@@ -120,6 +121,82 @@ namespace FilesUploader.Utilities
         //
         // Mail Drafting Functions
         //
+
+        #region public static string DraftScheduleSummaryMail_v2(string templateFilePath, string username, int totalMinsLogged, SortedDictionary<string, int> categoryWiseMinTotals)
+        /// <summary>
+        /// Builds summary of user schedules
+        /// </summary>
+        /// <param name="templateFilePath">path of the email template file</param>
+        /// <param name="username">user name of user</param>
+        /// <param name="scheduleData">schedule rows to send</param>
+        /// <returns></returns>
+        public static (string, string) DraftScheduleSummaryMail_v2(string templateFilePath, string dateInUserTimezone, string username, List<IUserEntry> scheduleData)
+        {
+            // initialize points and amount to 0
+            long totalAmount = 0, totalPts = 0;
+
+            // Load Html Email Template file
+            var htmlTemplate = new HtmlDocument();
+            htmlTemplate.Load(templateFilePath);
+
+            // Populate value in username placeholder
+            var usernameNode = htmlTemplate.DocumentNode.SelectSingleNode("//strong[contains(@class, 'user-name')]");
+            usernameNode.InnerHtml = String.Format(usernameNode.InnerHtml, username);
+
+            // if user has logged some time
+            if (scheduleData != null && scheduleData.Count > 0)
+            {
+                // Get the row template
+                var scheduleRow = htmlTemplate.DocumentNode.SelectSingleNode("//tr[contains(@class, 'schedule-row')]");
+
+                // remove this template as will be append content populated rows
+                var scheduleRowParent = scheduleRow.ParentNode;
+                scheduleRowParent.RemoveChild(scheduleRow);
+
+                // Go over the schedule stored
+                foreach (var _evt in scheduleData)
+                {
+                    var evt = (_evt as UserEvent);
+                    var desc = evt.Description;
+                    var category = evt.Category;
+                    var points = evt.Points;
+                    var amountCents = evt.Amount;
+                    var mins = evt.ApproxTime;
+                    var type = evt.Type;
+
+                    totalAmount += evt.Amount;
+                    totalPts += evt.Points;
+
+                    // Place in HTML
+                    // Populate row with data
+                    var categoryWiseSummaryIthNode = scheduleRow.CloneNode(true);
+                    categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml,
+                        type.ToString(),
+                        desc,
+                        (amountCents > 0 ? Utils.ToDollar(amountCents).ToString() : string.Empty),
+                        (amountCents == 0 ? points.ToString() : string.Empty),
+                        mins > 0 ? mins.ToString() : string.Empty);
+
+                    // and append to the parent
+                    scheduleRowParent.AppendChild(categoryWiseSummaryIthNode);
+                }
+            }
+
+            // Get the copyright year
+            var copyrightYearNode = htmlTemplate.DocumentNode.SelectSingleNode("//span[contains(@class, 'copyright-year')]");
+            var copyRightYear = $"{ DateTime.UtcNow.Year }-{ Int32.Parse(DateTime.UtcNow.Date.ToString("yy")) + 1 }";
+            copyrightYearNode.InnerHtml = String.Format(copyrightYearNode.InnerHtml, copyRightYear);
+
+            // placeholder for summary
+            // Finally set the html as summary
+            string schedulesSummary = htmlTemplate.DocumentNode.OuterHtml;
+
+            // return the summary we created
+            return (schedulesSummary,
+                String.Format(Strings.EmailOutboundDailyScheduleSubject, Utils.ToDollar(totalAmount), totalPts)
+                );
+        }
+        #endregion
 
         #region public static string DraftScheduleSummaryMail(string templateFilePath, string username, int totalMinsLogged, SortedDictionary<string, int> categoryWiseMinTotals)
         /// <summary>

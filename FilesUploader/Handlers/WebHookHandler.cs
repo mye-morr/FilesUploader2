@@ -6,16 +6,13 @@ using Newtonsoft.Json;
 using Stripe;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
-using FilesUploader.Commands;
-using NodaTime;
 using static FilesUploader.Constants.LoggingConstants;
 using static FilesUploader.Constants.PlanConstants;
 using FilesUploader.Models.WebHook;
 using FilesUploader.Models.Goals;
 using System.Reflection;
-using static FilesUploader.Constants.EventConstants;
+using FilesUploader.Models.ComputeEngine;
 
 namespace FilesUploader.Handlers
 {
@@ -36,6 +33,7 @@ namespace FilesUploader.Handlers
         private readonly TablePenaltiesDAO tablePenaltiesDAO;
         private readonly TableUserDevicesDAO tableUserDevicesDAO;
         private readonly TablePlansAppealsDAO tablePlansAppealsDAO;
+        private readonly TableUsersStateDAO tableUsersStateDAO;
         #endregion
 
         // reference to Logger
@@ -46,7 +44,8 @@ namespace FilesUploader.Handlers
         public WebHookHandler(TableChargesAndRefundsDetailDAO tableChargesAndRefundsDetailDAO, TablePlansDAO tablePlansDAO, TablePlansAppealsDAO tablePlansAppealsDAO,
                               UserTablesDAO userTablesDAO, TableScheduleDAO tableScheduleDAO, TableUserTimezoneDAO tableUserTimezoneDAO,
                               TableUserCommunicationDAO tableUserCommunicationDAO, TableLoginInfoDAO tableLoginInfoDAO, TableUserDevicesDAO tableUserDevicesDAO,
-                              TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO, TablePenaltiesDAO tablePenaltiesDAO, TableGoalsMetaDAO tableGoalsMetaDAO)
+                              TableHabitsDAO tableHabitsDAO, TableEventsDAO tableEventsDAO, TablePenaltiesDAO tablePenaltiesDAO, TableGoalsMetaDAO tableGoalsMetaDAO,
+                              TableUsersStateDAO tableUsersStateDAO)
         {
             this.tableChargesAndRefundsDetailDAO = tableChargesAndRefundsDetailDAO;
             this.tablePlansDAO = tablePlansDAO;
@@ -61,6 +60,7 @@ namespace FilesUploader.Handlers
             this.tableEventsDAO = tableEventsDAO;
             this.tablePenaltiesDAO = tablePenaltiesDAO;
             this.tableGoalsMetaDAO = tableGoalsMetaDAO;
+            this.tableUsersStateDAO = tableUsersStateDAO;
 
             logger = new Logger<WebHookHandler>();
         }
@@ -373,18 +373,37 @@ namespace FilesUploader.Handlers
                     ptsStr = null;
                 }
 
+                var sessionDate = session.start.ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT);
+                var sessionTime = session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT);
+
                 string[] values = new string[] {
                                              session.name,
                                              session.dur.ToString(),
-                                             null,                                                          // category
-                                             session.start.ToUniversalTime().Date.ToString(GeneralConstants.DT_FORMAT),          // to UTC
-                                             session.start.ToUniversalTime().TimeOfDay.ToString(GeneralConstants.TIME_FORMAT),   // to UTC
+                                             null,             // category
+                                             sessionDate,      // to UTC
+                                             sessionTime,      // to UTC
                                              amtStr,
                                              ptsStr,
                                             };
 
+                var valuesAsList = new List<string>(values);
+
                 // insert into database
-                DbUtils.Insert(userTablesDAO, userId, session.type, TableEventsDAO.TBL_NAME, new List<string>(values));
+                DbUtils.Insert(userTablesDAO, userId, session.type, TableEventsDAO.TBL_NAME, valuesAsList);
+
+                // get user timezone
+                var userTimezone = tableUserTimezoneDAO.Select(userId);
+
+                // form session start date
+                var sessionStartDate = DateTimeUtilities.GetStartDate(sessionDate, sessionTime);
+
+                // add extra values we need
+                valuesAsList.Insert(0, userId.ToString());
+                valuesAsList.Insert(1, session.type.ToString());
+
+                // update state
+                UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetStartOfTheWeek(sessionStartDate),
+                                                   userTimezone, valuesAsList.ToArray<string>());
 
                 // increment uploaded count
                 sessionsUploaded++;
@@ -1264,6 +1283,107 @@ namespace FilesUploader.Handlers
         //
         // Daily Schedule Mail
         //
+
+        #region public void SendDailyScheduleMail_v2(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
+        /// <summary>
+        /// Sends daily schedule summary mail of previous day to the user
+        /// if it is just past midnight in user's timezone
+        /// </summary>
+        /// <param name="dateYesterday">date for which scheule is to be sent</param>
+        /// <param name="scheduleTemplateFilePath">name and path of email template file if user has schedule</param>
+        /// <param name="noScheduleTemplateFilePath">name and path of email template file if user has no schedule</param>
+        public void SendDailyScheduleMail_v2(DateTime dateYesterday, string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
+        {
+            // get week for the date
+            var currentWeek = DateTimeUtilities.GetStartOfTheWeek(dateYesterday);
+            // get all users
+            var usersInfo = tableLoginInfoDAO.SelectAll();
+
+            // go over each user
+            foreach (var userInfo in usersInfo)
+            {
+                // get details of user
+                var userId = Utils.ToLong(userInfo[TableLoginInfoDAO.TBL_COL_ID]);
+                var userDetails = tableLoginInfoDAO.Select(userId);
+                var username = userDetails[TableLoginInfoDAO.TBL_COL_USERNAME];
+                var userEmail = userDetails[TableLoginInfoDAO.TBL_COL_EMAIL];
+
+                // set the date which is in user's timezone a day before
+                string dateInUserTimezone = DateTimeUtilities.ToDate(dateYesterday);
+
+                // get user state
+                var userState = UserStateUtilities.GetUserState(tableUsersStateDAO, userId, currentWeek);
+
+                // get entries for the yesterday
+                var entriesYesterday = userState.Entries.ContainsKey(dateYesterday)
+                                        ? userState.Entries[dateYesterday] : null;
+
+                // placeholder for entries that have amount or points or minutes
+                List<IUserEntry> filteredEntries = new List<IUserEntry>();
+
+                if(entriesYesterday != null && entriesYesterday.Count > 0)
+                {
+                    // go over the entreis we need to filter
+                    foreach (var entry in entriesYesterday)
+                    {
+                        // if it is an event
+                        if(entry is UserEvent)
+                        {
+                            var evt = (entry as UserEvent);
+                            
+                            // if it has either amount or points
+                            if(evt.Amount > 0 || evt.Points > 0 || evt.ApproxTime > 0)
+                                filteredEntries.Add(evt);   // add to list
+                        }
+                    }
+                }
+
+                // placeholder for email body and the subject
+                string scheduleSummaryInHtml, emailSubject;
+
+                // if we got any entries for the user
+                if (filteredEntries.Count > 0)
+                {
+                    // Schedule mail
+                    // Write in HTML form the category wise totals
+                    (scheduleSummaryInHtml, emailSubject) = CommunicationUtilities.DraftScheduleSummaryMail_v2(scheduleTemplateFilePath, 
+                                                                dateInUserTimezone, username, filteredEntries);
+
+                }
+                else
+                {
+                    // No schedule mail
+                    (scheduleSummaryInHtml, emailSubject) = CommunicationUtilities.DraftScheduleSummaryMail_v2(noScheduleTemplateFilePath, 
+                                                                dateInUserTimezone, username, null);
+                }
+
+                try
+                {
+                    // Email this summary to user
+                    CommunicationUtilities.SendEmail(username, userEmail,
+                                                     emailSubject,
+                                                     scheduleSummaryInHtml);
+
+                    // now that summary is sent, insert an entry for this user
+                    // we only store first 5000 chars of email to save space
+                    tableUserCommunicationDAO.InsertOrUpdate(userId, DateTime.UtcNow, scheduleSummaryInHtml.Length > 5000 ? 
+                                                                scheduleSummaryInHtml.Substring(0, 5000) : scheduleSummaryInHtml, 
+                                                                CommunicationConstants.COMMUNICATION_MODE_EMAIL, 
+                                                                CommunicationConstants.COMMUNICATION_TYPE_DAILY_SCHEDULE);
+
+                }
+                catch (Exception e)
+                {
+                    // add log
+                    logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"[userId = { userId }] Failed to send email to user. Error occured : { e.Message }");
+                }
+
+            }
+
+            
+        }
+        #endregion
+
         #region public List<string> SendDailyScheduleMail(string scheduleTemplateFilePath, string noScheduleTemplateFilePath)
         /// <summary>
         /// Sends daily schedule summary mail of previous day to the user
@@ -1651,5 +1771,6 @@ namespace FilesUploader.Handlers
             return categoryWiseMinTotals;
         }
         #endregion
+
     }
 }

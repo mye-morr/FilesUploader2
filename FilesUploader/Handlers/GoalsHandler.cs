@@ -141,7 +141,7 @@ namespace FilesUploader.Handlers
             List<Goal> goals = new List<Goal>();
 
             // get date as on start of the week
-            var startOfTheWeek = date.Date.StartOfWeek(DayOfWeek.Monday).Date;
+            var startOfTheWeek = DateTimeUtilities.GetStartOfTheWeek(date);
 
             // query database
             var goalRows = tableGoalsDAO.SelectByUserIdAndDateAndType(userId, goalType, startOfTheWeek);
@@ -188,7 +188,7 @@ namespace FilesUploader.Handlers
             //goal.Date = DateTimeUtilities.GetDateTime(goal.Date, userTimezone).ToDateTime();
 
             // get date as on start of the week
-            var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
+            var startOfTheWeek = DateTimeUtilities.GetStartOfTheWeek(goal.Dt);
 
             // insert via DAO
             tableGoalsDAO.Insert(userId, goal.Type, startOfTheWeek, goal.Category, goal.Duration, goal.MaxDuration, 
@@ -209,7 +209,7 @@ namespace FilesUploader.Handlers
         public void UpdateGoal(long userId, Goal goal)
         {
             // get date as on start of the week
-            var startOfTheWeek = goal.Dt.StartOfWeek(DayOfWeek.Monday).Date;
+            var startOfTheWeek = DateTimeUtilities.GetStartOfTheWeek(goal.Dt);
 
             // insert via DAO
             tableGoalsDAO.Update(userId, goal.Id, goal.Type, startOfTheWeek, goal.Category, 
