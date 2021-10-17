@@ -106,6 +106,9 @@ namespace FilesUploader.Controllers
                                             DateTime.ParseExact(date, GeneralConstants.DT_FORMAT3, CultureInfo.InvariantCulture).Date :
                                             DateTime.UtcNow.AddDays(-1).Date;
 
+                    // remove kind from date time
+                    dateYesterday = DateTime.SpecifyKind(dateYesterday, DateTimeKind.Unspecified);
+
                     // get week for the date
                     var currentWeek = DateTimeUtilities.GetStartOfTheWeek(dateYesterday);
 
@@ -128,11 +131,7 @@ namespace FilesUploader.Controllers
                         // default to server timezone if the timezone is empty
                         if (string.IsNullOrEmpty(userTimezone))
                             userTimezone = DateTimeUtilities.GetServerTimezone().ToString();
-
-                        // get yesterday in user timezone
-                        var yesterdayInUserTimezone = DateTimeUtilities.GetDateTime(dateYesterday, userTimezone)
-                                                                       .ToDateTime();
-                                                
+                      
                         // get goals for this user
                         var userGoals = goalsHandler.GetGoals(userId, GoalTypes.Daily, currentWeek);
 

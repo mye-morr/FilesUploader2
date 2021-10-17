@@ -89,29 +89,32 @@ namespace FilesUploader.Utilities.JsonConverters
             var obj = serializer.Deserialize<dynamic>(reader);
 
             // go over each column we got
-            for (var inx = 0; inx < obj.Count; inx++)
+            if(obj != null)
             {
-                // object to return
-                IUserEntry entry = null;
-                if (obj[inx] != null)
+                for (var inx = 0; inx < obj.Count; inx++)
                 {
-                    var objType = (EntryTypes)Enum.Parse(typeof(EntryTypes), obj[inx].ObjectType.Value.ToString());
-                    string json = obj[inx].ToString();
-
-                    switch (objType)
+                    // object to return
+                    IUserEntry entry = null;
+                    if (obj[inx] != null)
                     {
-                        case EntryTypes.Event:
-                            {
-                                entry = JsonConvert.DeserializeObject<UserEvent>(json); break;
-                            }
+                        var objType = (EntryTypes)Enum.Parse(typeof(EntryTypes), obj[inx].ObjectType.Value.ToString());
+                        string json = obj[inx].ToString();
 
-                        case EntryTypes.Schedule:
-                            {
-                                entry = JsonConvert.DeserializeObject<UserSchedule>(json); break;
-                            }
+                        switch (objType)
+                        {
+                            case EntryTypes.Event:
+                                {
+                                    entry = JsonConvert.DeserializeObject<UserEvent>(json); break;
+                                }
+
+                            case EntryTypes.Schedule:
+                                {
+                                    entry = JsonConvert.DeserializeObject<UserSchedule>(json); break;
+                                }
+                        }
+
+                        entries.Add(entry);
                     }
-
-                    entries.Add(entry);
                 }
             }
 
