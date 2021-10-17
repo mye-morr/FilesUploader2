@@ -160,7 +160,7 @@ namespace FilesUploader.Handlers
             var generalPenaltyInfo = (IPenaltyInfo)null;
 
             // compute penalty
-            if (goalsViewedMeta == null)
+            if (goalsViewedMeta == null && penaltyAmt > 0)
             {
                 generalPenaltyInfo = new GeneralPenaltyInfo();
                 generalPenaltyInfo.Amount = penaltyAmt;
@@ -183,7 +183,7 @@ namespace FilesUploader.Handlers
             bool noSchedule = true;
 
             // if any entries are logged
-            if (entriesLogged != null || entriesLogged.Count > 0)
+            if (entriesLogged != null && entriesLogged.Count > 0)
             {
                 int totalScheduleEntries = 0;
                 // loop and find count of schedule entries
@@ -198,7 +198,7 @@ namespace FilesUploader.Handlers
             }
 
             // if no schedule is found
-            if (noSchedule)
+            if (noSchedule && penaltyAmt > 0)
             {
                 generalPenaltyInfo = new GeneralPenaltyInfo();
                 generalPenaltyInfo.Amount = penaltyAmt;
@@ -225,7 +225,7 @@ namespace FilesUploader.Handlers
             List<IUserEntry> entriesConsidered = null;
 
             // if more than five entries are logged
-            if (entriesLogged != null || entriesLogged.Count > 5)
+            if (entriesLogged != null && entriesLogged.Count > 5)
             {
                 int totalEventEntries = 0;
                 // loop and find count of event entries
@@ -246,7 +246,7 @@ namespace FilesUploader.Handlers
             }
 
             // if less than 5 entries are logged
-            if(lessThanFiveEntriesLogged)
+            if(lessThanFiveEntriesLogged && penaltyAmount > 0)
             {
                 generalPenaltyInfo = new GeneralPenaltyInfo();
                 generalPenaltyInfo.Amount = penaltyAmount;
@@ -268,7 +268,7 @@ namespace FilesUploader.Handlers
             var generalPenaltyInfo = (IPenaltyInfo)null;
 
             // if we have no points logged
-            if (pointsLogged <= 0)
+            if (pointsLogged <= 0 && penaltyAmount > 0)
             {
                 generalPenaltyInfo = new GeneralPenaltyInfo();
                 generalPenaltyInfo.Amount = penaltyAmount;
@@ -326,7 +326,7 @@ namespace FilesUploader.Handlers
                                 eventEntryForGoalFound = true;
 
                                 // if goal was achieved after deadline
-                                if (userEvent.DateTime > goalDeadlineInUserTimezone)
+                                if (userEvent.DateTime > goalDeadlineInUserTimezone && timedGoal.Penalty > 0)
                                 {
                                     // create timed penalty
                                     TimedGoalPenaltyInfo timedGoalPenalty = new TimedGoalPenaltyInfo();
@@ -419,7 +419,7 @@ namespace FilesUploader.Handlers
                     }
 
                     // if the steps taken are less than the required
-                    if(stepsTaken < goalMinSteps)
+                    if(stepsTaken < goalMinSteps && stepGoal.Penalty > 0)
                     {
                         // create timed penalty
                         StepGoalPenaltyInfo stepGoalPenalty = new StepGoalPenaltyInfo();
@@ -481,7 +481,7 @@ namespace FilesUploader.Handlers
                     }
 
                     // if less points are obtained than what was set
-                    if(pointsObtained < habitGoal.Duration)
+                    if(pointsObtained < habitGoal.Duration && habitGoal.Penalty > 0)
                     {
                         // Charge Penalty
                         HabitPenaltyInfo habitPenaltyInfo = new HabitPenaltyInfo();
@@ -550,7 +550,7 @@ namespace FilesUploader.Handlers
                     }
 
                     // if less time is present in the schedule than was set in the goal
-                    if (timeInSchedule < scheduleGoal.Duration)
+                    if (timeInSchedule < scheduleGoal.Duration && scheduleGoal.Penalty > 0)
                     {
                         // Charge Penalty
                         SchedulePenaltyInfo schedulePenaltyInfo = new SchedulePenaltyInfo();
