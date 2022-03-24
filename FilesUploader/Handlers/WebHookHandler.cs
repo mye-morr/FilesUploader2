@@ -397,9 +397,8 @@ namespace FilesUploader.Handlers
                 // form session start date
                 var sessionStartDate = DateTimeUtilities.GetStartDate(sessionDate, sessionTime);
 
-                // add extra values we need
-                valuesAsList.Insert(0, userId.ToString());
-                valuesAsList.Insert(1, session.type.ToString());
+                // add extra value as dummy for Id
+                valuesAsList.Insert(0, null);
 
                 // update state
                 UserStateUtilities.UpdateUserState(tableUsersStateDAO, userId, DateTimeUtilities.GetStartOfTheWeek(sessionStartDate),
