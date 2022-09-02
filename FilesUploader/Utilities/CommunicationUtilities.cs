@@ -208,6 +208,9 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static (string, string) DraftScheduleSummaryMail(string templateFilePath, string dateInUserTimezone, string username, List<ScheduleOrEvent> scheduleData)
         {
+            // order list
+            scheduleData.Sort((x, y) => x.Category.CompareTo(y.Category));
+
             // initialize points and amount to 0
             long totalAmount = 0, totalPts = 0;
 
@@ -247,7 +250,7 @@ namespace FilesUploader.Utilities
                     // Populate row with data
                     var categoryWiseSummaryIthNode = scheduleRow.CloneNode(true);
                     categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml,
-                        type.ToString(), 
+                        category.ToString(), 
                         desc, 
                         (hasAmount ? amountDollar.ToString() : string.Empty), 
                         (!hasAmount ? points.ToString() : string.Empty),

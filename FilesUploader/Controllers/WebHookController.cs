@@ -422,7 +422,8 @@ namespace FilesUploader.Controllers
 
                     // Send daily schedule mail to users
                     // by providing a template file path
-                    webHookHandler.SendDailyScheduleMail_v2(dateYesterday,
+                    // additional argument for v2: dateYesterday,
+                    webHookHandler.SendDailyScheduleMail(
                                                             scheduleTemplateFilePath: Path
                                                                                      .Combine(Server
                                                                                      .MapPath(CommunicationConstants.TEMPLATE_DIR_RELATIVE_SERVER),

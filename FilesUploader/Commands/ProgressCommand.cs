@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Web;
 using FilesUploader.DAO;
+using FilesUploader.Handlers;
 
 namespace FilesUploader.Commands
 {
@@ -14,6 +15,17 @@ namespace FilesUploader.Commands
     /// </summary>
     public class ProgressCommand : ISmsCommand
     {
+        // reference to DAOs
+        private readonly TablePenaltiesDAO tablePenaltiesDAO;
+        private readonly TableScheduleDAO tableScheduleDAO;
+        private readonly TableGoalsDAO tableGoalsDAO;
+        private readonly TableHabitsDAO tableHabitsDAO;
+        private readonly TableGoalsMetaDAO tableGoalsMetaDAO;
+        private readonly TableUserTimezoneDAO tableUserTimezoneDAO;
+
+        // reference to handler
+        private readonly GoalsHandler goalsHandler;
+
         // Regular expression for this command
         public const string REGEX = @"progress";
 
@@ -28,6 +40,17 @@ namespace FilesUploader.Commands
         public ProgressCommand() : base(SmsCommands.Progress)
         {
             logger = new Logger<ProgressCommand>();
+
+            // instantiate DAOs
+            tablePenaltiesDAO = new TablePenaltiesDAO();
+            tableScheduleDAO = new TableScheduleDAO();
+            tableGoalsDAO = new TableGoalsDAO();
+            tableHabitsDAO = new TableHabitsDAO();
+            tableGoalsMetaDAO = new TableGoalsMetaDAO();
+            tableUserTimezoneDAO = new TableUserTimezoneDAO();
+
+            // instantiate handler
+            goalsHandler = new GoalsHandler(tablePenaltiesDAO, tableScheduleDAO, tableGoalsDAO, tableHabitsDAO, tableUserTimezoneDAO);
         }
 
         #region public override Dictionary<string, object> GetCommandParams(...)
@@ -82,12 +105,18 @@ namespace FilesUploader.Commands
             // pick only those which have events or points
             var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, DateTime.UtcNow.AddDays(-1), DateTime.UtcNow);
 
+            String sCatPts = "";
+            var dictCat = new Dictionary<String, int>();
+
             // if we got something
-            if(events?.Count > 0)
+            if (events?.Count > 0)
             {
                 // get time now in user's timezone
                 var timeNowInUserTimezone = DateTimeUtilities.GetDateTime(DateTime.UtcNow, usertimezone).ToDateTime();
                 var startOfTodayInUserTimezone = timeNowInUserTimezone.Date;
+
+                List<string> listCat = goalsHandler.GetHabitsCategories(userId);
+                dictCat = listCat.ToDictionary(x => x, x => 0);
 
                 // go over each one
                 foreach (var eventRow in events)
@@ -108,6 +137,12 @@ namespace FilesUploader.Commands
                         // we will process it
                         var eventAmount = eventRow[TableEventsDAO.TBL_COL_AMOUNT];
                         var eventPts = eventRow[TableEventsDAO.TBL_COL_POINTS];
+                        var eventCat = eventRow[TableEventsDAO.TBL_COL_CATEGORY];
+
+                        if (eventCat != null && dictCat.ContainsKey(eventCat))
+                        {
+                            dictCat[eventCat] += int.Parse(eventPts);
+                        }
 
                         // insert log
                         logger.Debug(TAG, $"Got userId={userId} / eventName={eventName} / eventAmount={eventAmount} / eventPts={eventPts}");
@@ -122,8 +157,13 @@ namespace FilesUploader.Commands
                 }
             }
 
+            foreach (var e in dictCat)
+            {
+                sCatPts = sCatPts + "\n" + e.Key + ": " + e.Value;
+            }
+
             // return what we found out
-            return String.Format(Strings.SmsOutboundAmtPoints, Utils.ToDollar(totalAmount), totalPoints);
+            return String.Format(Strings.SmsOutboundAmtPoints, Utils.ToDollar(totalAmount), totalPoints, sCatPts);
         }
         #endregion
     }

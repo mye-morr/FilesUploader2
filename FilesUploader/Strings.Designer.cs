@@ -340,7 +340,9 @@ namespace FilesUploader {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You have accumulated a total of ${0:0.00} and {1} points..
+        ///   Looks up a localized string similar to You have accumulated a total of:
+        ///${0:0.00} 
+        ///{1} points{2}.
         /// </summary>
         internal static string SmsOutboundAmtPoints {
             get {

@@ -211,7 +211,9 @@
     <value>Invalid Command</value>
   </data>
   <data name="SmsOutboundAmtPoints" xml:space="preserve">
-    <value>You have accumulated a total of ${0:0.00} and {1} points.</value>
+    <value>You have accumulated a total of:
+${0:0.00} 
+{1} points{2}</value>
   </data>
   <data name="SmsOutboundCharge" xml:space="preserve">
     <value>${0:0.00} has been charged towards {1}</value>

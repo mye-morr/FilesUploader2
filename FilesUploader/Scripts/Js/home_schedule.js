@@ -639,7 +639,7 @@ $(document).ready(function () {
             editable    : true,
             nowIndicator: true,
             scrollTime  : scrollTime,
-            slotDuration: '00:30:00',
+            slotDuration: '00:15:00',
             initialDate : moment.tz($('form #currentDate').val(), timezone).format(), //moment($('form #currentDate').val(), moment.ISO_8601, timezone).toDate()
             eventTimeFormat: { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' },
             now         : moment.tz(moment().utc().format(), timezone).format() //moment.tz($('form #currentDate').val(), timezone).format()
