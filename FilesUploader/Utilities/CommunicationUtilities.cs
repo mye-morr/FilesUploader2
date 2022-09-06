@@ -209,7 +209,10 @@ namespace FilesUploader.Utilities
         public static (string, string) DraftScheduleSummaryMail(string templateFilePath, string dateInUserTimezone, string username, List<ScheduleOrEvent> scheduleData)
         {
             // order list
-            scheduleData.Sort((x, y) => x.Category.CompareTo(y.Category));
+            if (scheduleData != null)
+            {
+                scheduleData.Sort((x, y) => x.Category.CompareTo(y.Category));
+            }
 
             // initialize points and amount to 0
             long totalAmount = 0, totalPts = 0;
