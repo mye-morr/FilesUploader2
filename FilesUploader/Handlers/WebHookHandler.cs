@@ -1407,6 +1407,7 @@ namespace FilesUploader.Handlers
             //------------------------------------------------------------------
 
             // Get all schedule from one day before and after Utc Now
+            // returns a list of string arrays, aka all rows and columns
             var usersSchedule = tableScheduleDAO.SelectAll(yesterday, tomorrow);
 
             // Placeholder to keep user schedule grouped by userIds
@@ -1418,6 +1419,7 @@ namespace FilesUploader.Handlers
                 logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"All users schedule from { yesterday } to { tomorrow } : { usersSchedule.Count }");
 
                 // Build the dictionary which will contain all userIds for whom daily schedule has not been sent today
+                // list of string-arrays, aha so the dictionary will contain all schedule rows indexed by user-id
                 usersSchedule.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
                                                                 Int64.Parse(element[TableScheduleDAO.TBL_COL_USER_ID]),
                                                                 element));
@@ -1439,9 +1441,11 @@ namespace FilesUploader.Handlers
                     // add to our list
                     allUserIds.Add(userId);
 
-                    // and if this user isn't already present in the dictionay
-                    if (!userScheduleDictionary.ContainsKey(userId))
-                    {
+                    // and if this user isn't already present in the dictionary
+                    // and this is where the bug is, b/c users already in the dictionary won't have events added
+                    // uncommenting if-statement
+                    //if (!userScheduleDictionary.ContainsKey(userId))
+                    //{
                         // select events which have amount or points
                         var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, yesterday, tomorrow);
                             // as user doesn't have any schedule
@@ -1452,7 +1456,7 @@ namespace FilesUploader.Handlers
 
                         // add log
                         logger.Debug(nameof(LogCategories.SendDailyScheduleMail), $"Added [userId = { userId }] without any schedule to user schedule dictionary but potential events={events?.Count}");
-                    }
+                    //}
                 }
             }
 

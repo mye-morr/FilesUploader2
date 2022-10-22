@@ -253,7 +253,7 @@ namespace FilesUploader.Utilities
                     // Populate row with data
                     var categoryWiseSummaryIthNode = scheduleRow.CloneNode(true);
                     categoryWiseSummaryIthNode.InnerHtml = String.Format(categoryWiseSummaryIthNode.InnerHtml,
-                        category.ToString(), 
+                        category?.ToString() ?? "uncat", 
                         desc, 
                         (hasAmount ? amountDollar.ToString() : string.Empty), 
                         (!hasAmount ? points.ToString() : string.Empty),
