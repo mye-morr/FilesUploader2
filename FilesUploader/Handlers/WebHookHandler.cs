@@ -1699,7 +1699,7 @@ namespace FilesUploader.Handlers
             {
                 scheduleOrEvent.Date = element[TableScheduleDAO.TBL_COL_DATE];
                 scheduleOrEvent.Time = element[TableScheduleDAO.TBL_COL_TIME];
-                scheduleOrEvent.Category = element[TableScheduleDAO.TBL_COL_CATEGORY];
+                scheduleOrEvent.Category = element[TableScheduleDAO.TBL_COL_CATEGORY] ?? "uncat";
                 scheduleOrEvent.Desc = element[TableScheduleDAO.TBL_COL_DESC];
                 scheduleOrEvent.Mins = Utils.ToInt(element[TableScheduleDAO.TBL_COL_APPROX_TIME]);
             }
@@ -1708,7 +1708,7 @@ namespace FilesUploader.Handlers
             {
                 scheduleOrEvent.Date = element[TableEventsDAO.TBL_COL_DATE];
                 scheduleOrEvent.Time = element[TableEventsDAO.TBL_COL_TIME];
-                scheduleOrEvent.Category = element[TableEventsDAO.TBL_COL_CATEGORY];
+                scheduleOrEvent.Category = element[TableEventsDAO.TBL_COL_CATEGORY] ?? "uncat";
                 scheduleOrEvent.Desc = element[TableEventsDAO.TBL_COL_DESC];
                 scheduleOrEvent.Amount = Utils.ToDollar(Utils.ToLong(element[TableEventsDAO.TBL_COL_AMOUNT]));
                 scheduleOrEvent.HasAmount = string.IsNullOrEmpty(element[TableEventsDAO.TBL_COL_AMOUNT]) ? false : true;
