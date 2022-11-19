@@ -26,10 +26,10 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>03/24/2022 19:19:09</publishTime>
     </File>
     <File Include="bin/FilesUploader.dll">
-      <publishTime>11/08/2022 14:47:43</publishTime>
+      <publishTime>11/18/2022 22:25:09</publishTime>
     </File>
     <File Include="bin/FilesUploader.pdb">
-      <publishTime>11/08/2022 14:47:43</publishTime>
+      <publishTime>11/18/2022 22:25:09</publishTime>
     </File>
     <File Include="bin/fontbox-1.8.2.dll">
       <publishTime>03/24/2022 19:19:11</publishTime>
@@ -533,10 +533,10 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>08/11/2019 16:20:14</publishTime>
     </File>
     <File Include="bin/Templates/DailyNoScheduleSummaryEmailTemplate.html">
-      <publishTime>03/24/2022 19:19:08</publishTime>
+      <publishTime>11/11/2022 23:54:22</publishTime>
     </File>
     <File Include="bin/Templates/DailyScheduleSummaryEmailTemplate.html">
-      <publishTime>07/16/2022 00:23:31</publishTime>
+      <publishTime>11/11/2022 23:54:23</publishTime>
     </File>
     <File Include="bin/Twilio.AspNet.Common.dll">
       <publishTime>03/24/2022 19:19:11</publishTime>
@@ -1694,10 +1694,10 @@ https://go.microsoft.com/fwlink/?LinkID=208121.
       <publishTime>03/24/2022 19:19:08</publishTime>
     </File>
     <File Include="Templates/DailyNoScheduleSummaryEmailTemplate.html">
-      <publishTime>03/24/2022 19:19:08</publishTime>
+      <publishTime>11/11/2022 23:54:22</publishTime>
     </File>
     <File Include="Templates/DailyScheduleSummaryEmailTemplate.html">
-      <publishTime>07/16/2022 00:23:31</publishTime>
+      <publishTime>11/11/2022 23:54:23</publishTime>
     </File>
     <File Include="Views/Account/Create.cshtml">
       <publishTime>03/24/2022 19:19:09</publishTime>

@@ -1442,15 +1442,23 @@ namespace FilesUploader.Handlers
                     allUserIds.Add(userId);
 
                     // and if this user isn't already present in the dictionary
-                    // and this is where the bug is, b/c users already in the dictionary won't have events added
+                    // and this is where the bug is, 
+                    // b /c users already in the dictionary (which have schedules)
+                    // won't have events added i.e. add events either way
                     // uncommenting if-statement
                     //if (!userScheduleDictionary.ContainsKey(userId))
                     //{
-                        // select events which have amount or points
-                        var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, yesterday, tomorrow);
-                            // as user doesn't have any schedule
-                            // add events for this user rather than schedule
-                            events?.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
+                    // select events which have amount or points
+                    // yet again another faux-pax b/c why limit here
+                    // when we are potentially categorizing by aggregate time :)
+                    // so switching to SelectAll
+                    //var events = tableEventsDAO.SelectAllWithAmtOrPoints(userId, yesterday, tomorrow);
+                    var events = tableEventsDAO.SelectAll(userId, yesterday, tomorrow);
+
+                    // as user doesn't have any schedule
+                    // add events for this user rather than schedule
+                    // here would be a good time to try parsing prefix time in minutes
+                    events?.ForEach(element => AddScheduleOrEvent(ref userScheduleDictionary,
                                                                         userId,
                                                                         element, false));
 
@@ -1708,12 +1716,42 @@ namespace FilesUploader.Handlers
             {
                 scheduleOrEvent.Date = element[TableEventsDAO.TBL_COL_DATE];
                 scheduleOrEvent.Time = element[TableEventsDAO.TBL_COL_TIME];
-                scheduleOrEvent.Category = element[TableEventsDAO.TBL_COL_CATEGORY] ?? "uncat";
                 scheduleOrEvent.Desc = element[TableEventsDAO.TBL_COL_DESC];
                 scheduleOrEvent.Amount = Utils.ToDollar(Utils.ToLong(element[TableEventsDAO.TBL_COL_AMOUNT]));
                 scheduleOrEvent.HasAmount = string.IsNullOrEmpty(element[TableEventsDAO.TBL_COL_AMOUNT]) ? false : true;
                 scheduleOrEvent.Points = Utils.ToInt(element[TableEventsDAO.TBL_COL_POINTS]);
-                scheduleOrEvent.Mins = Utils.ToInt(element[TableEventsDAO.TBL_COL_APPROX_TIME]);
+
+                var sxDescSplit = element[TableEventsDAO.TBL_COL_DESC].Split(' ');
+
+                // yes, business logic shouldn't be here
+                // but this is what happens when you're down a programmer
+                string sCheckCategory = sxDescSplit.Last();
+                if(sCheckCategory.Substring(0,1).Equals("."))
+                {
+                    if (sCheckCategory.Length > 1)
+                    {
+                        scheduleOrEvent.Category = sCheckCategory.Substring(1);
+                    }
+                    else
+                    {
+                        scheduleOrEvent.Category = "l0st";
+                    }
+                }
+                else
+                {
+                    scheduleOrEvent.Category = element[TableEventsDAO.TBL_COL_CATEGORY] ?? "uncat";
+                }
+
+                string sCheckMinPrefix = sxDescSplit[0];
+                if (sCheckMinPrefix.All(char.IsNumber))
+                {
+                    scheduleOrEvent.Mins = Utils.ToInt(sCheckMinPrefix);
+                }
+                else
+                {
+                    scheduleOrEvent.Mins = Utils.ToInt(element[TableEventsDAO.TBL_COL_APPROX_TIME]);
+                }
+
             }
 
             // and add an item

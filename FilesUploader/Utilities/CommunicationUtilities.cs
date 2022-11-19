@@ -208,7 +208,9 @@ namespace FilesUploader.Utilities
         /// <returns></returns>
         public static (string, string) DraftScheduleSummaryMail(string templateFilePath, string dateInUserTimezone, string username, List<ScheduleOrEvent> scheduleData)
         {
-            // order list
+            // this is the active version (not _v2)
+            // order by categories
+            // this is what created the bug and necessitated null-default operator
             if (scheduleData != null)
             {
                 scheduleData.Sort((x, y) => x.Category.CompareTo(y.Category));
